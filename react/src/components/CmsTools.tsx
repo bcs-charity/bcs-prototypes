@@ -82,7 +82,7 @@ export function PublishDialog({ open, diff, onOpenChange, onConfirm }: {
           {diff.length ? <ul>{diff.map((item) => <li key={item}>{item}</li>)}</ul> : <p>No unpublished changes on this page.</p>}
           <div className="admin-actions">
             <Dialog.Close asChild><button type="button">Keep editing</button></Dialog.Close>
-            <button className="primary-action" type="button" onClick={() => { onConfirm(); onOpenChange(false); }}>Publish preview</button>
+            <button className="primary-action" type="button" disabled={!diff.length} onClick={() => { onConfirm(); onOpenChange(false); }}>Publish preview</button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

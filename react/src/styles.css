@@ -482,3 +482,5 @@ p,li{text-wrap:pretty}
   .resource-card{padding:1.1rem}
   .footer-logo{width:min(300px,100%)}
 }
+
+.media-dropzone.is-locked{border-color:#d9a400;background:#fff7df}.upload-button.is-disabled{background:#8a958e;color:#fff;cursor:not-allowed;opacity:.75}.upload-button.is-disabled input{cursor:not-allowed}

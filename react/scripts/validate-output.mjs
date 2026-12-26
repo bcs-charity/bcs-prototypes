@@ -44,7 +44,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (cream.includes('<rect')) regressions.push('footer cream logo still has rectangle background');
   if (!cream.includes('translate(18,10)')) regressions.push('footer logo mark not shifted inside viewBox');
   const adminJs = fs.readdirSync(path.join(out, 'assets')).filter((f) => f.startsWith('Admin-')).map((f) => fs.readFileSync(path.join(out, 'assets', f), 'utf8')).join('\n');
-  for (const required of ['Undo draft edit', 'Showing', 'No pages match', 'Editing this section', 'Draft changes']) {
+  for (const required of ['Undo draft edit', 'Undo new section', 'Undo section edit', 'Undo restore', 'Showing', 'No pages match', 'Editing this section', 'Draft changes', '🔒 Locked', 'photos cannot be chosen or added here', 'No unpublished changes on this page', 'Locked safeguarding page — approval required']) {
     if (!adminJs.includes(required) && !css.includes(required)) regressions.push(`CMS regression copy missing: ${required}`);
   }
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }

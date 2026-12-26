@@ -16,6 +16,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSo
 import { Eye, FileText, Image, Languages, ListTree, ScrollText, ClipboardList } from 'lucide-react';
 
 type Tab = 'pages' | 'media' | 'navigation' | 'forms' | 'languages' | 'audit';
+type UndoEntry = { state: CmsState; label: string };
 const clone = <T,>(value: T): T => structuredClone(value);
 const textOf = (html: string) => html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const snippet = (value: string, max = 180) => { const text = textOf(value); return text.length > max ? `${text.slice(0, max - 1)}…` : text || '(empty)'; };
@@ -78,8 +79,8 @@ export function Admin() {
   const [query, setQuery] = useState('');
   const [previewWidth, setPreviewWidth] = useState<'desktop' | 'phone'>('desktop');
   const [notice, setNotice] = useState('');
-  const [undoStack, setUndoStack] = useState<CmsState[]>([]);
-  const lastUndoPush = useRef(0);
+  const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
+  const lastUndoTransaction = useRef<{ key: string; at: number } | null>(null);
 
   const sourcePage = content.pages.find((page) => page.slug === slug) || content.pages[0];
   const page: PageContent = state.draftPages[slug] || state.publishedPages[slug] || sourcePage;
@@ -92,9 +93,14 @@ export function Admin() {
   }, []);
   const [formId, setFormId] = useState('contact');
   const form = state.formsDraft?.[formId] || state.formsPublished?.[formId] || uniqueForms.find((f) => f.id === formId) || uniqueForms[0];
+  const hasGlobalChanges = (!!state.navigationDraft && JSON.stringify(state.navigationDraft) !== JSON.stringify(state.navigationPublished || content.navigation))
+    || (!!state.languagesDraft && JSON.stringify(state.languagesDraft) !== JSON.stringify(state.languagesPublished || content.languages))
+    || (!!state.formsDraft && Object.values(state.formsDraft).some((item) => JSON.stringify(item) !== JSON.stringify(state.formsPublished?.[item.id] || uniqueForms.find((candidate) => candidate.id === item.id))));
 
+  const hasPageChanges = JSON.stringify(page) !== JSON.stringify(state.publishedPages[slug] || sourcePage);
   const lockedBlocks = sourcePage.blocks.filter((block) => block.locked);
   const hasLockedContent = lockedBlocks.length > 0;
+  const isFullyLockedPage = sourcePage.blocks.length > 0 && lockedBlocks.length === sourcePage.blocks.length;
   const filteredPages = content.pages.filter((item) => {
     const needle = normaliseSearch(query);
     if (!needle) return true;
@@ -102,38 +108,54 @@ export function Admin() {
   });
   const effectivePage = (item: PageContent) => state.draftPages[item.slug] || state.publishedPages[item.slug] || item;
   const pageStatus = (item: PageContent) => {
-    if (state.draftPages[item.slug]) return JSON.stringify(state.draftPages[item.slug]) === JSON.stringify(state.publishedPages[item.slug] || item) ? 'Draft saved' : 'Draft changes';
+    const itemLockedBlocks = item.blocks.filter((block) => block.locked);
+    const itemFullyLocked = item.blocks.length > 0 && itemLockedBlocks.length === item.blocks.length;
+    const draft = state.draftPages[item.slug];
+    const publishedItem = state.publishedPages[item.slug] || item;
+    const hasDraftChanges = !!draft && JSON.stringify(draft) !== JSON.stringify(publishedItem);
+    if (itemFullyLocked) return hasDraftChanges ? '🔒 Locked · draft changes need approval' : '🔒 Locked';
+    if (hasDraftChanges) return itemLockedBlocks.length ? 'Draft changes · locked content' : 'Draft changes';
+    if (itemLockedBlocks.length) return 'Published · locked content';
     return state.publishedPages[item.slug] ? 'Published in this browser' : 'Published';
   };
-  const selectPage = (nextSlug: string) => { setSlug(nextSlug); setSelectedBlock(''); };
-  const rememberUndo = (force = false) => {
+  const selectPage = (nextSlug: string) => { lastUndoTransaction.current = null; setSlug(nextSlug); setSelectedBlock(''); };
+  const rememberUndo = (label = 'Undo draft edit', transactionKey?: string) => {
     const now = Date.now();
-    if (!force && now - lastUndoPush.current < 1000) return;
-    lastUndoPush.current = now;
-    setUndoStack((stack) => [clone(state), ...stack].slice(0, 30));
+    // Coalesce one continuous editing transaction (for example adding a section
+    // and then typing into it, or typing into one existing section) into a
+    // single top-level Undo. The snapshot kept is the state before the whole
+    // transaction, not a snapshot taken part-way through the text.
+    if (transactionKey && lastUndoTransaction.current?.key === transactionKey && now - lastUndoTransaction.current.at < 10 * 60 * 1000) {
+      lastUndoTransaction.current.at = now;
+      return;
+    }
+    lastUndoTransaction.current = transactionKey ? { key: transactionKey, at: now } : null;
+    setUndoStack((stack) => [{ state: clone(state), label }, ...stack].slice(0, 30));
   };
 
   if (!email) return <Gate onUnlock={(value) => { setEmail(value); const next = clone(state); audit(next, value, 'signed-in', 'cms', 'Approved editor signed in to the prototype CMS'); saveCmsState(next); setState(clone(next)); }} />;
 
   const addMediaFile = (file: File) => {
+    if (hasLockedContent) { setNotice('Media cannot be added while a locked safeguarding page is selected. Choose an unlocked page first; changing this page needs approval.'); return; }
     if (!file.type.startsWith('image/')) { setNotice('That file is not an image. Choose a photo or picture.'); return; }
     if (file.size > 1500000) { setNotice('That image is over 1.5MB. Choose a smaller copy for this browser prototype.'); return; }
     const reader = new FileReader();
     reader.onload = () => {
       const next = clone(state);
-      next.mediaLibrary = [{ id: crypto.randomUUID(), name: file.name, src: String(reader.result), alt: '', focalX: 50, focalY: 50, crop: '4:3', addedAt: new Date().toISOString() }, ...(next.mediaLibrary || [])];
+      const mediaId = crypto.randomUUID();
+      next.mediaLibrary = [{ id: mediaId, name: file.name, src: String(reader.result), alt: '', focalX: 50, focalY: 50, crop: '4:3', addedAt: new Date().toISOString() }, ...(next.mediaLibrary || [])];
       audit(next, email, 'draft-saved', 'media-library', `Added local prototype image ${file.name}`);
-      commit(next, 'Photo added to the media library. Add alt text, choose crop/focus, then add it to the page.');
+      commit(next, 'Photo added to the media library. Add alt text, choose crop/focus, then add it to the page.', undefined, slug, 'Undo photo add', `media:${mediaId}`);
     };
     reader.readAsDataURL(file);
   };
-  const commit = (next: CmsState, message: string, auditDetail?: string, auditTarget = slug) => {
-    rememberUndo(true);
+  const commit = (next: CmsState, message: string, auditDetail?: string, auditTarget = slug, undoLabel: string | null = 'Undo draft edit', transactionKey?: string) => {
+    if (undoLabel) rememberUndo(undoLabel, transactionKey);
     if (auditDetail) audit(next, email, 'draft-edited', auditTarget, auditDetail);
     saveCmsState(next); setState(clone(next)); setAutosavedAt(new Date().toLocaleTimeString('en-GB')); setNotice(message);
   };
-  const updatePage = (updater: (draft: PageContent) => void, detail = 'Edited page draft') => {
-    rememberUndo();
+  const updatePage = (updater: (draft: PageContent) => void, detail = 'Edited page draft', transactionKey?: string, undoLabel = 'Undo draft edit') => {
+    rememberUndo(undoLabel, transactionKey);
     const next = clone(state);
     const before = clone(page);
     const draft = clone(page);
@@ -142,6 +164,7 @@ export function Admin() {
       draft.title = before.title;
       draft.h1 = before.h1;
       draft.description = before.description;
+      draft.reviewBy = before.reviewBy;
       draft.status = before.status;
       const beforeIds = new Set(before.blocks.map((block) => block.id));
       draft.blocks = draft.blocks.filter((block) => beforeIds.has(block.id));
@@ -170,13 +193,15 @@ export function Admin() {
     setNotice(hasLockedContent ? 'Autosaved draft. Locked safeguarding wording, page title and heading were kept unchanged.' : 'Autosaved draft in this browser. Preview is current; nothing is published yet.');
   };
   const saveDraft = () => {
+    if (!hasPageChanges) { setNotice('No unpublished changes on this page, so there is no draft to save.'); return; }
     const next = clone(state);
     next.draftPages[slug] = clone(page);
     audit(next, email, 'draft-saved', slug, `Saved draft for ${page.h1}`);
-    commit(next, 'Draft saved. It is not visible on the prototype until you publish.');
+    commit(next, 'Draft saved. It is not visible on the prototype until you publish.', undefined, slug, null);
     void recordCmsEvent('draft', 'pages');
   };
   const publish = () => {
+    if (!hasPageChanges && !hasGlobalChanges) { setNotice('No unpublished changes, so there is nothing to publish.'); return; }
     const problems: string[] = validatePage(page);
     if (page.media.some((media) => !media.alt.trim())) problems.push('Every image needs alt text before publishing.');
     lockedBlocks.forEach((locked) => {
@@ -196,16 +221,18 @@ export function Admin() {
     if (next.languagesDraft) next.languagesPublished = clone(next.languagesDraft);
     if (next.formsDraft) next.formsPublished = clone(next.formsDraft);
     audit(next, email, 'published', slug, `Published prototype snapshot for ${page.h1}; live/twin unchanged`);
-    commit(next, 'Published to this browser’s React prototype snapshot. Live site and twin unchanged. Undo is available.');
+    lastUndoTransaction.current = null;
+    commit(next, 'Published to this browser’s React prototype snapshot. Live site and twin unchanged. Undo is available.', undefined, slug, 'Undo publish');
     void recordCmsEvent('publish', 'pages');
   };
   const undo = () => {
     if (undoStack.length) {
       const [previous, ...rest] = undoStack;
-      const next = clone(previous);
-      audit(next, email, 'undone', slug, 'Undid the most recent draft edit');
+      const next = clone(previous.state);
+      audit(next, email, 'undone', slug, `Undid: ${previous.label.replace(/^Undo /, '')}`);
+      lastUndoTransaction.current = null;
       saveCmsState(next); setState(clone(next)); setUndoStack(rest); setSelectedBlock('');
-      setNotice('Draft edit undone. The preview now shows the previous draft.');
+      setNotice(`${previous.label} done. The preview now shows the state before that whole edit.`);
       void recordCmsEvent('undo', 'pages');
       return;
     }
@@ -213,6 +240,7 @@ export function Admin() {
     if (!latest) return;
     const next: CmsState = { ...clone(latest.state), history: rest, audit: clone(state.audit) };
     audit(next, email, 'undone', slug, `Undid: ${latest.label}`);
+    lastUndoTransaction.current = null;
     saveCmsState(next); setState(clone(next)); setSelectedBlock(''); setNotice('Undone. Previous prototype snapshot restored.');
     void recordCmsEvent('undo', 'pages');
   };
@@ -221,7 +249,7 @@ export function Admin() {
     if (!item) return;
     const next: CmsState = { ...clone(item.state), history: clone(state.history), audit: clone(state.audit) };
     audit(next, email, 'restored', slug, `Restored ${item.label}`);
-    commit(next, 'History snapshot restored as the current prototype state.');
+    commit(next, 'History snapshot restored as the current prototype state.', undefined, slug, 'Undo restore');
   };
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -229,13 +257,13 @@ export function Admin() {
     const a = document.createElement('a');
     a.href = url; a.download = 'bcs-react-cms-prototype-export.json'; a.click();
     URL.revokeObjectURL(url);
-    const next = clone(state); audit(next, email, 'exported', 'cms', 'Exported prototype CMS JSON'); commit(next, 'CMS JSON exported.');
+    const next = clone(state); audit(next, email, 'exported', 'cms', 'Exported prototype CMS JSON'); commit(next, 'CMS JSON exported.', undefined, slug, null);
   };
   const reset = () => {
     if (!window.confirm('Reset all local CMS drafts, published snapshots, history and audit in this browser?')) return;
     const next: CmsState = { version: 1, draftPages: {}, publishedPages: {}, history: [], audit: [] };
     audit(next, email, 'reset', 'cms', 'Reset local prototype CMS');
-    commit(next, 'Local CMS reset to extracted published content.');
+    commit(next, 'Local CMS reset to extracted published content.', undefined, slug, 'Undo reset');
   };
 
   const published = state.publishedPages[slug] || sourcePage;
@@ -260,9 +288,8 @@ export function Admin() {
     else if (media.src !== old.src || media.alt !== old.alt) diff.push(`Image ${index + 1} changed: alt “${old.alt || '(empty)'}” → “${media.alt || '(empty)'}”`);
   });
   if (state.navigationDraft && JSON.stringify(state.navigationDraft) !== JSON.stringify(state.navigationPublished || content.navigation)) diff.push(`Navigation changed: ${state.navigationDraft.map((item) => item.label).join(', ')}`);
-  if (state.formsDraft) Object.values(state.formsDraft).forEach((item) => diff.push(`Form “${item.id}” changed: submit button “${item.submitLabel}”; fields ${item.fields.map((field) => field.label).join(', ')}`));
-  if (state.languagesDraft) diff.push(`Languages changed: ${state.languagesDraft.map((item) => `${item.englishName} (${item.nativeName})`).join(', ')}`);
-  if ((state.mediaLibrary || []).length) diff.push(`Media library: ${plural((state.mediaLibrary || []).length, 'local image')} ready (${(state.mediaLibrary || []).map((item) => item.name).join(', ')})`);
+  if (state.formsDraft) Object.values(state.formsDraft).filter((item) => JSON.stringify(item) !== JSON.stringify(state.formsPublished?.[item.id] || uniqueForms.find((candidate) => candidate.id === item.id))).forEach((item) => diff.push(`Form “${item.id}” changed: submit button “${item.submitLabel}”; fields ${item.fields.map((field) => field.label).join(', ')}`));
+  if (state.languagesDraft && JSON.stringify(state.languagesDraft) !== JSON.stringify(state.languagesPublished || content.languages)) diff.push(`Languages changed: ${state.languagesDraft.map((item) => `${item.englishName} (${item.nativeName})`).join(', ')}`);
 
   return (
     <main id="main" className="admin-shell">
@@ -274,7 +301,7 @@ export function Admin() {
         </div>
         <div className="admin-actions">
           <span>{email}</span>
-          <button type="button" onClick={undo} disabled={!undoStack.length && !state.history.length}>{undoStack.length ? 'Undo draft edit' : 'Undo publish'}</button>
+          <button type="button" onClick={undo} disabled={!undoStack.length && !state.history.length}>{undoStack[0]?.label || 'Undo publish'}</button>
           <button type="button" onClick={exportJson}>Export JSON</button>
           <button type="button" onClick={() => { signOut(); setEmail(''); }}>Sign out</button>
         </div>
@@ -303,13 +330,13 @@ export function Admin() {
           <section className="admin-panel editor-panel" aria-labelledby="editor-title">
             <h2 id="editor-title">Edit page</h2>
             <div className="field-grid">
-              <label>Page title{hasLockedContent ? ' 🔒 locked' : ''}<input disabled={hasLockedContent} value={page.title} onChange={(e) => updatePage((draft) => { draft.title = e.target.value; })} /></label>
-              <label>Heading{hasLockedContent ? ' 🔒 locked' : ''}<input disabled={hasLockedContent} value={page.h1} onChange={(e) => updatePage((draft) => { draft.h1 = e.target.value; })} /></label>
-              <label className="span-2">Search description{hasLockedContent ? ' 🔒 locked' : ''}<textarea disabled={hasLockedContent} rows={3} value={page.description} onChange={(e) => updatePage((draft) => { draft.description = e.target.value; })} /></label>
-              <label>Review by<input type="date" value={page.reviewBy} onChange={(e) => updatePage((draft) => { draft.reviewBy = e.target.value; })} /></label>
-              <label>Status<select disabled={hasLockedContent} value={page.status} onChange={(e) => updatePage((draft) => { draft.status = e.target.value as PageContent['status']; })}><option value="published">Published</option><option value="draft">Draft</option></select></label>
+              <label>Page title{hasLockedContent ? ' 🔒 locked' : ''}<input disabled={hasLockedContent} value={page.title} onChange={(e) => updatePage((draft) => { draft.title = e.target.value; }, 'Edited page title', `${slug}:title`)} /></label>
+              <label>Heading{hasLockedContent ? ' 🔒 locked' : ''}<input disabled={hasLockedContent} value={page.h1} onChange={(e) => updatePage((draft) => { draft.h1 = e.target.value; }, 'Edited page heading', `${slug}:h1`)} /></label>
+              <label className="span-2">Search description{hasLockedContent ? ' 🔒 locked' : ''}<textarea disabled={hasLockedContent} rows={3} value={page.description} onChange={(e) => updatePage((draft) => { draft.description = e.target.value; }, 'Edited search description', `${slug}:description`)} /></label>
+              <label>Review by{hasLockedContent ? ' 🔒 locked' : ''}<input disabled={hasLockedContent} type="date" value={page.reviewBy} onChange={(e) => updatePage((draft) => { draft.reviewBy = e.target.value; }, 'Edited review date', `${slug}:reviewBy`)} /></label>
+              <label>Status<select disabled={hasLockedContent} value={page.status} onChange={(e) => updatePage((draft) => { draft.status = e.target.value as PageContent['status']; }, 'Edited page status', `${slug}:status`)}><option value="published">Published</option><option value="draft">Draft</option></select></label>
             </div>
-            {hasLockedContent && <p className="locked-note">🔒 This page contains locked safeguarding, crisis, consent or privacy content. Its title, heading and locked sections cannot be changed or added to here; request approval instead.</p>}<h3>Typed blocks</h3>
+            {hasLockedContent && <p className="locked-note">🔒 {isFullyLockedPage ? 'This is a locked safeguarding page. Its title, heading, review date and sections cannot be changed or added to here; request approval instead.' : 'This page contains locked safeguarding, crisis, consent or privacy content. Its title, heading, review date and locked sections cannot be changed or added to here; request approval instead.'}</p>}<h3>Typed blocks</h3>
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event: DragEndEvent) => {
                 const { active, over } = event;
                 if (!over || active.id === over.id) return;
@@ -339,10 +366,10 @@ export function Admin() {
                     <>
                       <p>{block.lockReason}</p>
                       <div className="locked-preview" dangerouslySetInnerHTML={{ __html: block.html }} />
-                      <button type="button" onClick={() => { const next = clone(state); audit(next, email, 'approval-requested', block.id, `Approval requested for locked ${block.type} block on ${slug}`); commit(next, 'Approval request recorded in audit. Locked wording was not changed.'); }}>Request approval to change</button>
+                      <button type="button" onClick={() => { const next = clone(state); audit(next, email, 'approval-requested', block.id, `Approval requested for locked ${block.type} block on ${slug}`); commit(next, 'Approval request recorded in audit. Locked wording was not changed.', undefined, slug, null); }}>Request approval to change</button>
                     </>
                   ) : (
-                    <Suspense fallback={<p>Loading editor…</p>}><RichTextEditor key={`${slug}-${block.id}`} html={block.html} onChange={(html) => updatePage((draft) => { draft.blocks[index].html = html; })} /></Suspense>
+                    <Suspense fallback={<p>Loading editor…</p>}><RichTextEditor key={`${slug}-${block.id}`} html={block.html} onChange={(html) => updatePage((draft) => { draft.blocks[index].html = html; }, `Edited section ${index + 1}`, `block:${block.id}`, 'Undo section edit')} /></Suspense>
                   )}
                 </article>
                 </SortableBlock>
@@ -351,9 +378,9 @@ export function Admin() {
               </SortableContext>
               </DndContext>
             <div className="admin-actions">
-              <button type="button" disabled={hasLockedContent} title={hasLockedContent ? 'Adding sections to a locked safeguarding page needs approval' : undefined} onClick={() => updatePage((draft) => { draft.blocks.push({ id: `${slug}-block-${Date.now()}`, type: 'richText', html: '<section class="band"><div class="wrap"><h2>New section</h2><p>Write in plain English.</p></div></section>', locked: false, reviewStatus: 'needs-approval' }); })}>Add text block</button>
-              <button type="button" onClick={saveDraft}>Save draft now</button>
-              <button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button>
+              <button type="button" disabled={hasLockedContent} title={hasLockedContent ? 'Adding sections to a locked safeguarding page needs approval' : undefined} onClick={() => { const blockId = `${slug}-block-${Date.now()}`; updatePage((draft) => { draft.blocks.push({ id: blockId, type: 'richText', html: '<section class="band"><div class="wrap"><h2>New section</h2><p>Write in plain English.</p></div></section>', locked: false, reviewStatus: 'needs-approval' }); }, 'Added text section', `block:${blockId}`, 'Undo new section'); }}>Add text block</button>
+              <button type="button" disabled={!hasPageChanges || isFullyLockedPage} title={isFullyLockedPage ? 'Locked safeguarding page — approval required' : !hasPageChanges ? 'No unpublished changes on this page' : undefined} onClick={saveDraft}>Save draft now</button>
+              <button className="primary-action" type="button" disabled={!diff.length} title={!diff.length ? 'No unpublished changes to publish' : undefined} onClick={() => setPublishOpen(true)}>Publish preview</button>
             </div>
             {state.history.length > 0 && <><h3>History</h3><ul className="history-list">{state.history.map((item, index) => <li key={item.at + index}><span>{new Date(item.at).toLocaleString('en-GB')} — {item.label}</span><button type="button" onClick={() => restore(index)}>Restore</button></li>)}</ul></>}
           </section>
@@ -368,21 +395,22 @@ export function Admin() {
         <section className="admin-panel">
           <h2>Media on {page.h1}</h2>
           <div
-            className="media-dropzone"
+            className={`media-dropzone ${hasLockedContent ? 'is-locked' : ''}`}
+            aria-disabled={hasLockedContent || undefined}
             onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) addMediaFile(file); }}
+            onDrop={(event) => { event.preventDefault(); if (hasLockedContent) { setNotice('Media cannot be added while a locked safeguarding page is selected. Choose an unlocked page first; changing this page needs approval.'); return; } const file = event.dataTransfer.files[0]; if (file) addMediaFile(file); }}
           >
             <h3>Add a photo</h3>
-            <p>Drag and drop an image here, or choose one from this phone or computer. It stays in this browser for the prototype.</p>
-            <label className="upload-button">Choose or take a photo<input type="file" accept="image/*" capture="environment" onChange={(event) => { const file = event.target.files?.[0]; if (file) addMediaFile(file); }} /></label>
+            {hasLockedContent ? <p className="locked-note">🔒 This page contains locked safeguarding content, so photos cannot be chosen or added here. Select an unlocked page to add media; changing this page needs approval.</p> : <p>Drag and drop an image here, or choose one from this phone or computer. It stays in this browser for the prototype.</p>}
+            <label className={`upload-button ${hasLockedContent ? 'is-disabled' : ''}`}>Choose or take a photo<input disabled={hasLockedContent} type="file" accept="image/*" capture="environment" onChange={(event) => { const file = event.target.files?.[0]; if (file) addMediaFile(file); event.target.value = ''; }} /></label>
           </div>
           {(state.mediaLibrary || []).length > 0 && <div className="media-editor-grid">{(state.mediaLibrary || []).map((media, index) => (
             <article key={media.id}>
-              <Suspense fallback={<p>Loading crop tool…</p>}><MediaCropper src={media.src} crop={media.crop} focalX={media.focalX} focalY={media.focalY} onChange={({ focalX, focalY }) => { const next = clone(state); next.mediaLibrary![index].focalX = focalX; next.mediaLibrary![index].focalY = focalY; commit(next, 'Media focus autosaved.', `Changed media focus for ${media.name}`, 'media-library'); }} /></Suspense>
+              <Suspense fallback={<p>Loading crop tool…</p>}><MediaCropper src={media.src} crop={media.crop} focalX={media.focalX} focalY={media.focalY} onChange={({ focalX, focalY }) => { const next = clone(state); next.mediaLibrary![index].focalX = focalX; next.mediaLibrary![index].focalY = focalY; commit(next, 'Media focus autosaved.', `Changed media focus for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }} /></Suspense>
               <strong>{media.name}</strong>
-              <label>Alt text (required)<input value={media.alt} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].alt = e.target.value; commit(next, 'Media alt text autosaved.', `Changed alt text for ${media.name}`, 'media-library'); }} /></label>
-              <label>Crop<select value={media.crop} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].crop = e.target.value; commit(next, 'Media crop autosaved.', `Changed crop for ${media.name}`, 'media-library'); }}><option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option></select></label>
-              <button type="button" disabled={!media.alt.trim() || hasLockedContent} title={hasLockedContent ? 'Adding media to a locked safeguarding page needs approval' : undefined} onClick={() => updatePage((draft) => { draft.blocks.push({ id: `${slug}-media-${Date.now()}`, type: 'media', html: `<section class="band"><div class="wrap"><img src="${media.src}" alt="${media.alt.replaceAll('"', '&quot;')}" style="width:100%;aspect-ratio:${media.crop.replace(':', '/')};object-fit:cover;object-position:${media.focalX}% ${media.focalY}%"></div></section>`, locked: false, reviewStatus: 'needs-approval' }); draft.media.push({ src: media.src, alt: media.alt }); })}>Add to this page</button>
+              <label>Alt text (required)<input value={media.alt} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].alt = e.target.value; commit(next, 'Media alt text autosaved.', `Changed alt text for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }} /></label>
+              <label>Crop<select value={media.crop} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].crop = e.target.value; commit(next, 'Media crop autosaved.', `Changed crop for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }}><option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option></select></label>
+              <button type="button" disabled={!media.alt.trim() || hasLockedContent} title={hasLockedContent ? 'Adding media to a locked safeguarding page needs approval' : undefined} onClick={() => { const blockId = `${slug}-media-${Date.now()}`; updatePage((draft) => { draft.blocks.push({ id: blockId, type: 'media', html: `<section class="band"><div class="wrap"><img src="${media.src}" alt="${media.alt.replaceAll('"', '&quot;')}" style="width:100%;aspect-ratio:${media.crop.replace(':', '/')};object-fit:cover;object-position:${media.focalX}% ${media.focalY}%"></div></section>`, locked: false, reviewStatus: 'needs-approval' }); draft.media.push({ src: media.src, alt: media.alt }); }, 'Added photo section', `block:${blockId}`, 'Undo photo section'); }}>Add to this page</button>
             </article>
           ))}</div>}
           <p>Alt text is required before publishing. Image files remain referenced from the preserved twin in this prototype; replacing a source here changes only the local CMS registry until a charity media library exists.</p>
@@ -390,12 +418,12 @@ export function Admin() {
             {page.media.map((media, index) => { const mediaLocked = lockedBlocks.some((block) => block.html.includes(media.src)); return (
               <article key={media.src + index} className={mediaLocked ? 'is-locked' : ''}>{mediaLocked && <p className="locked-note">🔒 This image is inside locked content and cannot be replaced here.</p>}
                 <img src={media.src} alt="" loading="lazy" />
-                <label>Image URL<input disabled={mediaLocked} value={media.src} onChange={(e) => updatePage((draft) => { const old = draft.media[index].src; draft.media[index].src = e.target.value; draft.blocks.forEach((block) => { if (!block.locked) block.html = block.html.split(old).join(e.target.value); }); })} /></label>
-                <label>Alt text<input disabled={mediaLocked} value={media.alt} onChange={(e) => updatePage((draft) => { const old = draft.media[index].alt; draft.media[index].alt = e.target.value; if (old) draft.blocks.forEach((block) => { if (!block.locked) block.html = block.html.split(`alt="${old}"`).join(`alt="${e.target.value.replaceAll('"', '&quot;')}"`); }); })} /></label>
+                <label>Image URL<input disabled={mediaLocked} value={media.src} onChange={(e) => updatePage((draft) => { const old = draft.media[index].src; draft.media[index].src = e.target.value; draft.blocks.forEach((block) => { if (!block.locked) block.html = block.html.split(old).join(e.target.value); }); }, 'Edited image URL', `${slug}:media-url:${index}`)} /></label>
+                <label>Alt text<input disabled={mediaLocked} value={media.alt} onChange={(e) => updatePage((draft) => { const old = draft.media[index].alt; draft.media[index].alt = e.target.value; if (old) draft.blocks.forEach((block) => { if (!block.locked) block.html = block.html.split(`alt="${old}"`).join(`alt="${e.target.value.replaceAll('"', '&quot;')}"`); }); }, 'Edited image alt text', `${slug}:media-alt:${index}`)} /></label>
               </article>
             ); })}
           </div>
-          <div className="admin-actions"><button type="button" onClick={saveDraft}>Save draft now</button><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
+          <div className="admin-actions"><button type="button" disabled={!hasPageChanges || isFullyLockedPage} title={isFullyLockedPage ? 'Locked safeguarding page — approval required' : !hasPageChanges ? 'No unpublished changes on this page' : undefined} onClick={saveDraft}>Save draft now</button><button className="primary-action" type="button" disabled={!diff.length} title={!diff.length ? 'No unpublished changes to publish' : undefined} onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -404,18 +432,18 @@ export function Admin() {
           <h2>Navigation</h2><p>Top-level labels and destinations. Mega-menu groups remain structured data; edit group links as “Label | file.html”, one per line.</p>
           {nav.map((item, index) => (
             <article className="nav-editor" key={index}>
-              <label>Label<input value={item.label} onChange={(e) => { const next = clone(state); const draft = clone(nav); draft[index].label = e.target.value; next.navigationDraft = draft; commit(next, 'Navigation draft updated.', 'Edited navigation draft', 'navigation'); }} /></label>
-              <label>Destination<input value={item.href} onChange={(e) => { const next = clone(state); const draft = clone(nav); draft[index].href = e.target.value; next.navigationDraft = draft; commit(next, 'Navigation draft updated.', 'Edited navigation draft', 'navigation'); }} /></label>
+              <label>Label<input value={item.label} onChange={(e) => { const next = clone(state); const draft = clone(nav); draft[index].label = e.target.value; next.navigationDraft = draft; commit(next, 'Navigation draft updated.', 'Edited navigation draft', 'navigation', 'Undo navigation edit', `navigation:${index}:label`); }} /></label>
+              <label>Destination<input value={item.href} onChange={(e) => { const next = clone(state); const draft = clone(nav); draft[index].href = e.target.value; next.navigationDraft = draft; commit(next, 'Navigation draft updated.', 'Edited navigation draft', 'navigation', 'Undo navigation edit', `navigation:${index}:href`); }} /></label>
               {item.groups?.map((group, groupIndex) => (
                 <label key={group.label}>{group.label} links<textarea rows={6} value={group.links.map(([label, href]) => `${label} | ${href}`).join('\n')} onChange={(e) => {
                   const next = clone(state); const draft = clone(nav);
                   draft[index].groups![groupIndex].links = e.target.value.split('\n').filter(Boolean).map((line) => { const [label, href] = line.split('|').map((part) => part.trim()); return [label || '', href || ''] as [string, string]; });
-                  next.navigationDraft = draft; commit(next, 'Navigation draft updated.', 'Edited navigation draft', 'navigation');
+                  next.navigationDraft = draft; commit(next, 'Navigation draft updated.', 'Edited navigation draft', 'navigation', 'Undo navigation edit', `navigation:${index}:group:${groupIndex}`);
                 }} /></label>
               ))}
             </article>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" disabled={!diff.length} title={!diff.length ? 'No unpublished changes to publish' : undefined} onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -424,15 +452,15 @@ export function Admin() {
           <h2>Forms config</h2>
           <p>All forms remain <strong>simulated</strong>. No endpoint can be added here, and no real responses are collected. Consent and safeguarding fields are locked.</p>
           <label>Form<select value={formId} onChange={(e) => setFormId(e.target.value)}>{uniqueForms.map((f) => <option key={f.id} value={f.id}>{f.id}</option>)}</select></label>
-          <label>Submit button<input value={form.submitLabel} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.submitLabel = e.target.value; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId); }} /></label>
+          <label>Submit button<input value={form.submitLabel} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.submitLabel = e.target.value; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId, 'Undo form edit', `form:${formId}:submit`); }} /></label>
           {form.fields.map((field, index) => (
             <div className="form-field-editor" key={field.name}>
               <strong>{field.name}</strong><span>{field.type}{field.locked ? ' · 🔒 locked' : ''}</span>
-              <label>Label<input disabled={field.locked} value={field.label} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.fields[index].label = e.target.value; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId); }} /></label>
-              <label className="check-label"><input type="checkbox" disabled={field.locked} checked={field.required} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.fields[index].required = e.target.checked; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId); }} /> Required</label>
+              <label>Label<input disabled={field.locked} value={field.label} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.fields[index].label = e.target.value; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId, 'Undo form edit', `form:${formId}:field:${index}:label`); }} /></label>
+              <label className="check-label"><input type="checkbox" disabled={field.locked} checked={field.required} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.fields[index].required = e.target.checked; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId, 'Undo form edit', `form:${formId}:field:${index}:required`); }} /> Required</label>
             </div>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" disabled={!diff.length} title={!diff.length ? 'No unpublished changes to publish' : undefined} onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -442,12 +470,12 @@ export function Admin() {
           {languages.map((language, index) => (
             <article className="language-editor" key={language.code}>
               <strong>{language.englishName} ({language.code})</strong>
-              <label>Native name<input value={language.nativeName} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].nativeName = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages'); }} /></label>
-              <label>Portal URL<input value={language.portalUrl} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].portalUrl = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages'); }} /></label>
+              <label>Native name<input value={language.nativeName} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].nativeName = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages', 'Undo language edit', `language:${language.code}:nativeName`); }} /></label>
+              <label>Portal URL<input value={language.portalUrl} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].portalUrl = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages', 'Undo language edit', `language:${language.code}:portalUrl`); }} /></label>
               <label>Locked notice<textarea disabled rows={3} value={language.lockedNotice} /></label>
             </article>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" disabled={!diff.length} title={!diff.length ? 'No unpublished changes to publish' : undefined} onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
