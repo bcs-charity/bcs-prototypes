@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { ContentBlock, PageContent } from '../content/types';
 import { publishedPage } from '../lib/cms-store';
 import { fetchPublishedPage } from '../lib/cms-api';
 import { CMS_ALLOWED_EMAILS } from '../lib/auth';
 import { CrisisStrip } from './Chrome';
 import { SearchExperience, SimulatedForm, useContentEnhancements } from './Interactive';
+
+const LanguagesExperience = lazy(() => import('./LanguagesExperience').then((m) => ({ default: m.LanguagesExperience })));
 
 function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void; selected?: boolean }) {
   const parts = block.html.split(/<div data-react-form="([^"]+)" data-form-index="(\d+)"><\/div>/g);
@@ -45,7 +47,27 @@ export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlock
 
   return (
     <main key={previewPage ? `${previewPage.slug}:${previewPage.title}:${previewPage.h1}:${JSON.stringify(previewPage.blocks.map((b) => [b.id,b.html]))}` : page.slug} id="main" ref={mainRef} className={`page page-${page.kind}`}>
-      {page.kind === 'search' && !previewPage ? <SearchExperience /> : (
+      {page.kind === 'languages' && !previewPage ? (
+        <Suspense fallback={(
+          <section className="band native-languages-fallback">
+            <p className="eyebrow">Information in other languages</p>
+            <h1>Languages</h1>
+            <p>Our support is in English only and we do not provide translators.</p>
+            <p className="footer-languages">
+              <a href="languages.html#en" lang="en">English</a>
+              <a href="languages.html#ro" lang="ro">Română</a>
+              <a href="languages.html#gu" lang="gu">ગુજરાતી</a>
+              <a href="languages.html#pa" lang="pa">ਪੰਜਾਬੀ</a>
+              <a href="languages.html#ta" lang="ta">தமிழ்</a>
+              <a href="languages.html#ur" lang="ur">اردو</a>
+              <a href="languages.html#pl" lang="pl">Polski</a>
+              <a href="languages.html#ar" lang="ar">العربية</a>
+            </p>
+          </section>
+        )}>
+          <LanguagesExperience />
+        </Suspense>
+      ) : page.kind === 'search' && !previewPage ? <SearchExperience /> : (
         <>
           {page.blocks.map((block, index) => (
             <Fragment key={block.id}>

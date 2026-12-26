@@ -507,7 +507,7 @@ export function Admin() {
             <article className="language-editor" key={language.code}>
               <strong>{language.englishName} ({language.code})</strong>
               <label>Native name<input value={language.nativeName} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].nativeName = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages', 'Undo language edit', `language:${language.code}:nativeName`); }} /></label>
-              <label>Portal URL<input value={language.portalUrl} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].portalUrl = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages', 'Undo language edit', `language:${language.code}:portalUrl`); }} /></label>
+              <label>Native language route<input value={language.portalUrl} onChange={(e) => { const next = clone(state); const draft = clone(languages); draft[index].portalUrl = e.target.value; next.languagesDraft = draft; commit(next, 'Language draft updated.', 'Edited languages draft', 'languages', 'Undo language edit', `language:${language.code}:portalUrl`); }} /></label>
               <label>Locked notice<textarea disabled rows={3} value={language.lockedNotice} /></label>
             </article>
           ))}

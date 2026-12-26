@@ -109,6 +109,15 @@ function cleanMain($, main, slug) {
     }
   });
 
+  // Language buttons are native to the improved twin: never link out to
+  // the preserved twin portal from cards, pills or CMS language records.
+  main.find('a[href*="new.bereavementcareandsupport.co.uk/languages.html#"]').each((_, el) => {
+    const node = $(el);
+    const code = (node.attr('href') || '').split('#')[1] || 'en';
+    node.attr('href', `languages.html#${code}`).removeAttr('target').removeAttr('rel').removeAttr('data-external');
+    node.find('.sr-only').remove();
+  });
+  main.find('.language-card .fine').text('Opens here in the improved twin.');
   if (slug === 'resources') restructureResources($, main);
   if (slug === 'video-library-1') {
     const hero = main.find('.video-hero').first();
@@ -236,7 +245,7 @@ const payload = {
     ['ro','Română','Romanian'],['gu','ગુજરાતી','Gujarati'],['pa','ਪੰਜਾਬੀ','Punjabi'],['ta','தமிழ்','Tamil'],['ur','اردو','Urdu'],['pl','Polski','Polish'],['ar','العربية','Arabic'],
   ].map(([code, nativeName, englishName]) => ({
     code, nativeName, englishName, status: 'draft-native-unchecked',
-    portalUrl: `https://new.bereavementcareandsupport.co.uk/languages.html#${code}`,
+    portalUrl: `languages.html#${code}`,
     lockedNotice: 'Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits.',
   })),
   site: {

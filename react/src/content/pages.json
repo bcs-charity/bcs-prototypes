@@ -1757,7 +1757,7 @@
         {
           "id": "languages-block-2",
           "type": "richText",
-          "html": "<section class=\"band\"><div class=\"wrap\"><div class=\"language-grid\"><article class=\"language-card\" id=\"ro\" dir=\"ltr\"><h2 lang=\"ro\">Română</h2><p>Romanian information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#ro\" hreflang=\"ro\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Romanian information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article><article class=\"language-card\" id=\"gu\" dir=\"ltr\"><h2 lang=\"gu\">ગુજરાતી</h2><p>Gujarati information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#gu\" hreflang=\"gu\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Gujarati information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article><article class=\"language-card\" id=\"pa\" dir=\"ltr\"><h2 lang=\"pa\">ਪੰਜਾਬੀ</h2><p>Punjabi information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#pa\" hreflang=\"pa\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Punjabi information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article><article class=\"language-card\" id=\"ta\" dir=\"ltr\"><h2 lang=\"ta\">தமிழ்</h2><p>Tamil information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#ta\" hreflang=\"ta\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Tamil information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article><article class=\"language-card\" id=\"ur\" dir=\"rtl\"><h2 lang=\"ur\">اردو</h2><p>Urdu information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#ur\" hreflang=\"ur\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Urdu information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article><article class=\"language-card\" id=\"pl\" dir=\"ltr\"><h2 lang=\"pl\">Polski</h2><p>Polish information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#pl\" hreflang=\"pl\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Polish information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article><article class=\"language-card\" id=\"ar\" dir=\"rtl\"><h2 lang=\"ar\">العربية</h2><p>Arabic information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"https://new.bereavementcareandsupport.co.uk/languages.html#ar\" hreflang=\"ar\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Open Arabic information <span class=\"sr-only\"> (opens in a new tab)</span></a></p><p class=\"fine\">Opens the preserved languages portal.</p></article></div></div></section>",
+          "html": "<section class=\"band\"><div class=\"wrap\"><div class=\"language-grid\"><article class=\"language-card\" id=\"ro\" dir=\"ltr\"><h2 lang=\"ro\">Română</h2><p>Romanian information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#ro\" hreflang=\"ro\">Open Romanian information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article><article class=\"language-card\" id=\"gu\" dir=\"ltr\"><h2 lang=\"gu\">ગુજરાતી</h2><p>Gujarati information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#gu\" hreflang=\"gu\">Open Gujarati information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article><article class=\"language-card\" id=\"pa\" dir=\"ltr\"><h2 lang=\"pa\">ਪੰਜਾਬੀ</h2><p>Punjabi information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#pa\" hreflang=\"pa\">Open Punjabi information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article><article class=\"language-card\" id=\"ta\" dir=\"ltr\"><h2 lang=\"ta\">தமிழ்</h2><p>Tamil information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#ta\" hreflang=\"ta\">Open Tamil information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article><article class=\"language-card\" id=\"ur\" dir=\"rtl\"><h2 lang=\"ur\">اردو</h2><p>Urdu information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#ur\" hreflang=\"ur\">Open Urdu information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article><article class=\"language-card\" id=\"pl\" dir=\"ltr\"><h2 lang=\"pl\">Polski</h2><p>Polish information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#pl\" hreflang=\"pl\">Open Polish information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article><article class=\"language-card\" id=\"ar\" dir=\"rtl\"><h2 lang=\"ar\">العربية</h2><p>Arabic information. Our support service is in English; please bring someone you trust to help translate calls or visits.</p><p><a class=\"btn green\" href=\"languages.html#ar\" hreflang=\"ar\">Open Arabic information </a></p><p class=\"fine\">Opens here in the improved twin.</p></article></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         }
@@ -3249,7 +3249,7 @@
       "file": "languages.html",
       "title": "Languages",
       "description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
-      "text": "Information in other languagesLanguagesTranslated information is available below. Our support service is in English and we do not currently provide translators, so please bring someone you trust to help translate calls or visits.020 8427 5720admin@bereavementcareandsupport.co.ukRomânăRomanian information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Romanian information (opens in a new tab)Opens the preserved languages portal.ગુજરાતીGujarati information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Gujarati information (opens in a new tab)Opens the preserved languages portal.ਪੰਜਾਬੀPunjabi information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Punjabi information (opens in a new tab)Opens the preserved languages portal.தமிழ்Tamil information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Tamil information (opens in a new tab)Opens the preserved languages portal.اردوUrdu information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Urdu information (opens in a new tab)Opens the preserved languages portal.PolskiPolish information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Polish information (opens in a new tab)Opens the preserved languages portal.العربيةArabic information. Our support service is in English; please bring so"
+      "text": "Information in other languagesLanguagesTranslated information is available below. Our support service is in English and we do not currently provide translators, so please bring someone you trust to help translate calls or visits.020 8427 5720admin@bereavementcareandsupport.co.ukRomânăRomanian information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Romanian information Opens here in the improved twin.ગુજરાતીGujarati information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Gujarati information Opens here in the improved twin.ਪੰਜਾਬੀPunjabi information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Punjabi information Opens here in the improved twin.தமிழ்Tamil information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Tamil information Opens here in the improved twin.اردوUrdu information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Urdu information Opens here in the improved twin.PolskiPolish information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Polish information Opens here in the improved twin.العربيةArabic information. Our support service is in English; please bring someone you trust to help translate calls or visits.Open Arabic information Opens here in the improved twin."
     },
     {
       "slug": "membership-1",
@@ -3645,7 +3645,7 @@
       "nativeName": "Română",
       "englishName": "Romanian",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ro",
+      "portalUrl": "languages.html#ro",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -3653,7 +3653,7 @@
       "nativeName": "ગુજરાતી",
       "englishName": "Gujarati",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#gu",
+      "portalUrl": "languages.html#gu",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -3661,7 +3661,7 @@
       "nativeName": "ਪੰਜਾਬੀ",
       "englishName": "Punjabi",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#pa",
+      "portalUrl": "languages.html#pa",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -3669,7 +3669,7 @@
       "nativeName": "தமிழ்",
       "englishName": "Tamil",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ta",
+      "portalUrl": "languages.html#ta",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -3677,7 +3677,7 @@
       "nativeName": "اردو",
       "englishName": "Urdu",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ur",
+      "portalUrl": "languages.html#ur",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -3685,7 +3685,7 @@
       "nativeName": "Polski",
       "englishName": "Polish",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#pl",
+      "portalUrl": "languages.html#pl",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -3693,7 +3693,7 @@
       "nativeName": "العربية",
       "englishName": "Arabic",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ar",
+      "portalUrl": "languages.html#ar",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     }
   ],

@@ -56,6 +56,18 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!css.includes('scroll-padding-top:6rem')) regressions.push('mobile menu scroll padding missing');
   if (!css.includes('.utility-inner a.utility-cms{display:none}')) regressions.push('phone CMS utility clean-hide CSS missing');
   if (!css.includes('text-wrap:balance')) regressions.push('closed-card email balanced wrap CSS missing');
+
+  const languagesHtml = fs.readFileSync(path.join(out, 'languages.html'), 'utf8');
+  if (languagesHtml.includes('new.bereavementcareandsupport.co.uk/languages.html')) regressions.push('languages page still links out to twin portal');
+  for (const code of ['en','ro','gu','pa','ta','ur','pl','ar']) {
+    if (!languagesHtml.includes(`languages.html#${code}`) && !home.includes(`languages.html#${code}`)) regressions.push(`native language route missing ${code}`);
+    if (!fs.existsSync(path.join(out, 'languages', 'assets', `audio-text-${code}.js`))) regressions.push(`native language audio missing ${code}`);
+  }
+  if (!fs.existsSync(path.join(out, 'languages', 'assets', 'audio-p2-data.js'))) regressions.push('native welcome audio missing');
+  const languageJs = fs.readdirSync(path.join(out, 'assets')).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(out, 'assets', f), 'utf8')).join('\n');
+  for (const required of ['Draft translation, not yet checked by a native speaker', 'Language you are writing in', 'Will a bilingual adult help you translate?', 'languages/assets/audio-p2-data.js', 'languages/assets/audio-text-']) {
+    if (!languageJs.includes(required)) regressions.push(`native languages runtime missing ${required}`);
+  }
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

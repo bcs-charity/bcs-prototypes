@@ -771,7 +771,7 @@
       "nativeName": "Română",
       "englishName": "Romanian",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ro",
+      "portalUrl": "languages.html#ro",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -779,7 +779,7 @@
       "nativeName": "ગુજરાતી",
       "englishName": "Gujarati",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#gu",
+      "portalUrl": "languages.html#gu",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -787,7 +787,7 @@
       "nativeName": "ਪੰਜਾਬੀ",
       "englishName": "Punjabi",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#pa",
+      "portalUrl": "languages.html#pa",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -795,7 +795,7 @@
       "nativeName": "தமிழ்",
       "englishName": "Tamil",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ta",
+      "portalUrl": "languages.html#ta",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -803,7 +803,7 @@
       "nativeName": "اردو",
       "englishName": "Urdu",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ur",
+      "portalUrl": "languages.html#ur",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -811,7 +811,7 @@
       "nativeName": "Polski",
       "englishName": "Polish",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#pl",
+      "portalUrl": "languages.html#pl",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     },
     {
@@ -819,7 +819,7 @@
       "nativeName": "العربية",
       "englishName": "Arabic",
       "status": "draft-native-unchecked",
-      "portalUrl": "https://new.bereavementcareandsupport.co.uk/languages.html#ar",
+      "portalUrl": "languages.html#ar",
       "lockedNotice": "Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits."
     }
   ],

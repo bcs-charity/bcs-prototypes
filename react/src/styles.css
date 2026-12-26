@@ -517,3 +517,9 @@ p,li{text-wrap:pretty}
   .status-box a[href^="mailto:"]{display:block;max-width:100%;overflow-wrap:anywhere;word-break:break-word;text-wrap:balance}
   .contact-quick a{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;padding-inline:.8rem}
 }
+
+/* Native improved-twin languages (portal content inside React shell) */
+.native-languages{background:#fff;overflow-x:clip}
+.native-languages-host{display:block;max-width:100%}
+.native-languages-fallback{max-width:980px;margin:auto;padding:2rem 1.25rem}
+.native-languages-fallback .footer-languages a{border-color:var(--line);color:var(--green-dark);background:var(--paper)}
