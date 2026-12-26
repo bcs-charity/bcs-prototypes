@@ -43,7 +43,13 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.has-sub.open').forEach(function (li) { li.classList.remove('open'); });
+        var openLi = document.querySelector('.has-sub.open');
+        document.querySelectorAll('.has-sub.open').forEach(function (li) {
+          li.classList.remove('open');
+          var b = li.querySelector('button');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (openLi) { var ob = openLi.querySelector('button'); if (ob) ob.focus(); }
         if (nav && nav.classList.contains('open')) {
           nav.classList.remove('open');
           if (burger) { burger.setAttribute('aria-expanded', 'false'); burger.textContent = 'Menu ☰'; burger.focus(); }
@@ -75,4 +81,36 @@ document.addEventListener('DOMContentLoaded', function () {
       a.appendChild(s);
     }
   });
+});
+
+/* Round 4: Resources link wall -> cards, preserving every link/description. */
+document.addEventListener('DOMContentLoaded', function () {
+  var box = document.querySelector('.bc-resources');
+  if (!box || box.querySelector('.resource-grid')) return;
+  var grid = document.createElement('div'); grid.className = 'resource-grid';
+  var paras = Array.prototype.slice.call(box.querySelectorAll(':scope > p')).filter(function(p){ return p.querySelector('a'); });
+  paras.forEach(function (p) {
+    var nodes = Array.prototype.slice.call(p.childNodes);
+    var chunks = [[]];
+    nodes.forEach(function(n){ if (n.nodeName === 'BR') chunks.push([]); else chunks[chunks.length-1].push(n); });
+    chunks.forEach(function(chunk){
+      var tmp = document.createElement('div'); chunk.forEach(function(n){ tmp.appendChild(n.cloneNode(true)); });
+      var links = tmp.querySelectorAll('a'); if (!links.length) return;
+      var card = document.createElement('article'); card.className='resource-card';
+      var first = links[0]; var label = first.textContent.trim();
+      var parts = label.split(/\s+[—–-]\s+/);
+      var h = document.createElement('h2'); h.textContent = parts[0]; card.appendChild(h);
+      var desc = document.createElement('p');
+      var rest = parts.slice(1).join(' — ');
+      var clone = tmp.cloneNode(true); var cl = clone.querySelector('a'); if (cl) cl.remove();
+      var extra = clone.textContent.replace(/\s+/g,' ').trim().replace(/^[-—–]\s*/,'');
+      desc.textContent = [rest, extra].filter(Boolean).join(' ');
+      if (desc.textContent) card.appendChild(desc);
+      links.forEach(function(a){ var na=a.cloneNode(true); na.textContent = links.length>1 ? a.textContent.trim() : 'Visit resource'; card.appendChild(na); });
+      grid.appendChild(card);
+    });
+    p.remove();
+  });
+  var intro = box.querySelector(':scope > p.sub');
+  if (intro) intro.insertAdjacentElement('afterend', grid); else box.appendChild(grid);
 });
