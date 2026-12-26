@@ -56,6 +56,16 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!css.includes('scroll-padding-top:6rem')) regressions.push('mobile menu scroll padding missing');
   if (!css.includes('.utility-inner a.utility-cms{display:none}')) regressions.push('phone CMS utility clean-hide CSS missing');
   if (!css.includes('text-wrap:balance')) regressions.push('closed-card email balanced wrap CSS missing');
+  for (const required of ['Tap a section to edit it', 'Change page', 'Which page do you want to edit?', 'More actions', 'Advanced page code', 'Changes waiting to publish']) {
+    if (!adminJs.includes(required)) regressions.push(`CMS UX overhaul copy missing: ${required}`);
+  }
+  for (const forbidden of ['Typed blocks', 'Add text block', 'Publish preview', 'Forms config']) {
+    if (adminJs.includes(forbidden)) regressions.push(`CMS scary-list copy returned: ${forbidden}`);
+  }
+  if (!css.includes('.cms-drawer{z-index:230')) regressions.push('phone CMS edit sheet CSS missing');
+  if (!css.includes('.preview-edit-chip')) regressions.push('preview tap-to-edit chip CSS missing');
+  if (!css.includes('.rich-editor-surface .card')) regressions.push('rich editor journey-card overlap reset missing');
+  if (!css.includes('.preview-frame .journey-grid{grid-template-columns:repeat(auto-fit')) regressions.push('preview journey-grid responsive rule missing');
 
   const languagesHtml = fs.readFileSync(path.join(out, 'languages.html'), 'utf8');
   if (languagesHtml.includes('new.bereavementcareandsupport.co.uk/languages.html')) regressions.push('languages page still links out to twin portal');
@@ -68,6 +78,9 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   for (const required of ['Draft translation, not yet checked by a native speaker', 'Language you are writing in', 'Will a bilingual adult help you translate?', 'languages/assets/audio-p2-data.js', 'languages/assets/audio-text-']) {
     if (!languageJs.includes(required)) regressions.push(`native languages runtime missing ${required}`);
   }
+  if (!languageJs.includes('./bcs-logo.svg?v=native-languages-1')) regressions.push('native languages hero logo does not use reliable native SVG asset');
+  if (languageJs.includes('assets/img/logo.png')) regressions.push('native languages runtime still references missing assets/img/logo.png');
+  if (!fs.existsSync(path.join(out, 'bcs-logo.svg'))) regressions.push('native languages hero logo asset missing from output');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

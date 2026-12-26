@@ -31,7 +31,7 @@ ar:{title:'Bereavement Care — اللغات',logo:'Bereavement Care and Support
 const meta=META[code]||META.en;document.title=meta.title;
 root.host.lang=code;root.host.className=code;root.host.dir=rtl?'rtl':'ltr';document.documentElement.lang=code;
 root.getElementById('app').innerHTML=`
-<header><div class="logo"><img src="assets/img/logo.png" alt="${meta.logo}"></div><a class="btn green call" href="tel:+442084275720">${t[7]} <span dir="ltr">020 8427 5720</span></a></header>
+<header><div class="logo"><img src="./bcs-logo.svg?v=native-languages-1" alt="${meta.logo}" width="360" height="90" decoding="async" fetchpriority="high"></div><a class="btn green call" href="tel:+442084275720">${t[7]} <span dir="ltr">020 8427 5720</span></a></header>
 <div class="langs" dir="ltr">${Object.keys(NAMES).map(k=>`<a class="${k===code?'on':''}" href="#${k}">${NAMES[k]}</a>`).join('')}</div>
 <main>
 <div class="honesty" role="note"><span class="ic" aria-hidden="true">ℹ️</span><p>${t[45]} <a href="index.html">${(TOPLINK[code]||TOPLINK.en)[0]}</a>${(TOPLINK[code]||TOPLINK.en)[1]}</p></div>
