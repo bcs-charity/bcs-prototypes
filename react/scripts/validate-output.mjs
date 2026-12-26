@@ -28,7 +28,7 @@ for (const file of fs.readdirSync(out).filter((f) => f.endsWith('.html')).sort()
   $('img').each((_, el) => { if ($(el).attr('alt') === undefined) issues.push(`${file}: image missing alt`); });
 }
 const admin = fs.readFileSync(path.join(out, 'admin.html'), 'utf8');
-if (!admin.includes('Content studio is private') || !admin.includes('Jon-only')) issues.push('admin.html: gate copy missing');
+if (!admin.includes('Content studio is private') || !admin.includes('approved editors only')) issues.push('admin.html: gate copy missing');
 const home = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 for (const required of ['Compassionate support for grief','020 8427 5720','1157002','Demonstration version']) if (!home.includes(required)) issues.push(`index.html: missing ${required}`);
 if (issues.length) { console.error(issues.join('\n')); process.exit(1); }

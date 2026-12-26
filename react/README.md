@@ -22,7 +22,7 @@ npm test
 
 ## CMS gate
 
-The CMS reuses the Possible pattern: Google Identity Services sign-in, verified server-side by the existing `bcs-possible2-api` Worker `/api/auth/me`. This React CMS additionally requires Jon's email in the client, so it is Jon-only for testing; Dave is not invited or notified. The static prototype content itself is not secret, and the CMS contains no secrets or real form responses.
+The CMS reuses the Possible pattern: Google Identity Services sign-in, verified server-side by the existing `bcs-possible2-api` Worker `/api/auth/me`. The client allowlist matches the Worker: Jon plus Dave's personal and charity Google accounts. Dave has not been notified; access is ready for Jon to share when he chooses. The static prototype content itself is not secret, and the CMS contains no secrets or real form responses.
 
 Edits are stored in the browser (`localStorage`) as drafts and published prototype snapshots. Publish therefore changes only that browser's React prototype view, with undo/history/audit/export. It does not publish to GitHub, the twin, or the live site. Audit event codes (action/collection/role only, no content or personal data) may be sent to the existing Possible Worker CMS event endpoint.
 

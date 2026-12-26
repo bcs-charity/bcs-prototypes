@@ -1,6 +1,10 @@
 export const GOOGLE_CLIENT_ID = '117004760545-hpcplqb02eguic24j1v86sohhlvag5j5.apps.googleusercontent.com';
 export const AUTH_API = 'https://bcs-possible2-api.jlscott-uk.workers.dev';
-export const JON_EMAIL = 'jlscott.uk@gmail.com';
+export const CMS_ALLOWED_EMAILS = new Set([
+  'jlscott.uk@gmail.com',
+  'davescott121@gmail.com',
+  'davescott@bereavementcareandsupport.co.uk',
+]);
 const TOKEN_KEY = 'bcs_react_cms_google_id';
 
 declare global {
@@ -21,15 +25,16 @@ export function storedToken() {
   if (!token || (payload(token).exp || 0) * 1000 < Date.now()) { localStorage.removeItem(TOKEN_KEY); return ''; }
   return token;
 }
-export async function verifyJon(token: string): Promise<string> {
+export async function verifyCmsUser(token: string): Promise<string> {
   const response = await fetch(`${AUTH_API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
   if (!response.ok) throw new Error('That Google account is not approved for the BCS prototype CMS.');
   const data = await response.json() as { email?: string };
-  if ((data.email || '').toLowerCase() !== JON_EMAIL) {
-    throw new Error('This React CMS prototype is Jon-only until he has polished and approved it. Dave has not been invited.');
+  const email = (data.email || '').toLowerCase();
+  if (!CMS_ALLOWED_EMAILS.has(email)) {
+    throw new Error('That Google account is not approved for the BCS prototype CMS.');
   }
   localStorage.setItem(TOKEN_KEY, token);
-  return data.email || JON_EMAIL;
+  return email;
 }
 export function signOut() {
   localStorage.removeItem(TOKEN_KEY);

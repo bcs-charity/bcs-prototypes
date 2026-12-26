@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ContentBlock, PageContent } from '../content/types';
 import { publishedPage } from '../lib/cms-store';
+import { CMS_ALLOWED_EMAILS } from '../lib/auth';
 import { CrisisStrip } from './Chrome';
 import { SearchExperience, SimulatedForm, useContentEnhancements } from './Interactive';
 
@@ -24,7 +25,7 @@ export function PageView({ sourcePage, previewPage, onSelectBlock }: { sourcePag
     try {
       const token = localStorage.getItem('bcs_react_cms_google_id') || '';
       const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      setCanInlineEdit(payload.email === 'jlscott.uk@gmail.com' && payload.exp * 1000 > Date.now());
+      setCanInlineEdit(CMS_ALLOWED_EMAILS.has(String(payload.email || '').toLowerCase()) && payload.exp * 1000 > Date.now());
     } catch { setCanInlineEdit(false); }
   }, [previewPage]);
   const mainRef = useRef<HTMLElement>(null);

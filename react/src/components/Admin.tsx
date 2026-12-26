@@ -4,7 +4,7 @@ import type { SiteContent } from '../content/types';
 const content = rawContent as SiteContent;
 import type { CmsState, FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
 import { audit, loadCmsState, saveCmsState, snapshot } from '../lib/cms-store';
-import { GOOGLE_CLIENT_ID, recordCmsEvent, signOut, storedToken, verifyJon } from '../lib/auth';
+import { GOOGLE_CLIENT_ID, recordCmsEvent, signOut, storedToken, verifyCmsUser } from '../lib/auth';
 import { PageView } from './Page';
 import { SortableBlock } from './SortableBlock';
 import { validatePage } from '../lib/schema';
@@ -27,7 +27,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
   useEffect(() => {
     const existing = storedToken();
     if (existing) {
-      verifyJon(existing).then((value) => unlockRef.current(value)).catch((e: Error) => { setError(e.message); setChecking(false); });
+      verifyCmsUser(existing).then((value) => unlockRef.current(value)).catch((e: Error) => { setError(e.message); setChecking(false); });
       return;
     }
     setChecking(false);
@@ -39,7 +39,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
       window.google?.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         auto_select: false,
-        callback: ({ credential }) => verifyJon(credential).then((value) => unlockRef.current(value)).catch((e: Error) => setError(e.message)),
+        callback: ({ credential }) => verifyCmsUser(credential).then((value) => unlockRef.current(value)).catch((e: Error) => setError(e.message)),
       });
       if (buttonRef.current) window.google?.accounts.id.renderButton(buttonRef.current, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
     };
@@ -52,7 +52,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
         <img src="./bcs-logo.svg" alt="Bereavement Care and Support" width="360" height="90" />
         <p className="eyebrow">React CMS prototype</p>
         <h1 id="gate-title">Content studio is private</h1>
-        <p>Sign in with Google to continue. This prototype CMS is <strong>Jon-only</strong> until Jon has polished and approved it. Dave and Beans have not been invited or told.</p>
+        <p>Sign in with Google to continue. This prototype CMS is for <strong>approved editors only</strong>.</p>
         <p>Google sign-in is verified by the existing Possible Worker. Edits stay in this browser as prototype drafts/published snapshots; the live site and preserved twin are unaffected.</p>
         {checking ? <p role="status">Checking sign-in…</p> : <div ref={buttonRef} className="google-button" />}
         {error && <p className="gate-error" role="alert">{error}</p>}
@@ -178,7 +178,7 @@ export function Admin() {
     <main id="main" className="admin-shell">
       <header className="admin-header">
         <div>
-          <p className="eyebrow">Jon-only prototype · Google verified</p>
+          <p className="eyebrow">Approved editors · Google verified</p>
           <h1>Content studio</h1>
           <p>Edit typed pages and blocks, preview, save drafts, publish to this browser’s prototype snapshot, undo, and audit every action. Safeguarding, crisis, consent and privacy wording is locked.</p>
         </div>

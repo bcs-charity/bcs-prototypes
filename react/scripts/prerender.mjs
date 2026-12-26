@@ -16,7 +16,7 @@ for (const page of content.pages) {
   fs.writeFileSync(path.join(outDir, page.file), html);
 }
 const admin = template
-  .replace('<title>Bereavement Care — Improved React prototype</title>', '<title>Content studio — BCS React CMS prototype</title>\n    <meta name="description" content="Jon-only gated React CMS prototype for Bereavement Care." />')
+  .replace('<title>Bereavement Care — Improved React prototype</title>', '<title>Content studio — BCS React CMS prototype</title>\n    <meta name="description" content="Approved-editor gated React CMS prototype for Bereavement Care." />')
   .replace('<div id="root"></div>', `<div id="root">${render('admin')}</div>`);
 fs.writeFileSync(path.join(outDir, 'admin.html'), admin);
 console.log(`Prerendered ${content.pages.length} pages + admin.html`);
