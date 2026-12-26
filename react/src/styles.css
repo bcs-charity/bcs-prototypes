@@ -487,7 +487,10 @@ p,li{text-wrap:pretty}
 
 /* True-phone menu/header round: final rules must follow desktop mega-menu overrides */
 @media(max-width:1120px){
-  .primary-nav{max-width:100vw;overflow-x:hidden}
+  .primary-nav{max-width:100vw;overflow-x:hidden;scroll-padding-top:6rem}
+  .mobile-menu-head{z-index:10;box-shadow:0 8px 24px rgba(13,53,32,.22)}
+  .mega-group h2{scroll-margin-top:6rem}
+  .utility-inner a.utility-compare,.utility-inner a.utility-cms{display:none}
   .primary-nav>ul,.primary-nav>ul>li,.mega-group,.mega-group ul{min-width:0;max-width:100%}
   .mega-menu{position:static;width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1rem;margin:.25rem 0 .9rem;overflow:hidden}
   .mega-group a{width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -511,6 +514,6 @@ p,li{text-wrap:pretty}
   .mobile-actions a{min-height:48px}
   .primary-nav>ul{padding:.75rem}
   .status-box{padding:1.15rem;overflow-wrap:anywhere}
-  .status-box a[href^="mailto:"]{overflow-wrap:anywhere;word-break:break-word}
+  .status-box a[href^="mailto:"]{display:block;max-width:100%;overflow-wrap:anywhere;word-break:break-word;text-wrap:balance}
   .contact-quick a{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;padding-inline:.8rem}
 }

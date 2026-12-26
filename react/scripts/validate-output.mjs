@@ -52,6 +52,10 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   const phoneMega = css.lastIndexOf('grid-template-columns:minmax(0,1fr)');
   if (phoneMega < desktopMega) regressions.push('phone mega-menu single-column rule does not follow desktop override');
   if (!css.includes('.status-box{overflow-wrap:anywhere;padding:1.15rem}')) regressions.push('closed-card email padding/wrap CSS missing');
+  if (!css.includes('.mobile-menu-head{z-index:10')) regressions.push('sticky mobile menu head z-index missing');
+  if (!css.includes('scroll-padding-top:6rem')) regressions.push('mobile menu scroll padding missing');
+  if (!css.includes('.utility-inner a.utility-cms{display:none}')) regressions.push('phone CMS utility clean-hide CSS missing');
+  if (!css.includes('text-wrap:balance')) regressions.push('closed-card email balanced wrap CSS missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }
