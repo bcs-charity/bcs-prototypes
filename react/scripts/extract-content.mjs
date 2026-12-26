@@ -101,7 +101,7 @@ function cleanMain($, main, slug) {
     if (el.tagName === 'img') {
       // Old Christmas card frame is 41% baked-in white on the right;
       // always use the generated full-frame local asset instead.
-      if ((node.attr('src') || '').includes('live-Christmas-Card-large')) {
+      if (/live-Christmas-Card-large|christmas-robins\.jpg/i.test(node.attr('src') || '')) {
         node.attr('src', 'christmas-card-robins.jpg');
       }
       if ((node.attr('src') || '').endsWith('christmas-card-robins.jpg')) {

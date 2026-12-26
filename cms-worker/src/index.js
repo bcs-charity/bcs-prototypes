@@ -34,11 +34,17 @@ export function sanitizeHtml(html) {
     .replace(/\s(href|src|xlink:href)\s*=\s*("|\')\s*(javascript|data:text\/html|vbscript):[^"\']*\2/gi, " $1=\"#\"")
     .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/gi, (m, q) => /expression|javascript:|url\s*\(/i.test(q) ? "" : m);
 }
+export function rewriteChristmasAsset(value) {
+  return String(value ?? "")
+    .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/(?:img\/)?christmas-robins\.jpg/gi, "christmas-card-robins.jpg")
+    .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?christmas-robins\.jpg/gi, "christmas-card-robins.jpg")
+    .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, "christmas-card-robins.jpg");
+}
 export function sanitizeDoc(value) {
   if (Array.isArray(value)) return value.map(sanitizeDoc);
   if (value && typeof value === "object") {
     const out = {};
-    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? sanitizeHtml(v) : sanitizeDoc(v);
+    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? rewriteChristmasAsset(sanitizeHtml(v)) : typeof v === "string" ? rewriteChristmasAsset(v) : sanitizeDoc(v);
     return out;
   }
   return value;
@@ -112,7 +118,7 @@ export default {
         // even though publish/history on the server were correct. These
         // documents are small and publishes must be visible immediately;
         // the prerendered bundled page is the offline fallback.
-        return json(req, { ok: true, kind, id, rev: row.published_rev, updatedAt: row.updated_at, doc: JSON.parse(row.published_json) }, 200,
+        return json(req, { ok: true, kind, id, rev: row.published_rev, updatedAt: row.updated_at, doc: sanitizeDoc(JSON.parse(row.published_json)) }, 200,
           { "Cache-Control": "no-store", ETag: `"${kind}-${id}-${row.published_rev}"` });
       }
       m = path.match(/^\/media\/([\w-]+)$/);

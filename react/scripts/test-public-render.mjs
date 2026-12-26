@@ -33,6 +33,8 @@ published.blocks.push({
   reviewStatus: 'needs-approval',
 });
 
+published.blocks.push({ id:'legacy-christmas', type:'richText', html:'<img src="assets/christmas-robins.jpg" alt="Christmas tree with five robins in the snow">', locked:false, reviewStatus:'approved' });
+published.media = [{ src:'assets/christmas-robins.jpg', alt:'Christmas tree with five robins in the snow' }];
 const normalized = normalizePublishedPage(published, 'faqs');
 if (!normalized) { console.error('normalizePublishedPage rejected the published FAQ doc'); process.exit(1); }
 const ids = normalized.blocks.map((block) => block.id);
@@ -50,4 +52,6 @@ for (const required of [
 ]) {
   if (!html.includes(required)) { console.error(`public render missing: ${required}`); process.exit(1); }
 }
-console.log('Public render test passed: newly added CMS text section renders on FAQ');
+if (JSON.stringify(normalized).includes('assets/christmas-robins.jpg')) { console.error('legacy Christmas asset not purged by normaliser'); process.exit(1); }
+if (!JSON.stringify(normalized).includes('christmas-card-robins.jpg')) { console.error('generated Christmas asset missing after purge'); process.exit(1); }
+console.log('Public render test passed: newly added CMS text section renders on FAQ; legacy Christmas asset purged');

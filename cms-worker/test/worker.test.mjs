@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { publishConflict, rollbackDraftJson, sanitizeHtml, validateLocked } from '../src/index.js';
+import worker, { publishConflict, rollbackDraftJson, sanitizeDoc, sanitizeHtml, validateLocked } from '../src/index.js';
 
 function mockEnv() {
   const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published","blocks":[{"id":"index-block-1","type":"richText","html":"<section>Old</section>","locked":false},{"id":"index-block-1735000000000","type":"richText","html":"<h2>New section</h2><p>Added in the CMS.</p>","locked":false,"reviewStatus":"needs-approval"}]}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
@@ -55,4 +55,11 @@ test('publish conflict only when base draft rev is stale', () => {
   assert.equal(publishConflict({ draft_rev: 4 }, 3), true);
   assert.equal(publishConflict({ draft_rev: 4 }, 4), false);
   assert.equal(publishConflict({ draft_rev: 4 }, undefined), false);
+});
+
+test('legacy Christmas asset purged from CMS docs', () => {
+  const out = sanitizeDoc({ blocks:[{ html:'<img src="assets/christmas-robins.jpg">' }], media:[{ src:'https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg' }] });
+  assert.equal(JSON.stringify(out).includes('assets/christmas-robins.jpg'), false);
+  assert.equal(JSON.stringify(out).includes('live-Christmas-Card-large'), false);
+  assert.match(JSON.stringify(out), /christmas-card-robins\.jpg/);
 });

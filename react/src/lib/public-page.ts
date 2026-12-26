@@ -1,5 +1,20 @@
 import type { BlockType, ContentBlock, PageContent } from '../content/types';
 
+/**
+ * The old Christmas card asset is 41% baked-in white on the right. It kept
+ * resurfacing on desktop from stale localStorage CMS snapshots / cached
+ * bundles even after D1 and the prerender were updated, because hydration
+ * swaps the bundled page for the CMS/local copy. Rewrite every legacy
+ * Christmas URL to the generated full-frame asset at every entry point so
+ * no stale copy can reintroduce the white slab.
+ */
+export function rewriteChristmasAsset(value: string): string {
+  return value
+    .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/(?:img\/)?christmas-robins\.jpg/gi, 'christmas-card-robins.jpg')
+    .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?christmas-robins\.jpg/gi, 'christmas-card-robins.jpg')
+    .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, 'christmas-card-robins.jpg');
+}
+
 const BLOCK_TYPES = new Set<BlockType>([
   'hero', 'richText', 'journeyCards', 'crisis', 'form', 'media', 'mediaGrid', 'resourceGrid', 'languageGrid',
 ]);
@@ -26,7 +41,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? block.html : '',
+      html: typeof block?.html === 'string' ? rewriteChristmasAsset(block.html) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };
@@ -35,6 +50,6 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
     ...doc,
     blocks,
     forms: Array.isArray(doc.forms) ? doc.forms : [],
-    media: Array.isArray(doc.media) ? doc.media : [],
+    media: Array.isArray(doc.media) ? doc.media.map((m) => ({ ...m, src: typeof m?.src === 'string' ? rewriteChristmasAsset(m.src) : m?.src })) : [],
   };
 }

@@ -109,6 +109,12 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!css.includes('.bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center')) regressions.push('Christmas natural-aspect crop regressed');
   if (!home.includes('src="christmas-card-robins.jpg"')) regressions.push('homepage does not use cropped Christmas asset');
   if (home.includes('live-Christmas-Card-large')) regressions.push('homepage still references white-slab Christmas source');
+  // Purge regression: no served HTML/JSON may reference the legacy
+  // white-slab Christmas asset in any form (JS purge code excluded).
+  for (const f of fs.readdirSync(out).filter((x) => /\.(html|json)$/.test(x))) {
+    const body = fs.readFileSync(path.join(out, f), 'utf8');
+    if (/assets\/(img\/)?christmas-robins\.jpg|live-Christmas-Card-large/i.test(body)) regressions.push(`${f} still references legacy Christmas asset`);
+  }
   if (!fs.existsSync(path.join(out, 'christmas-card-robins.jpg'))) regressions.push('cropped Christmas asset missing from output');
   if (!css.includes('.form-intro:empty,.form-closing:empty{display:none}')) regressions.push('empty form intro pill guard missing');
   const referralsHtml = fs.readFileSync(path.join(out, 'visits-and-referrals.html'), 'utf8');
