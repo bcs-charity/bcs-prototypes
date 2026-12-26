@@ -10,8 +10,10 @@ a{color:#14532d}
 .ann a{color:#103d25}
 .langs a{background:#fff;color:#103d25;border:1.5px solid rgba(29,106,57,.28);min-height:48px;display:inline-flex;align-items:center;box-shadow:0 6px 18px rgba(16,61,37,.06)}
 .langs a.on{background:#103d25;color:#fff;border-color:#103d25}
-h1{font-family:Fraunces,Georgia,"Times New Roman",serif;color:#103d25;font-weight:650;letter-spacing:-.02em}
-h2{font-family:Fraunces,Georgia,serif;color:#14532d;font-weight:650}
+h1{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;color:#103d25;font-weight:600;letter-spacing:-.012em;font-optical-sizing:auto}
+h2{font-family:"Source Serif 4",Georgia,serif;color:#14532d;font-weight:600;letter-spacing:-.006em;font-optical-sizing:auto}
+:host(.ur) h1,:host(.ur) h2{font-family:"Noto Nastaliq Urdu",serif;letter-spacing:0}
+:host(.ar) h1,:host(.ar) h2{font-family:"Noto Naskh Arabic",serif;letter-spacing:0}
 .hero .sub{color:#3f5547}
 .hero img{border-radius:28px;box-shadow:0 24px 60px rgba(16,61,37,.16)}
 .btn{background:#103d25;min-height:54px;display:inline-flex;align-items:center;justify-content:center}

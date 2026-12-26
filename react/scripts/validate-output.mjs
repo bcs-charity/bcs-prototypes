@@ -104,6 +104,8 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   // publishes on the server but the public page renders the old copy.
   if (!mainJs.includes('no-store')) regressions.push('public CMS fetch does not bypass HTTP cache (no-store missing)');
   if (!mainJs.includes('<section class="band"><div class="wrap">')) regressions.push('bare CMS text section shell wrapping missing');
+  if (!home.includes('family=Source+Serif+4') || !css.includes('Source Serif 4')) regressions.push('Source Serif 4 heading font missing');
+  if (home.includes('Fraunces') || css.includes('Fraunces') || languageJs.includes('Fraunces')) regressions.push('Fraunces heading font returned');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }
