@@ -99,6 +99,11 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   const donateHtml = fs.readFileSync(path.join(out, 'you-can-donate-here-1.html'), 'utf8');
   if (!donateHtml.includes('https://www.nowdonate.com/checkout/u12844vs15tb47g9uvxr')) regressions.push('donate NowDonate checkout link missing');
   if (/TotalGiving|CAF Donate|cafonline/i.test(donateHtml)) regressions.push('donate label/href mismatch returned (TotalGiving/CAF label on NowDonate link)');
+  const mainJs = fs.readdirSync(path.join(out, 'assets')).filter((f) => f.startsWith('index-') && f.endsWith('.js')).map((f) => fs.readFileSync(path.join(out, 'assets', f), 'utf8')).join('\n');
+  // Published CMS content must bypass HTTP cache, or a newly added section
+  // publishes on the server but the public page renders the old copy.
+  if (!mainJs.includes('no-store')) regressions.push('public CMS fetch does not bypass HTTP cache (no-store missing)');
+  if (!mainJs.includes('<section class="band"><div class="wrap">')) regressions.push('bare CMS text section shell wrapping missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

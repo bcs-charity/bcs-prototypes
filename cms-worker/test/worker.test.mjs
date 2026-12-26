@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { publishConflict, rollbackDraftJson, sanitizeHtml, validateLocked } from '../src/index.js';
 
 function mockEnv() {
-  const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published"}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
+  const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published","blocks":[{"id":"index-block-1","type":"richText","html":"<section>Old</section>","locked":false},{"id":"index-block-1735000000000","type":"richText","html":"<h2>New section</h2><p>Added in the CMS.</p>","locked":false,"reviewStatus":"needs-approval"}]}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
   const stmt = (sql, args=[]) => ({ sql, args, bind(...a){ return stmt(sql,a); },
     async first(){ if (sql.includes('FROM documents')) return docs.get(`${args[0]}:${args[1]}`) || null;
       if (sql.includes('FROM media')) return { r2_key:'media/x.png', content_type:'image/png', alt:'A photo' }; return null; },
@@ -28,7 +28,15 @@ test('site locked: safeguarding nav + form notice enforced', () => {
 test('public page serves published only, admin requires auth', async () => {
   const env = mockEnv();
   const pub = await worker.fetch(new Request('https://api.example/api/public/page/index', { headers:{ Origin:'https://bcs-charity.github.io' } }), env);
-  assert.equal(pub.status, 200); assert.equal((await pub.json()).doc.title, 'Published');
+  assert.equal(pub.status, 200);
+  // A publish must be visible on the very next public read: no HTTP cache
+  // may serve the pre-publish document (new section looked missing).
+  assert.equal(pub.headers.get('Cache-Control'), 'no-store');
+  const pubDoc = (await pub.json()).doc;
+  assert.equal(pubDoc.title, 'Published');
+  assert.equal(pubDoc.blocks.length, 2);
+  assert.equal(pubDoc.blocks[1].id, 'index-block-1735000000000');
+  assert.match(pubDoc.blocks[1].html, /New section/);
   const missing = await worker.fetch(new Request('https://api.example/api/public/page/nope'), env);
   assert.equal(missing.status, 404);
   const admin = await worker.fetch(new Request('https://api.example/api/admin/state'), env);

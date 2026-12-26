@@ -285,6 +285,12 @@ export function Admin() {
     if (problems.length) { setNotice(`Not published: ${problems.join(' ')}`); return; }
     const publishSlug = slug;
     const publishPage = clone(page);
+    // Cancel any debounced draft sync still pending: it captured an older
+    // draft, and if it fired after publishing it would save that older
+    // draft back over the just-published page (resurrecting a diff and
+    // potentially dropping a newly added section from the draft). The
+    // publish request itself carries the latest page, drafts included.
+    window.clearTimeout(syncTimer.current);
     const previousRev = publishedRevs.current[`page:${publishSlug}`];
     const baseDraftRev = serverRevs.current[`page:${publishSlug}`];
     setNotice('Publishing to the CMS server…');

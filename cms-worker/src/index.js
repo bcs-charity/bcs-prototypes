@@ -106,8 +106,14 @@ export default {
         if (!id) return err(req, 400, "BAD_ID", "Page slug required.");
         const row = await env.DB.prepare("SELECT published_json,published_rev,updated_at FROM documents WHERE kind=? AND id=?").bind(kind, id).first();
         if (!row) return err(req, 404, "NOT_FOUND", "No published content; use bundled fallback.");
+        // no-store, deliberately: with max-age/stale-while-revalidate the
+        // public page opened straight after publishing rendered the
+        // pre-publish document, so a newly added section looked missing
+        // even though publish/history on the server were correct. These
+        // documents are small and publishes must be visible immediately;
+        // the prerendered bundled page is the offline fallback.
         return json(req, { ok: true, kind, id, rev: row.published_rev, updatedAt: row.updated_at, doc: JSON.parse(row.published_json) }, 200,
-          { "Cache-Control": "public, max-age=60, stale-while-revalidate=600", ETag: `"${kind}-${id}-${row.published_rev}"` });
+          { "Cache-Control": "no-store", ETag: `"${kind}-${id}-${row.published_rev}"` });
       }
       m = path.match(/^\/media\/([\w-]+)$/);
       if (m && req.method === "GET") {

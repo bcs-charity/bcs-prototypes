@@ -19,7 +19,19 @@ export function plainBlockName(block: ContentBlock) {
   return {
     hero: 'Opening section', richText: 'Text section', journeyCards: 'Help route cards', crisis: 'Urgent help',
     form: 'Form section', media: 'Photo section', mediaGrid: 'Photo gallery', resourceGrid: 'Resource links', languageGrid: 'Language links',
-  }[block.type];
+  }[block.type] || 'Text section';
+}
+
+/**
+ * Bundled sections carry their own <section class="band"><div class="wrap">
+ * shell, which is where the page gutter/padding comes from. A text section
+ * added in the CMS is bare heading/paragraph HTML, so without a shell it
+ * renders flush and unpadded against the previous section. Wrap bare HTML
+ * at render time (public page and CMS preview alike); the stored draft
+ * HTML is unchanged, so the rich-text editor still sees simple markup.
+ */
+export function blockHtml(html: string) {
+  return /^\s*<(section|div)\b/i.test(html) ? html : `<section class="band"><div class="wrap">${html}</div></section>`;
 }
 
 function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void; selected?: boolean }) {
@@ -41,7 +53,7 @@ function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; 
     <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
       onClickCapture={onSelectBlock ? select : undefined} onSubmitCapture={onSelectBlock ? select : undefined}
       title={onSelectBlock ? `Tap to edit: ${name}` : undefined}>
-      {affordance}<div dangerouslySetInnerHTML={{ __html: block.html }} />
+      {affordance}<div dangerouslySetInnerHTML={{ __html: blockHtml(block.html) }} />
     </div>
   );
   const rendered: React.ReactNode[] = [];

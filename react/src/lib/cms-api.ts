@@ -1,5 +1,6 @@
 import type { FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
 import { storedToken } from './auth';
+import { normalizePublishedPage } from './public-page';
 
 /* Server CMS (cms-worker/). Until deployed every call fails fast and the
    site/admin fall back to bundled content + local cache — never blank. */
@@ -20,10 +21,14 @@ async function call(path: string, init: RequestInit = {}, auth = false): Promise
 
 export async function fetchPublishedPage(slug: string): Promise<PageContent | null> {
   try {
-    const res = await call(`/api/public/page/${slug}`);
+    // no-store is load-bearing: the public document used to be served with
+    // max-age + stale-while-revalidate, so opening the public page straight
+    // after publishing rendered the pre-publish copy and a newly added
+    // section appeared missing even though the server/history had it.
+    const res = await call(`/api/public/page/${slug}`, { cache: 'no-store' });
     if (!res.ok) return null;
     const data = await res.json() as { doc?: PageContent };
-    return data.doc?.slug === slug ? data.doc : null;
+    return data.doc ? normalizePublishedPage(data.doc, slug) : null;
   } catch { return null; }
 }
 export async function fetchServerState(): Promise<ServerState | null> {

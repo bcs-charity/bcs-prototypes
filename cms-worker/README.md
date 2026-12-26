@@ -35,7 +35,8 @@ enforced server-side on every admin route.
   before upload), bytes in R2, metadata in D1, served immutable-cached at
   `/media/<id>`; PATCH alt/focal/crop, DELETE soft-deletes + removes bytes.
 - Public: `GET /api/public/page/<slug>`, `/api/public/site` — published
-  only, 60s cache + stale-while-revalidate, ETag. Prerendered bundled
+  only, `Cache-Control: no-store` (a publish must be visible on the next
+  public read; cached copies hid newly added sections), ETag. Prerendered bundled
   content remains the SEO/first-paint/offline fallback; hydration swaps in
   the server version when reachable.
 - Cost: Workers/D1 free tiers cover this by orders of magnitude

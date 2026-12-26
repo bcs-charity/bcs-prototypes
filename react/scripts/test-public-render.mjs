@@ -1,0 +1,53 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Regression: a text section added in the CMS published to the server and
+// appeared in history, but did not render on the public FAQ page. The
+// public copy must render new block ids/types, wrap bare CMS text HTML in
+// the section shell, and never drop a block for an unknown type or a
+// duplicate id. Requires `npm run build` first (dist-server bundle).
+const root = path.dirname(fileURLToPath(import.meta.url));
+const bundle = path.resolve(root, '../dist-server/entry-server.js');
+if (!fs.existsSync(bundle)) {
+  console.error('test-public-render: dist-server/entry-server.js missing — run npm run build first');
+  process.exit(1);
+}
+const { renderPage, normalizePublishedPage } = await import(bundle);
+const faqs = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/faqs.json'), 'utf8'));
+
+const published = structuredClone(faqs);
+published.blocks.push({
+  id: 'faqs-block-1735000000000',
+  type: 'richText',
+  html: '<h2>CMS new section marker</h2><p>Added in the CMS and published.</p>',
+  locked: false,
+  reviewStatus: 'needs-approval',
+});
+// Unknown type + duplicate id must still render, not vanish.
+published.blocks.push({
+  id: 'faqs-block-1735000000000',
+  type: 'text',
+  html: '<p>Unknown-type section marker.</p>',
+  locked: false,
+  reviewStatus: 'needs-approval',
+});
+
+const normalized = normalizePublishedPage(published, 'faqs');
+if (!normalized) { console.error('normalizePublishedPage rejected the published FAQ doc'); process.exit(1); }
+const ids = normalized.blocks.map((block) => block.id);
+if (new Set(ids).size !== ids.length) { console.error(`duplicate block ids after normalise: ${ids.join(',')}`); process.exit(1); }
+if (normalized.blocks.at(-1).type !== 'richText') { console.error('unknown block type not normalised to richText'); process.exit(1); }
+if (normalizePublishedPage(published, 'index') !== null) { console.error('slug mismatch must be rejected'); process.exit(1); }
+
+const html = renderPage(normalized);
+for (const required of [
+  'CMS new section marker',
+  'Added in the CMS and published.',
+  'Unknown-type section marker.',
+  'data-block-id="faqs-block-1735000000000"',
+  '<section class="band"><div class="wrap"><h2>CMS new section marker</h2>',
+]) {
+  if (!html.includes(required)) { console.error(`public render missing: ${required}`); process.exit(1); }
+}
+console.log('Public render test passed: newly added CMS text section renders on FAQ');
