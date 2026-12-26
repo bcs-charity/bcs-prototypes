@@ -629,3 +629,24 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
     opacity:1;background:#e8ece8;color:#43564a;border-color:#9aa79d;cursor:not-allowed;
   }
 }
+
+/* Three-card row: section is already centred by max-width, so viewport
+   gutter padding must not be applied again inside it. */
+.content-block>section.bc-gap-sec,.content-block>div>section.bc-gap-sec,
+.content-block>section.stats-row,.content-block>div>section.stats-row{
+  padding-inline:1.5rem;
+}
+.bc-gap-panel .panel-title,.bc-gap-panel .bc-panel-h{
+  overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+@media(max-width:700px){
+  .content-block>section.bc-gap-sec,.content-block>div>section.bc-gap-sec,
+  .content-block>section.stats-row,.content-block>div>section.stats-row{
+    padding-inline:1rem;
+  }
+}
+.cms-drawer-status{font-weight:750;color:var(--green)}
+@media(max-width:900px){
+  /* Source card has baked-in white right side; crop to illustrated left. */
+  .bc-christmas-img{aspect-ratio:6/5;object-fit:cover;object-position:left center}
+}

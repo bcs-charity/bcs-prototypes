@@ -335,7 +335,7 @@ export function Admin() {
 
   return (
     <main id="main" className="admin-shell cms-shell">
-      <header className="cms-topbar">
+      <header className="cms-topbar" inert={drawerOpen}>
         <div className="cms-title">
           <p className="eyebrow">Approved editors · Google verified</p>
           <h1>Content studio</h1>
@@ -349,7 +349,7 @@ export function Admin() {
         </div>
       </header>
 
-      <section className="cms-statusbar" aria-label="Draft and publishing status">
+      <section className="cms-statusbar" aria-label="Draft and publishing status" inert={drawerOpen}>
         <div>
           <strong>{diff.length ? 'Draft changes' : 'Published'}</strong>
           <span>{diff.length ? `${diff.length} unpublished ${diff.length === 1 ? 'change' : 'changes'} on ${page.h1}.` : `${page.h1} matches the published improved twin.`}{autosavedAt ? ` Autosaved ${autosavedAt}.` : ''}</span>
@@ -376,7 +376,7 @@ export function Admin() {
         </section>
       )}
 
-      <nav className="admin-tabs cms-tabs" aria-label="CMS sections">
+      <nav className="admin-tabs cms-tabs" aria-label="CMS sections" inert={drawerOpen}>
         {(['pages','media','navigation','forms','languages','audit'] as Tab[]).map((item) => (
           <button key={item} type="button" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>{item === 'pages' ? <FileText size={18} /> : item === 'media' ? <Image size={18} /> : item === 'navigation' ? <ListTree size={18} /> : item === 'forms' ? <ClipboardList size={18} /> : item === 'languages' ? <Languages size={18} /> : <ScrollText size={18} />} {tabLabels[item]}</button>
         ))}
@@ -384,7 +384,7 @@ export function Admin() {
 
       {tab === 'pages' && (
         <div className={`cms-workspace ${drawerOpen ? 'has-drawer' : ''}`}>
-          <section className="cms-preview-column" aria-labelledby="preview-title">
+          <section className="cms-preview-column" aria-labelledby="preview-title" inert={drawerOpen}>
             <div className="cms-pagebar">
               <button type="button" className="cms-page-picker-button" onClick={() => setPickerOpen(true)} aria-haspopup="dialog">
                 <span><small>Editing page</small><strong>{page.h1}</strong><small>{pageStatus(sourcePage)}</small></span>
@@ -417,6 +417,7 @@ export function Admin() {
                   <p className="eyebrow">{pageSettingsOpen ? 'Page settings' : selected?.locked ? 'Locked section' : 'Edit section'}</p>
                   <h2 id="drawer-title">{pageSettingsOpen ? page.h1 : selected ? plainBlockName(selected) : ''}</h2>
                   {!pageSettingsOpen && selected && <p className="cms-help">Section {selectedIndex + 1} of {page.blocks.length} · {selected.locked ? 'Locked — approval required' : 'Draft saves automatically'}</p>}
+                  <p className="cms-help cms-drawer-status">{diff.length ? `${diff.length} unpublished ${diff.length === 1 ? 'change' : 'changes'} on ${page.h1}.` : `${page.h1} matches the published improved twin.`}{autosavedAt ? ` Autosaved ${autosavedAt}.` : ''}</p>
                 </div>
                 <button type="button" className="cms-close" aria-label="Close editor" onClick={() => { setSelectedBlock(''); setPageSettingsOpen(false); }}><X size={22} /></button>
               </div>
