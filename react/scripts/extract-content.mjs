@@ -87,6 +87,7 @@ function cleanMain($, main, slug) {
     if (el.tagName === 'a') {
       const href = node.attr('href') || '';
       if (href.startsWith('../improved/')) node.attr('href', href.replace('../improved/', ''));
+      if (href === 'sms:85258') node.attr('href', 'sms:85258?&body=SHOUT');
       node.find('span[aria-hidden="true"]').filter((_, span) => /[↗❤]/.test($(span).text())).remove();
       node.contents().filter((_, n) => n.type === 'text').each((_, n) => { n.data = n.data.replace(/\s*(?:↗|❤|\uFE0F)+\s*/g, ' '); });
       if (/^https?:\/\//.test(href) && !href.includes('new.bereavementcareandsupport.co.uk/assets/')) {

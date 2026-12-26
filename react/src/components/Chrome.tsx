@@ -118,7 +118,7 @@ export function CrisisStrip() {
       <div className="crisis-actions">
         <a href="tel:999"><strong>999</strong><span>Immediate danger or A&amp;E</span></a>
         <a href="tel:116123"><strong>Samaritans 116 123</strong><span>Free, 24 hours</span></a>
-        <a href="sms:85258"><strong>Shout 85258</strong><span>Text SHOUT</span></a>
+        <a href="sms:85258?&body=SHOUT"><strong>Shout 85258</strong><span>Text SHOUT</span></a>
         <a href="tel:08001111"><strong>Childline 0800 1111</strong><span>For children and young people</span></a>
       </div>
     </section>
@@ -132,7 +132,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
-          <img className="footer-logo" src="./bcs-logo-cream.svg" alt="Bereavement Care and Support" width="360" height="90" loading="lazy" />
+          <a href="index.html" aria-label="Bereavement Care and Support — home"><img className="footer-logo" src="./bcs-logo-cream.svg" alt="" width="360" height="90" loading="lazy" /></a>
           <p>Free, confidential bereavement support in Harrow and Hillingdon, with no time limit.</p>
           <p>{content.site.address}</p>
           <p><a href={content.site.phoneHref}>{content.site.phoneDisplay}</a><br /><a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
@@ -159,7 +159,7 @@ export function Footer() {
           <p>We are not a crisis service. If you need urgent help now:</p>
           <ul>
             <li><a href="tel:116123">Samaritans: 116 123</a><span>Free, 24 hours</span></li>
-            <li><a href="sms:85258">Shout: text SHOUT to 85258</a></li>
+            <li><a href="sms:85258?&body=SHOUT">Shout: text SHOUT to 85258</a></li>
             <li><a href="tel:08001111">Childline: 0800 1111</a></li>
             <li><a href="tel:999">Immediate danger: 999 or A&amp;E</a></li>
           </ul>

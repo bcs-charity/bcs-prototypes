@@ -30,7 +30,7 @@ For professionals, schools and family members making a referral.</a>
 <p><strong>Samaritans</strong> – <a href="tel:116123">116 123</a> – 24 hours, every day</p>
 <p><strong>Cruse Bereavement Support</strong> – <a href="tel:08088081677">0808 808 1677</a> – Christmas Eve and Christmas Day 10am to 2pm, 26 and 27 Dec closed, 28 Dec to 1 Jan 10am to 2pm</p>
 <p><strong>Child Bereavement UK</strong> – <a href="tel:08000288840">0800 02 888 40</a> – Monday to Friday, 8am to 8pm, excluding bank holidays. Closed Fri 25 Dec, Mon 28 Dec and Fri 1 Jan; otherwise open as usual.</p>
-<p><strong>Shout</strong> – text SHOUT to <a href="sms:85258">85258</a> – 24 hours, every day</p>
+<p><strong>Shout</strong> – text SHOUT to <a href="sms:85258?&amp;body=SHOUT">85258</a> – 24 hours, every day</p>
 <p><strong>Childline</strong> – <a href="tel:08001111">0800 1111</a> – 24 hours, every day, including Christmas Day</p>
 <p><strong>Silver Line</strong> – <a href="tel:08004708090">0800 4 70 80 90</a> – 24 hours, every day</p>
 <p><strong>Age UK</strong> – <a href="tel:08006781602">0800 678 1602</a> – 8am to 7pm, 365 days a year</p>
