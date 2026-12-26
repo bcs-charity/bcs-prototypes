@@ -128,6 +128,9 @@ function cleanMain($, main, slug) {
     }
     main.find('.video-action').text('Play video');
   }
+  // Large visual titles must be real headings; quote copy is a blockquote.
+  main.find('p.panel-title').each((_, el) => { el.tagName = 'h2'; });
+  main.find('.bc-quote-sec > p').each((_, el) => { el.tagName = 'blockquote'; });
   const firstHeading = main.find('h1,h2,h3,h4,h5,h6').first();
   if (firstHeading.length && firstHeading.get(0).tagName !== 'h1') {
     const originalH1 = main.find('h1').first();

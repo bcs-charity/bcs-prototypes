@@ -559,3 +559,73 @@ html{scroll-padding-top:132px}
   .journey-grid,.bc-gap-sec,.stats-row{grid-template-columns:minmax(0,1fr)}
   .journey .card{min-height:0}
 }
+
+/* Cache-bust hardening after stale Pages retest: direct viewport gutter
+   (no percentage custom property), explicit one-row utility, centred bento. */
+.content-block>section,.content-block>.band,.content-block>.psec,
+.content-block>div>section,.content-block>div>.band,.content-block>div>.psec{
+  padding-inline:max(1.5rem,calc((100vw - 1440px)/2));
+}
+.site-header .utility-bar{height:44px;overflow:hidden}
+.site-header .utility-inner{
+  display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;
+  height:44px;min-width:0;
+}
+.site-header .utility-inner>*{flex:0 0 auto;min-width:0}
+.site-header .utility-spacer{flex:1 1 .5rem;min-width:.5rem}
+.site-header .prototype-note{overflow:hidden;text-overflow:ellipsis}
+.journey{width:100%;margin-inline:auto}
+.bc-gap-sec,.stats-row{width:100%;max-width:1440px;margin-inline:auto}
+@media(max-width:700px){
+  .content-block>section,.content-block>.band,.content-block>.psec,
+  .content-block>div>section,.content-block>div>.band,.content-block>div>.psec{
+    padding-inline:1rem;
+  }
+  .site-header .utility-bar,.site-header .utility-inner{height:48px}
+}
+
+/* Phone final pass: late desktop rules must not squeeze phone layouts. */
+.site-header{background:#fdfaf3;backdrop-filter:none}
+.bc-quote-sec blockquote{
+  margin:0;font-family:Fraunces,Georgia,serif;
+  font-size:clamp(1.3rem,2.4vw,1.85rem);line-height:1.48;color:var(--ink-soft);
+  text-align:center;
+}
+.bc-quote-sec blockquote::before{content:"“";color:var(--gold-bright);font-size:1.6em;line-height:0;vertical-align:-.35em;margin-right:.08em}
+.bc-quote-sec blockquote::after{content:"”";color:var(--gold-bright);font-size:1.6em;line-height:0;vertical-align:-.35em;margin-left:.08em}
+body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
+.inline-edit-button{bottom:max(1rem,env(safe-area-inset-bottom))}
+@media(max-width:900px){
+  .page-hero,.prod-hero{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+  .hero-copy{max-width:none}
+  .hero-img{width:100%;height:auto;aspect-ratio:4/3}
+  .bc-gap-sec,.stats-row,.journey-grid{grid-template-columns:minmax(0,1fr)}
+  .bc-languages{width:100%}
+  .bc-languages>p:last-child{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    width:100%;max-width:34rem;margin-inline:auto;
+  }
+  .bc-languages a{width:100%;justify-content:center;text-align:center}
+  .bc-quote-sec{grid-template-columns:minmax(0,1fr);gap:1.2rem}
+  .bc-quote-sec blockquote{
+    order:-1;background:linear-gradient(135deg,#fff,#f4ecd9);
+    border:1px solid rgba(201,151,63,.45);border-radius:26px;
+    padding:1.6rem 1.35rem;box-shadow:0 18px 44px rgba(16,61,37,.1);
+    font-size:clamp(1.35rem,6vw,1.7rem);
+  }
+  .bc-quote-img-1{aspect-ratio:16/10}
+  .bc-quote-img-2{display:none}
+  .footer-grid{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .footer-logo{width:min(300px,100%);height:auto;object-fit:contain}
+  .bc-christmas-img{aspect-ratio:16/9;object-fit:cover;object-position:center;background:#dfe9dc}
+  .cms-tabs{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    overflow:visible;gap:.5rem;
+  }
+  .cms-tabs button{min-width:0;width:100%;justify-content:center;padding-inline:.35rem}
+  .cms-statusbar{z-index:80}
+  .cms-drawer{z-index:260;max-height:min(78dvh,760px)}
+  button:disabled,.cms-status-actions button:disabled,.cms-top-actions button:disabled{
+    opacity:1;background:#e8ece8;color:#43564a;border-color:#9aa79d;cursor:not-allowed;
+  }
+}

@@ -82,10 +82,15 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (languageJs.includes('assets/img/logo.png')) regressions.push('native languages runtime still references missing assets/img/logo.png');
   if (!fs.existsSync(path.join(out, 'bcs-logo.svg'))) regressions.push('native languages hero logo asset missing from output');
 
-  for (const required of ['--page-gutter:max(1.5rem,calc((100% - var(--max))/2))','.content-block>div>section','.site-header{top:-44px}','flex-wrap:nowrap;gap:.15rem .95rem;height:44px','.journey{width:min(var(--max),calc(100% - 3rem))','.bc-gap-panel .bc-box-img{aspect-ratio:16/10']) {
+  for (const required of ['--page-gutter:max(1.5rem,calc((100% - var(--max))/2))','.content-block>div>section','.site-header{top:-44px}','flex-wrap:nowrap;gap:.15rem .95rem;height:44px','.journey{width:100%','.bc-gap-panel .bc-box-img{aspect-ratio:16/10']) {
     if (!css.includes(required)) regressions.push(`desktop final CSS missing: ${required}`);
   }
   if ((home.match(/Demonstration version:/g) || []).length !== 1) regressions.push('homepage demonstration notice is duplicated or missing');
+  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.bc-languages>p:last-child{grid-template-columns:repeat(2,minmax(0,1fr));width:100%','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid','.bc-christmas-img{aspect-ratio:16/9']) {
+    if (!css.includes(required)) regressions.push(`phone final CSS missing: ${required}`);
+  }
+  if (home.includes('<p class="panel-title')) regressions.push('large panel title is not a heading');
+  if (!home.includes('<blockquote>When loss touches your life')) regressions.push('homepage quote is not a blockquote');
   if (!home.includes('Improved prototype — not live')) regressions.push('compact utility prototype note missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
