@@ -8,16 +8,53 @@ import { SearchExperience, SimulatedForm, useContentEnhancements } from './Inter
 
 const LanguagesExperience = lazy(() => import('./LanguagesExperience').then((m) => ({ default: m.LanguagesExperience })));
 
+export function isSimpleRichHtml(html: string) {
+  return !/<(section|div|img|svg|table|form|iframe|video|audio|figure|input|button|select|textarea)\b/i.test(html);
+}
+
+export function plainBlockName(block: ContentBlock) {
+  const heading = block.html.match(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/i)?.[1]
+    .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  if (heading) return heading;
+  return {
+    hero: 'Opening section', richText: 'Text section', journeyCards: 'Help route cards', crisis: 'Urgent help',
+    form: 'Form section', media: 'Photo section', mediaGrid: 'Photo gallery', resourceGrid: 'Resource links', languageGrid: 'Language links',
+  }[block.type];
+}
+
 function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void; selected?: boolean }) {
   const parts = block.html.split(/<div data-react-form="([^"]+)" data-form-index="(\d+)"><\/div>/g);
-  if (parts.length === 1) return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''} ${selected ? 'preview-selected' : ''}`} aria-current={selected ? 'true' : undefined} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined} dangerouslySetInnerHTML={{ __html: block.html }} />;
+  const name = plainBlockName(block);
+  const select = (event: React.SyntheticEvent) => {
+    if (!onSelectBlock) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onSelectBlock(block.id);
+  };
+  const affordance = onSelectBlock ? (
+    <button type="button" className="preview-edit-chip" onClick={select} aria-label={`${block.locked ? 'View locked section' : 'Edit section'}: ${name}`}>
+      {block.locked ? '🔒 Locked' : selected ? 'Editing' : '✎ Edit'}
+    </button>
+  ) : null;
+  const className = `content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''} ${selected ? 'preview-selected' : ''} ${block.locked ? 'preview-locked' : ''}`;
+  if (parts.length === 1) return (
+    <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
+      onClickCapture={onSelectBlock ? select : undefined} onSubmitCapture={onSelectBlock ? select : undefined}
+      title={onSelectBlock ? `Tap to edit: ${name}` : undefined}>
+      {affordance}<div dangerouslySetInnerHTML={{ __html: block.html }} />
+    </div>
+  );
   const rendered: React.ReactNode[] = [];
   for (let i = 0; i < parts.length; i += 3) {
     if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: parts[i] }} />);
     const formIndex = Number(parts[i + 2]);
     if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} />);
   }
-  return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''} ${selected ? 'preview-selected' : ''}`} aria-current={selected ? 'true' : undefined} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined}>{rendered}</div>;
+  return (
+    <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
+      onClickCapture={onSelectBlock ? select : undefined} onSubmitCapture={onSelectBlock ? select : undefined}
+      title={onSelectBlock ? `Tap to edit: ${name}` : undefined}>{affordance}{rendered}</div>
+  );
 }
 
 export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlockId }: { sourcePage: PageContent; previewPage?: PageContent; onSelectBlock?: (id: string) => void; selectedBlockId?: string }) {
