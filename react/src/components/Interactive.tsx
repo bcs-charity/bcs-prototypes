@@ -29,7 +29,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
   };
 
   if (done) return (
-    <div className="form-success" role="status" tabIndex={-1} ref={summaryRef}>
+    <div className="form-success" role="status" tabIndex={-1} ref={(node) => { summaryRef.current = node; node?.focus(); }}>
       <h3>Demonstration complete — nothing was sent</h3>
       <p>This prototype form does not send anything yet. To reach Bereavement Care now, call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>.</p>
       <button className="button button-secondary" type="button" onClick={() => setDone(false)}>Show the form again</button>
@@ -167,6 +167,7 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>)
         const label = wizard.querySelector('[data-wiz-step-label]');
         if (label) label.textContent = step === 3 ? 'Your next step' : `Step ${step} of 3`;
         const bar = wizard.querySelector<HTMLElement>('[data-wiz-bar]');
+        wizard.querySelector('[data-wiz-track]')?.setAttribute('aria-valuenow', String(step));
         if (bar) bar.style.width = `${step * 33.333}%`;
         if (step === 2) {
           const groupEls = [...wizard.querySelectorAll<HTMLElement>('[data-wiz-group]')];

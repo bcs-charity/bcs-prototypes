@@ -58,7 +58,7 @@ function formSchema($, form) {
 }
 
 function cleanMain($, main) {
-  main.find('script, style, .trust').remove();
+  main.find('script, style, .trust, .sim-demo-note').remove();
   main.find('*').each((_, el) => {
     const node = $(el);
     for (const attr of Object.keys(el.attribs || {})) {

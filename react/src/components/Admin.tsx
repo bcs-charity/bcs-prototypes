@@ -26,6 +26,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
+    script.onerror = () => setError('Google sign-in could not load. Check your connection and reload. The CMS remains locked.');
     script.onload = () => {
       window.google?.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
@@ -92,6 +93,12 @@ export function Admin() {
     void recordCmsEvent('draft', 'pages');
   };
   const publish = () => {
+    const problems: string[] = [];
+    if (page.media.some((media) => !media.alt.trim())) problems.push('Every image needs alt text before publishing.');
+    if (page.blocks.some((block) => block.locked && block.reviewStatus !== 'locked')) problems.push('Locked safeguarding/crisis wording cannot be published from this editor.');
+    const validFiles = new Set(content.pages.map((item) => item.file));
+    if (nav.some((item) => !validFiles.has(item.href) || item.groups?.some((group) => group.links.some(([, href]) => !validFiles.has(href))))) problems.push('Navigation contains a destination that is not a prototype page.');
+    if (problems.length) { setNotice(`Not published: ${problems.join(' ')}`); return; }
     const next = clone(state);
     next.history.unshift({ at: new Date().toISOString(), label: `Before publishing ${page.h1}`, state: snapshot(next) });
     next.publishedPages[slug] = clone(page);
@@ -209,7 +216,7 @@ export function Admin() {
           </section>
           <section className="admin-panel preview-panel" aria-labelledby="preview-title">
             <div className="preview-head"><h2 id="preview-title">Preview</h2><div><button type="button" aria-pressed={previewWidth === 'desktop'} onClick={() => setPreviewWidth('desktop')}>Desktop</button><button type="button" aria-pressed={previewWidth === 'phone'} onClick={() => setPreviewWidth('phone')}>Phone</button></div></div>
-            <div className={`preview-frame preview-${previewWidth}`}><PageView sourcePage={sourcePage} previewPage={page} /></div>
+            <p className="fine">Main-content preview. Header, footer and cookie notice are shown on the public prototype.</p><div className={`preview-frame preview-${previewWidth}`}><PageView sourcePage={sourcePage} previewPage={page} /></div>
           </section>
         </div>
       )}

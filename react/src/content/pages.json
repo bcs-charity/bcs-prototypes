@@ -246,7 +246,7 @@
         {
           "id": "bereavement-feedback-1-block-2",
           "type": "form",
-          "html": "<section class=\"band grey sim-form-band\" id=\"feedback-form\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"feedback\"><h2 data-cms-form-heading=\"\">Bereavement Care Feedback</h2><p data-cms-form-intro=\"\">Please help us improve our support ❤️</p><p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"feedback\" data-form-index=\"0\"></div></div></div></section>",
+          "html": "<section class=\"band grey sim-form-band\" id=\"feedback-form\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"feedback\"><h2 data-cms-form-heading=\"\">Bereavement Care Feedback</h2><p data-cms-form-intro=\"\">Please help us improve our support ❤️</p><div data-react-form=\"feedback\" data-form-index=\"0\"></div></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         }
@@ -682,7 +682,7 @@
         {
           "id": "children-and-young-people-block-6",
           "type": "form",
-          "html": "<section class=\"band sim-form-band\" id=\"referral-form\" hidden=\"\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"referral\"><h2 data-cms-form-heading=\"\">Refer a child or young person</h2><p data-cms-form-intro=\"\">Referrals for under-18s usually come from a parent or guardian, school, CAMHS or the Local Authority. You can also call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk?subject=Referral%20for%20children%27s%20services\">Admin@bereavementcareandsupport.co.uk</a>.</p><p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"referral\" data-form-index=\"0\"></div></div></div></section>",
+          "html": "<section class=\"band sim-form-band\" id=\"referral-form\" hidden=\"\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"referral\"><h2 data-cms-form-heading=\"\">Refer a child or young person</h2><p data-cms-form-intro=\"\">Referrals for under-18s usually come from a parent or guardian, school, CAMHS or the Local Authority. You can also call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk?subject=Referral%20for%20children%27s%20services\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"referral\" data-form-index=\"0\"></div></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         }
@@ -931,7 +931,7 @@
         {
           "id": "contact-us-1-block-3",
           "type": "form",
-          "html": "<section class=\"band grey sim-form-band\" id=\"contact-form\"><div class=\"wrap\"><h2 class=\"bc-form-h2\">Send us a message</h2><div class=\"sim-form-box bc-contact-form\" data-cms-form=\"contact\"><h2 data-cms-form-heading=\"\">Contact us for free, confidential support</h2><p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"contact\" data-form-index=\"0\"></div><p data-cms-form-intro=\"\">Once you share your contact details, someone will call you back, listen to your concerns in confidence and explain how we may be able to help.</p></div><div><h3>Bereavement Care</h3><p>The Lodge, 64 Pinner Road, Harrow, Middlesex, HA1 4HZ</p><p><a href=\"tel:02084275720\">020 8427 5720</a></p></div></div></section>",
+          "html": "<section class=\"band grey sim-form-band\" id=\"contact-form\"><div class=\"wrap\"><h2 class=\"bc-form-h2\">Send us a message</h2><div class=\"sim-form-box bc-contact-form\" data-cms-form=\"contact\"><h2 data-cms-form-heading=\"\">Contact us for free, confidential support</h2><div data-react-form=\"contact\" data-form-index=\"0\"></div><p data-cms-form-intro=\"\">Once you share your contact details, someone will call you back, listen to your concerns in confidence and explain how we may be able to help.</p></div><div><h3>Bereavement Care</h3><p>The Lodge, 64 Pinner Road, Harrow, Middlesex, HA1 4HZ</p><p><a href=\"tel:02084275720\">020 8427 5720</a></p></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
@@ -1320,7 +1320,7 @@
         {
           "id": "how-we-can-help-you-block-14",
           "type": "form",
-          "html": "<section class=\"band sim-form-band\" id=\"contact-form\" hidden=\"\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"contact\"><h2 data-cms-form-heading=\"\">Contact us for free, confidential support</h2><p data-cms-form-intro=\"\">Once you share your contact details, someone will call you back, listen to your concerns in confidence and explain how we may be able to help.</p><p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"contact\" data-form-index=\"0\"></div></div></div></section>",
+          "html": "<section class=\"band sim-form-band\" id=\"contact-form\" hidden=\"\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"contact\"><h2 data-cms-form-heading=\"\">Contact us for free, confidential support</h2><p data-cms-form-intro=\"\">Once you share your contact details, someone will call you back, listen to your concerns in confidence and explain how we may be able to help.</p><div data-react-form=\"contact\" data-form-index=\"0\"></div></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         }
@@ -2577,7 +2577,7 @@
         {
           "id": "training-block-6",
           "type": "form",
-          "html": "<section class=\"band sim-form-band\" id=\"register\" hidden=\"\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"training\"><h2 data-cms-form-heading=\"\">Register your interest in training</h2><p data-cms-form-intro=\"\">Tell us which course you are interested in and we will explain dates, venue and booking. You can also download the Initial Bereavement Training registration form above, or call <a href=\"tel:02084275720\">020 8427 5720</a>.</p><p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"training\" data-form-index=\"0\"></div></div></div></section>",
+          "html": "<section class=\"band sim-form-band\" id=\"register\" hidden=\"\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"training\"><h2 data-cms-form-heading=\"\">Register your interest in training</h2><p data-cms-form-intro=\"\">Tell us which course you are interested in and we will explain dates, venue and booking. You can also download the Initial Bereavement Training registration form above, or call <a href=\"tel:02084275720\">020 8427 5720</a>.</p><div data-react-form=\"training\" data-form-index=\"0\"></div></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         }
@@ -2882,7 +2882,7 @@
         {
           "id": "visits-and-referrals-block-3",
           "type": "form",
-          "html": "<section class=\"band sim-form-band\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"referral\"><h2 data-cms-form-heading=\"\">Refer a child or young person</h2><p data-cms-form-intro=\"\">Referrals for under-18s usually come from a parent or guardian, school, CAMHS or the Local Authority. You can also call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk?subject=Referral%20for%20children%27s%20services\">Admin@bereavementcareandsupport.co.uk</a>.</p><p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"referral\" data-form-index=\"0\"></div></div></div></section>",
+          "html": "<section class=\"band sim-form-band\"><div class=\"wrap\"><div class=\"sim-form-box\" data-cms-form=\"referral\"><h2 data-cms-form-heading=\"\">Refer a child or young person</h2><p data-cms-form-intro=\"\">Referrals for under-18s usually come from a parent or guardian, school, CAMHS or the Local Authority. You can also call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk?subject=Referral%20for%20children%27s%20services\">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form=\"referral\" data-form-index=\"0\"></div></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         }
@@ -3119,7 +3119,7 @@
       "file": "bereavement-feedback-1.html",
       "title": "Please help us improve our support❤️",
       "description": "",
-      "text": "Please help us improve our support❤️Bereavement Care FeedbackBereavement Care FeedbackPlease help us improve our support ❤️Demonstration version: this form does not send anything yet. To reach us now, call 020 8427 5720 or email Admin@bereavementcareandsupport.co.uk."
+      "text": "Please help us improve our support❤️Bereavement Care FeedbackBereavement Care FeedbackPlease help us improve our support ❤️"
     },
     {
       "slug": "bereavement-support-1",
@@ -3168,7 +3168,7 @@
       "file": "contact-us-1.html",
       "title": "Contact us",
       "description": "Contact Bereavement Care for free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720.",
-      "text": "Free and confidentialContact usFree, confidential bereavement support in Harrow and Hillingdon.020 8427 5720admin@bereavementcareandsupport.co.ukSend a messageGet helpOffice open Monday, Wednesday and Thursday, 9am–3pm. Leave a message and someone will call you back.Need urgent help now?We are not a crisis service. Samaritans 116 123 (free, 24 hours) · Shout — text SHOUT to 85258 · Childline 0800 1111 · immediate danger 999 or A&E.Send us a messageContact us for free, confidential supportDemonstration version: this form does not send anything yet. To reach us now, call 020 8427 5720 or email Admin@bereavementcareandsupport.co.uk.Once you share your contact details, someone will call you back, listen to your concerns in confidence and explain how we may be able to help.Bereavement CareThe Lodge, 64 Pinner Road, Harrow, Middlesex, HA1 4HZ020 8427 5720 The office is open Monday, Wednesday and Thursday, 9am to 3pm. Outside those hours, please leave a message and someone will call you back. 🔈 Listen: what happens when you call (2:03) (opens in a new tab) Download our leaflet PDFBC leaflet (pdf)Download"
+      "text": "Free and confidentialContact usFree, confidential bereavement support in Harrow and Hillingdon.020 8427 5720admin@bereavementcareandsupport.co.ukSend a messageGet helpOffice open Monday, Wednesday and Thursday, 9am–3pm. Leave a message and someone will call you back.Need urgent help now?We are not a crisis service. Samaritans 116 123 (free, 24 hours) · Shout — text SHOUT to 85258 · Childline 0800 1111 · immediate danger 999 or A&E.Send us a messageContact us for free, confidential supportOnce you share your contact details, someone will call you back, listen to your concerns in confidence and explain how we may be able to help.Bereavement CareThe Lodge, 64 Pinner Road, Harrow, Middlesex, HA1 4HZ020 8427 5720 The office is open Monday, Wednesday and Thursday, 9am to 3pm. Outside those hours, please leave a message and someone will call you back. 🔈 Listen: what happens when you call (2:03) (opens in a new tab) Download our leaflet PDFBC leaflet (pdf)Download"
     },
     {
       "slug": "dangoor-award-ceremony",
