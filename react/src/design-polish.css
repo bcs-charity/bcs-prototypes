@@ -617,7 +617,7 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
   .bc-quote-img-2{display:none}
   .footer-grid{grid-template-columns:minmax(0,1fr);gap:2rem}
   .footer-logo{width:min(300px,100%);height:auto;object-fit:contain}
-  .bc-christmas-img{aspect-ratio:16/9;object-fit:cover;object-position:center;background:#dfe9dc}
+  .bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center;background:#dfe9dc}
   .cms-tabs{
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     overflow:visible;gap:.5rem;
@@ -646,11 +646,10 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
   }
 }
 .cms-drawer-status{font-weight:750;color:var(--green)}
-/* Source card illustration occupies only the left ~60% of the 16/9 frame;
-   the right is baked-in white. Desktop 1/1 shows the left ~56% and phone
-   4/5 the left ~45%, so no white slab remains at either width. */
-.bc-christmas-img{aspect-ratio:1/1;object-fit:cover;object-position:left center;background:#dfe9dc}
+/* Generated Christmas asset is full-frame 6:5 with no white slab,
+   so natural aspect fills the card at every width. */
+.bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center;background:#dfe9dc}
 .form-intro:empty,.form-closing:empty{display:none}
 @media(max-width:900px){
-  .bc-christmas-img{aspect-ratio:4/5;object-fit:cover;object-position:left center}
+  .bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center}
 }

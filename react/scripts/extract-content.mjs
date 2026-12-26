@@ -99,6 +99,14 @@ function cleanMain($, main, slug) {
       }
     }
     if (el.tagName === 'img') {
+      // Old Christmas card frame is 41% baked-in white on the right;
+      // always use the generated full-frame local asset instead.
+      if ((node.attr('src') || '').includes('live-Christmas-Card-large')) {
+        node.attr('src', 'christmas-card-robins.jpg');
+      }
+      if ((node.attr('src') || '').endsWith('christmas-card-robins.jpg')) {
+        node.attr('width', '960').attr('height', '800');
+      }
       node.attr('loading', node.hasClass('hero-img') ? 'eager' : 'lazy');
       node.attr('decoding', 'async');
       if (node.hasClass('hero-img')) node.attr('fetchpriority', 'high');

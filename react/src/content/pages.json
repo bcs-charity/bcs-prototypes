@@ -608,7 +608,7 @@
         {
           "id": "blog-block-2",
           "type": "richText",
-          "html": "<section class=\"band grey\"><div class=\"wrap\"><h2 id=\"the-build-up-to-christmas-when-grieving\">The build up to Christmas when grieving</h2>\n<div class=\"bc-cols\"><div><h3>December 2026</h3><p>For many people, it is not Christmas Day itself that feels hardest. It is the weeks before it. The cards arriving, the shops filling up, the invitations, and everyone asking what your plans are. If someone you love has died, those weeks can feel long and tiring. It can help to think ahead. You do not have to decide everything at once, or do Christmas the way you have always done it. Look at the traditions that matter to you. There may be some you want to keep, because they bring comfort. There may be some you want to change, and some you want to leave out altogether. All of those choices are alright. Try to keep plans manageable. A shorter visit, a quieter day, or time at home may suit you better than a full day with lots of people. Let family and friends know what you can manage. It can also help to have a backup plan. If a gathering feels too much, it is alright to leave early, go for a walk, or spend time somewhere quiet. You do not have to face this season alone. Bereavement Care offers free, confidential support in Harrow, Hillingdon and nearby communities, for as long as you need it. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm. Outside those hours, calls go to an answer facility.</p></div>\n<img src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg\" alt=\"Christmas tree with five robins in the snow\" loading=\"lazy\" decoding=\"async\"></div>\n</div></section>",
+          "html": "<section class=\"band grey\"><div class=\"wrap\"><h2 id=\"the-build-up-to-christmas-when-grieving\">The build up to Christmas when grieving</h2>\n<div class=\"bc-cols\"><div><h3>December 2026</h3><p>For many people, it is not Christmas Day itself that feels hardest. It is the weeks before it. The cards arriving, the shops filling up, the invitations, and everyone asking what your plans are. If someone you love has died, those weeks can feel long and tiring. It can help to think ahead. You do not have to decide everything at once, or do Christmas the way you have always done it. Look at the traditions that matter to you. There may be some you want to keep, because they bring comfort. There may be some you want to change, and some you want to leave out altogether. All of those choices are alright. Try to keep plans manageable. A shorter visit, a quieter day, or time at home may suit you better than a full day with lots of people. Let family and friends know what you can manage. It can also help to have a backup plan. If a gathering feels too much, it is alright to leave early, go for a walk, or spend time somewhere quiet. You do not have to face this season alone. Bereavement Care offers free, confidential support in Harrow, Hillingdon and nearby communities, for as long as you need it. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm. Outside those hours, calls go to an answer facility.</p></div>\n<img src=\"christmas-card-robins.jpg\" alt=\"Christmas tree with five robins in the snow\" width=\"960\" height=\"800\" loading=\"lazy\" decoding=\"async\"></div>\n</div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
@@ -623,7 +623,7 @@
       "forms": [],
       "media": [
         {
-          "src": "https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg",
+          "src": "christmas-card-robins.jpg",
           "alt": "Christmas tree with five robins in the snow"
         },
         {
@@ -1471,7 +1471,7 @@
         {
           "id": "index-block-9",
           "type": "richText",
-          "html": "<section class=\"psec\"><div class=\"panel bc-christmas-panel\"><h2 class=\"panel-title\">Grief at Christmas</h2><img loading=\"lazy\" decoding=\"async\" class=\"bc-box-img bc-christmas-img\" src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg\" alt=\"Christmas tree with five robins in the snow\"><p>Christmas can be a hard time when someone you love has died.</p><p><a class=\"pbtn bc-gethelp-btn\" href=\"blog.html#27e7b3b4-c71b-4731-a302-bff0549cc038\">Read our Christmas blog</a></p><p><a class=\"pbtn bc-gethelp-btn\" href=\"resources.html\">Seasonal support</a></p></div></section>",
+          "html": "<section class=\"psec\"><div class=\"panel bc-christmas-panel\"><h2 class=\"panel-title\">Grief at Christmas</h2><img loading=\"lazy\" decoding=\"async\" class=\"bc-box-img bc-christmas-img\" src=\"christmas-card-robins.jpg\" alt=\"Christmas tree with five robins in the snow\" width=\"960\" height=\"800\"><p>Christmas can be a hard time when someone you love has died.</p><p><a class=\"pbtn bc-gethelp-btn\" href=\"blog.html#27e7b3b4-c71b-4731-a302-bff0549cc038\">Read our Christmas blog</a></p><p><a class=\"pbtn bc-gethelp-btn\" href=\"resources.html\">Seasonal support</a></p></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
@@ -1617,7 +1617,7 @@
           "alt": "Mother and daughter holding each other under a large tree in autumn."
         },
         {
-          "src": "https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg",
+          "src": "christmas-card-robins.jpg",
           "alt": "Christmas tree with five robins in the snow"
         },
         {
@@ -1692,7 +1692,7 @@
         {
           "id": "join-our-team-block-5",
           "type": "richText",
-          "html": "<section class=\"band grey\" id=\"fund-raising\"><div class=\"wrap\"><h2>Fund-Raising</h2>\n<div class=\"bc-cols\"><div>\n<p>Coach Outings, Bridge Days, Raffles, Fish and Chip Supper Quiz, Coffee Mornings and Afternoon Teas, Charity Collections at Supermarkets, Trolley Dash, Carol Singing – these are some of the many events that are now regularly on the annual calendar to help us raise money for Bereavement Care.</p>\n<p>As a self-supporting charity, publicity about our activities and fund raising is now an important part of us being able to run effectively. We need to tell people about Bereavement Care and need to raise much needed funds both for annual running costs, training and for special projects.</p>\n<p>Our small fund-raising committee meets every 6-8 weeks to plan the activities ahead – at any one time, there will be a number on the go! Fund-raising means lots of planning and we value highly the support of our visitors and well–wishers. We also thank those commercial organisations who sponsor us so generously at our events and those (such as Waitrose via their <a href=\"https://www.waitrose.com/ecom/content/about-us/charities/community-matters\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Community Matters<span class=\"sr-only\"> (opens in a new tab)</span></a>) who provide an opportunity for the general public to make donations, however small, to us.</p>\n<p>Have you bought your Bereavement Care Christmas Cards yet? A pack of 10 cards for £3.50. Inside reads “Season’s Greetings”. Available from the Bereavement Care Office.</p>\n</div><img src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg\" alt=\"Bereavement Care Christmas card image\" loading=\"lazy\" decoding=\"async\"></div></div></section>",
+          "html": "<section class=\"band grey\" id=\"fund-raising\"><div class=\"wrap\"><h2>Fund-Raising</h2>\n<div class=\"bc-cols\"><div>\n<p>Coach Outings, Bridge Days, Raffles, Fish and Chip Supper Quiz, Coffee Mornings and Afternoon Teas, Charity Collections at Supermarkets, Trolley Dash, Carol Singing – these are some of the many events that are now regularly on the annual calendar to help us raise money for Bereavement Care.</p>\n<p>As a self-supporting charity, publicity about our activities and fund raising is now an important part of us being able to run effectively. We need to tell people about Bereavement Care and need to raise much needed funds both for annual running costs, training and for special projects.</p>\n<p>Our small fund-raising committee meets every 6-8 weeks to plan the activities ahead – at any one time, there will be a number on the go! Fund-raising means lots of planning and we value highly the support of our visitors and well–wishers. We also thank those commercial organisations who sponsor us so generously at our events and those (such as Waitrose via their <a href=\"https://www.waitrose.com/ecom/content/about-us/charities/community-matters\" target=\"_blank\" rel=\"noopener noreferrer\" data-external=\"true\">Community Matters<span class=\"sr-only\"> (opens in a new tab)</span></a>) who provide an opportunity for the general public to make donations, however small, to us.</p>\n<p>Have you bought your Bereavement Care Christmas Cards yet? A pack of 10 cards for £3.50. Inside reads “Season’s Greetings”. Available from the Bereavement Care Office.</p>\n</div><img src=\"christmas-card-robins.jpg\" alt=\"Bereavement Care Christmas card image\" loading=\"lazy\" width=\"960\" height=\"800\" decoding=\"async\"></div></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
@@ -1727,7 +1727,7 @@
           "alt": ""
         },
         {
-          "src": "https://new.bereavementcareandsupport.co.uk/assets/img/live-Christmas-Card-large-1024x576.jpg",
+          "src": "christmas-card-robins.jpg",
           "alt": "Bereavement Care Christmas card image"
         },
         {
