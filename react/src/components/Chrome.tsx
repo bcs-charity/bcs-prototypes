@@ -32,8 +32,12 @@ export function Header({ slug }: { slug: string }) {
         document.querySelector<HTMLButtonElement>(`[data-menu-button="${openMenu}"]`)?.focus();
       }
     };
+    const onPointer = (event: PointerEvent) => {
+      if (openMenu && !(event.target as Element).closest('.has-menu')) setOpenMenu(null);
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onPointer); };
   }, [mobileOpen, openMenu]);
 
   return (

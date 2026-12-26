@@ -29,6 +29,8 @@ export interface FormConfig {
   mode: 'simulated';
   endpoint: null;
   lockedNotice: string;
+  introHtml?: string;
+  closingHtml?: string;
 }
 
 export interface PageContent {

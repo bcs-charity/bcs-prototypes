@@ -25,7 +25,7 @@ export function PageView({ sourcePage, previewPage }: { sourcePage: PageContent;
     && !page.blocks.some((block) => block.type === 'crisis');
 
   return (
-    <main id="main" ref={mainRef} className={`page page-${page.kind}`}>
+    <main key={previewPage ? JSON.stringify(previewPage.blocks.map((b) => b.html)) : page.slug} id="main" ref={mainRef} className={`page page-${page.kind}`}>
       {page.kind === 'search' && !previewPage ? <SearchExperience /> : (
         <>
           {page.blocks.map((block, index) => (

@@ -52,6 +52,8 @@ function formSchema($, form) {
     mode: 'simulated',
     endpoint: null,
     lockedNotice: 'Demonstration version: this form does not send anything yet.',
+    introHtml: $(form).children('p').filter((_, el) => !$(el).hasClass('sim-status')).map((_, el) => $.html(el)).get().join(''),
+    closingHtml: $(form).children('.sim-closing').map((_, el) => $.html(el)).get().join(''),
   };
 }
 
@@ -167,7 +169,7 @@ for (const file of fs.readdirSync(sourceDir).filter((f) => f.endsWith('.html')).
     updatedAt: '2026-12-26',
     reviewBy: '2027-03-26',
   });
-  searchIndex.push({ slug: slugOf(file), file, title: h1, description, text: text.slice(0, 4000) });
+  searchIndex.push({ slug: slugOf(file), file, title: h1, description, text: text.slice(0, 1600) });
 }
 
 // Search data from the HTML prototype is superseded by the full extracted index.

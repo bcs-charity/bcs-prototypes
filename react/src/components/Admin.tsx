@@ -11,13 +11,15 @@ type Tab = 'pages' | 'media' | 'navigation' | 'forms' | 'languages' | 'audit';
 const clone = <T,>(value: T): T => structuredClone(value);
 
 function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
+  const unlockRef = useRef(onUnlock);
+  unlockRef.current = onUnlock;
   const buttonRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(true);
   useEffect(() => {
     const existing = storedToken();
     if (existing) {
-      verifyJon(existing).then(onUnlock).catch((e: Error) => { setError(e.message); setChecking(false); });
+      verifyJon(existing).then((value) => unlockRef.current(value)).catch((e: Error) => { setError(e.message); setChecking(false); });
       return;
     }
     setChecking(false);
@@ -28,13 +30,13 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
       window.google?.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         auto_select: false,
-        callback: ({ credential }) => verifyJon(credential).then(onUnlock).catch((e: Error) => setError(e.message)),
+        callback: ({ credential }) => verifyJon(credential).then((value) => unlockRef.current(value)).catch((e: Error) => setError(e.message)),
       });
       if (buttonRef.current) window.google?.accounts.id.renderButton(buttonRef.current, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
     };
     document.head.append(script);
     return () => { script.remove(); };
-  }, [onUnlock]);
+  }, []);
   return (
     <main id="main" className="admin-gate">
       <section className="gate-card" aria-labelledby="gate-title">
@@ -220,8 +222,8 @@ export function Admin() {
             {page.media.map((media, index) => (
               <article key={media.src + index}>
                 <img src={media.src} alt="" loading="lazy" />
-                <label>Image URL<input value={media.src} onChange={(e) => updatePage((draft) => { draft.media[index].src = e.target.value; })} /></label>
-                <label>Alt text<input value={media.alt} onChange={(e) => updatePage((draft) => { draft.media[index].alt = e.target.value; })} /></label>
+                <label>Image URL<input value={media.src} onChange={(e) => updatePage((draft) => { const old = draft.media[index].src; draft.media[index].src = e.target.value; draft.blocks.forEach((block) => { block.html = block.html.split(old).join(e.target.value); }); })} /></label>
+                <label>Alt text<input value={media.alt} onChange={(e) => updatePage((draft) => { const old = draft.media[index].alt; draft.media[index].alt = e.target.value; if (old) draft.blocks.forEach((block) => { block.html = block.html.split(`alt="${old}"`).join(`alt="${e.target.value.replaceAll('"', '&quot;')}"`); }); })} /></label>
               </article>
             ))}
           </div>

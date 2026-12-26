@@ -45,6 +45,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
           <ul>{Object.entries(errors).map(([name, message]) => <li key={name}><a href={`#${form.id}-${name}`}>{message}</a></li>)}</ul>
         </div>
       )}
+      {form.introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: form.introHtml }} />}
       {form.fields.map((field) => {
         const id = `${form.id}-${field.name}`;
         const error = errors[field.name];
@@ -89,6 +90,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
           </div>
         );
       })}
+      {form.closingHtml && <div className="form-closing" dangerouslySetInnerHTML={{ __html: form.closingHtml }} />}
       <button className="button button-primary form-submit" type="submit">{form.submitLabel}</button>
     </form>
   );
@@ -284,6 +286,39 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>)
         box.innerHTML = `<iframe title="Map of drop-in group venues" loading="lazy" src="${src}"></iframe>`;
       });
     });
+
+    const track = root.querySelector<HTMLElement>('#bc45-track');
+    if (track && !track.children.length) {
+      const script = document.createElement('script');
+      script.src = 'https://new.bereavementcareandsupport.co.uk/assets/conf45-images.js';
+      script.onload = () => {
+        const images = (window as unknown as { BC45_IMAGES?: string[] }).BC45_IMAGES || [];
+        images.forEach((src, index) => {
+          const figure = document.createElement('figure');
+          figure.className = 'bc45-slide';
+          const img = document.createElement('img');
+          img.src = src; img.alt = `45th Annual Conference photograph ${index + 1} of ${images.length}`; img.loading = index < 2 ? 'eager' : 'lazy';
+          figure.append(img); track.append(figure);
+        });
+        const counter = root.querySelector('#bc45-counter');
+        const update = () => { const i = Math.min(images.length - 1, Math.max(0, Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)))); if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')}/${String(images.length).padStart(2, '0')}`; };
+        track.addEventListener('scroll', () => requestAnimationFrame(update));
+        root.querySelector('#bc45-prev')?.addEventListener('click', () => { track.scrollLeft -= track.clientWidth; update(); });
+        root.querySelector('#bc45-next')?.addEventListener('click', () => { track.scrollLeft += track.clientWidth; update(); });
+        update();
+      };
+      document.head.append(script);
+      cleanups.push(() => script.remove());
+    }
+    const today = new Date(); today.setHours(0,0,0,0);
+    let hasFuture = false;
+    root.querySelectorAll<HTMLElement>('.bccard[data-end]').forEach((card) => {
+      const future = new Date(`${card.dataset.end}T23:59:59`) >= today;
+      card.hidden = !future;
+      if (future) hasFuture = true;
+    });
+    const soon = root.querySelector<HTMLElement>('#new-events-soon');
+    if (soon) soon.hidden = hasFuture;
 
     return () => cleanups.forEach((cleanup) => cleanup());
   }, [ref]);
