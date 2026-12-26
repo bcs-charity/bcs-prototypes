@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import type { PageContent } from './content/types';
 import './styles.css';
+import './design-polish.css';
 
 const file = window.location.pathname.split('/').pop() || 'index.html';
 const slug = file.replace(/\.html$/, '') || 'index';

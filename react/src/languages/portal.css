@@ -2,3 +2,39 @@
 :host{display:block;overflow-x:clip}.langs a{min-height:48px;display:inline-flex;align-items:center}.honesty{margin-top:14px}main{padding-bottom:10px}
 @media(max-width:760px){.langs a{min-height:48px}main{padding-inline:14px}.hero h1{font-size:42px}}
 
+
+/* Improved-twin identity alignment: same green/gold/paper, portal readability kept */
+:host{font-family:Inter,system-ui,"Noto Sans",sans-serif;color:#1a2920;background:#fcfaf4}
+a{color:#14532d}
+.ann{background:#e6efe0;color:#103d25;border-block:1px solid #c7dbc0}
+.ann a{color:#103d25}
+.langs a{background:#fff;color:#103d25;border:1.5px solid rgba(29,106,57,.28);min-height:48px;display:inline-flex;align-items:center;box-shadow:0 6px 18px rgba(16,61,37,.06)}
+.langs a.on{background:#103d25;color:#fff;border-color:#103d25}
+h1{font-family:Fraunces,Georgia,"Times New Roman",serif;color:#103d25;font-weight:650;letter-spacing:-.02em}
+h2{font-family:Fraunces,Georgia,serif;color:#14532d;font-weight:650}
+.hero .sub{color:#3f5547}
+.hero img{border-radius:28px;box-shadow:0 24px 60px rgba(16,61,37,.16)}
+.btn{background:#103d25;min-height:54px;display:inline-flex;align-items:center;justify-content:center}
+.btn.green{background:#1d6a39}
+.card{border-color:#d9e1d2;border-radius:18px;box-shadow:0 10px 30px rgba(16,61,37,.06)}
+.stat{color:#14532d}
+.honesty{background:#fff8e6;border-color:#e3cf9d;border-inline-start-color:#c9973f;border-radius:16px;color:#3d3420}
+.honesty a{color:#14532d}
+input,textarea,select{border:1.5px solid #93a894;border-radius:14px;background:#fffefa;min-height:54px}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(201,151,63,.45);outline-offset:2px;border-color:#1d6a39}
+button{background:#1d6a39;min-height:54px}
+button.playing{background:#103d25}
+footer{border-top-color:#d9e1d2}
+.crisis{border-width:1.5px;border-left-width:6px;border-radius:22px}
+.wizard{border:1.5px solid rgba(29,106,57,.35);background:#f4f8f1;border-radius:24px}
+.wiz-opts button{border-color:rgba(29,106,57,.45);border-radius:16px;color:#1a2920}
+.wiz-opts button:hover,.wiz-opts button:focus-visible{background:#e6efe0;outline-color:#c9973f}
+.wiz-nav button.secondary,.wiz-nav a.secondary{color:#103d25;border-color:#103d25}
+.wiz-progress{color:#75500e}
+.ts-options button{background:#fff;color:#103d25;border-color:rgba(29,106,57,.35)}
+.ts-options button:hover,.ts-options button:focus{background:#103d25;color:#fff}
+.ts-leaflet{border-color:rgba(29,106,57,.45);border-radius:22px}
+.ts-contents button{background:#f4eddc;color:#103d25}
+:focus-visible{outline:3px solid #c9973f;outline-offset:3px}
+@media(max-width:760px){.langs a{min-height:48px}.hero img{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
