@@ -50,8 +50,8 @@ export function Header({ slug }: { slug: string }) {
           <span className="utility-spacer" />
           <a href="languages.html">Languages</a>
           <a href="contact-us-1.html">Contact</a>
-          <a href="https://new.bereavementcareandsupport.co.uk/">Compare twin</a>
-          <a href="admin.html">CMS</a>
+          <a className="utility-compare" href="https://new.bereavementcareandsupport.co.uk/">Compare twin</a>
+          <a className="utility-cms" href="admin.html">CMS</a>
         </div>
       </div>
       <div className="shell header-main">
@@ -78,7 +78,7 @@ export function Header({ slug }: { slug: string }) {
                       aria-haspopup="true"
                       aria-controls={`menu-${item.label.replace(/\s+/g, '-').toLowerCase()}`}
                       onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
-                    >{item.label} <span aria-hidden="true">▾</span></button>
+                    >{item.label} <span className={`menu-chevron ${openMenu === item.label ? 'is-open' : ''}`} aria-hidden="true">▾</span></button>
                     <div id={`menu-${item.label.replace(/\s+/g, '-').toLowerCase()}`} className="mega-menu" hidden={openMenu !== item.label}>
                       {item.groups.map((group) => (
                         <div className="mega-group" key={group.label}>

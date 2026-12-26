@@ -41,7 +41,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
         auto_select: false,
         callback: ({ credential }) => verifyCmsUser(credential).then((value) => unlockRef.current(value)).catch((e: Error) => setError(e.message)),
       });
-      if (buttonRef.current) window.google?.accounts.id.renderButton(buttonRef.current, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+      if (buttonRef.current) window.google?.accounts.id.renderButton(buttonRef.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: '360', locale: 'en-GB' });
     };
     document.head.append(script);
     return () => { script.remove(); };
@@ -50,13 +50,13 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
     <main id="main" className="admin-gate">
       <section className="gate-card" aria-labelledby="gate-title">
         <img src="./bcs-logo.svg" alt="Bereavement Care and Support" width="360" height="90" />
-        <p className="eyebrow">React CMS prototype</p>
-        <h1 id="gate-title">Content studio is private</h1>
-        <p>Sign in with Google to continue. This prototype CMS is for <strong>approved editors only</strong>.</p>
-        <p>Google sign-in is verified by the existing Possible Worker. Edits stay in this browser as prototype drafts/published snapshots; the live site and preserved twin are unaffected.</p>
+        <p className="eyebrow">Private editing area</p>
+        <h1 id="gate-title">Sign in to edit the prototype</h1>
+        <p>Use an approved Google account to continue. If Google shows an account you already use on this device, check it is the right one before continuing.</p>
+        <p className="gate-note">Drafts stay in this browser for this prototype. Signing in does not change the live website.</p>
         {checking ? <p role="status">Checking sign-in…</p> : <div ref={buttonRef} className="google-button" />}
         {error && <p className="gate-error" role="alert">{error}</p>}
-        <p><a href="index.html">Return to the improved React prototype</a></p>
+        <p className="gate-actions"><a href="index.html">Return to prototype</a><a href="tel:+442084275720">Call 020 8427 5720</a></p>
       </section>
     </main>
   );

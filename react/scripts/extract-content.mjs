@@ -57,7 +57,27 @@ function formSchema($, form) {
   };
 }
 
-function cleanMain($, main) {
+function restructureResources($, main) {
+  const box = main.find('.bc-resources').first();
+  if (!box.length) return;
+  const heading = box.children('h1').first();
+  const intro = box.children('p.sub').first();
+  const links = box.find('p a').toArray();
+  const cards = links.map((el) => {
+    const a = $(el).clone();
+    const raw = decode(a.clone().children('.sr-only').remove().end().text());
+    const [title, ...rest] = raw.split(/\s+[—–-]\s+/);
+    a.empty().append(`<strong>${title}</strong>`);
+    if (rest.length) a.append(`<span>${rest.join(' — ')}</span>`);
+    a.append('<span class="sr-only"> (opens in a new tab)</span>');
+    a.addClass('resource-card');
+    return `<article>${$.html(a)}</article>`;
+  }).join('');
+  box.replaceWith(`<div class="resources-intro">${$.html(heading)}${$.html(intro)}</div><div class="resource-link-grid">${cards}</div>`);
+  main.find('.bc-seasonal ul, .band ul').addClass('resource-list-grid');
+}
+
+function cleanMain($, main, slug) {
   main.find('script, style, .trust, .sim-demo-note').remove();
   main.find('*').each((_, el) => {
     const node = $(el);
@@ -67,6 +87,8 @@ function cleanMain($, main) {
     if (el.tagName === 'a') {
       const href = node.attr('href') || '';
       if (href.startsWith('../improved/')) node.attr('href', href.replace('../improved/', ''));
+      node.find('span[aria-hidden="true"]').filter((_, span) => /[↗❤]/.test($(span).text())).remove();
+      node.contents().filter((_, n) => n.type === 'text').each((_, n) => { n.data = n.data.replace(/\s*(?:↗|❤|\uFE0F)+\s*/g, ' '); });
       if (/^https?:\/\//.test(href) && !href.includes('new.bereavementcareandsupport.co.uk/assets/')) {
         node.attr('target', '_blank').attr('rel', 'noopener noreferrer');
         if (!/opens in (a )?new tab/i.test(node.text())) {
@@ -86,6 +108,16 @@ function cleanMain($, main) {
     }
   });
 
+  if (slug === 'resources') restructureResources($, main);
+  if (slug === 'video-library-1') {
+    const hero = main.find('.video-hero').first();
+    const poster = main.find('.video-thumb img').first().attr('src');
+    if (hero.length && poster && !hero.find('img').length) {
+      hero.append(`<figure class="video-hero-media"><img class="hero-img" src="${poster}" alt="Bereavement Care 25 Years a Charity film still" loading="eager" decoding="async" fetchpriority="high"><figcaption>Films from celebrations, meetings and conferences.</figcaption></figure>`);
+      hero.find('.hero-copy').append('<p class="hero-meta">Select a film below to play it. Films open in a new tab.</p>');
+    }
+    main.find('.video-action').text('Play video');
+  }
   const firstHeading = main.find('h1,h2,h3,h4,h5,h6').first();
   if (firstHeading.length && firstHeading.get(0).tagName !== 'h1') {
     const originalH1 = main.find('h1').first();
@@ -132,7 +164,7 @@ for (const file of fs.readdirSync(sourceDir).filter((f) => f.endsWith('.html')).
     forms.push(schema);
     $(form).replaceWith(`<div data-react-form="${schema.id}" data-form-index="${index}"></div>`);
   });
-  cleanMain($, main);
+  cleanMain($, main, slugOf(file));
 
   let children = main.children().toArray();
   if (children.length === 1 && $(children[0]).children().length > 1 && !$(children[0]).is('section')) {
