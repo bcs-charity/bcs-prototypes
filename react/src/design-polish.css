@@ -646,10 +646,11 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
   }
 }
 .cms-drawer-status{font-weight:750;color:var(--green)}
-/* Source card has baked-in white right side (about 60% of the frame);
-   crop to the illustrated left at every width. 4/5 on phone shows only
-   the left ~45% of the 16/9 source, so no white slab remains. */
-.bc-christmas-img{aspect-ratio:4/3;object-fit:cover;object-position:left center;background:#dfe9dc}
+/* Source card illustration occupies only the left ~60% of the 16/9 frame;
+   the right is baked-in white. Desktop 1/1 shows the left ~56% and phone
+   4/5 the left ~45%, so no white slab remains at either width. */
+.bc-christmas-img{aspect-ratio:1/1;object-fit:cover;object-position:left center;background:#dfe9dc}
+.form-intro:empty,.form-closing:empty{display:none}
 @media(max-width:900px){
   .bc-christmas-img{aspect-ratio:4/5;object-fit:cover;object-position:left center}
 }

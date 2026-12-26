@@ -106,6 +106,10 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!mainJs.includes('<section class="band"><div class="wrap">')) regressions.push('bare CMS text section shell wrapping missing');
   if (!home.includes('family=Source+Serif+4') || !css.includes('Source Serif 4')) regressions.push('Source Serif 4 heading font missing');
   if (home.includes('Fraunces') || css.includes('Fraunces') || languageJs.includes('Fraunces')) regressions.push('Fraunces heading font returned');
+  if (!css.includes('.bc-christmas-img{aspect-ratio:1;object-fit:cover;object-position:left center')) regressions.push('desktop Christmas crop regressed (baked-in white right side visible)');
+  if (!css.includes('.form-intro:empty,.form-closing:empty{display:none}')) regressions.push('empty form intro pill guard missing');
+  const referralsHtml = fs.readFileSync(path.join(out, 'visits-and-referrals.html'), 'utf8');
+  if (!referralsHtml.includes('Referring someone for bereavement support') || !referralsHtml.includes('Professionals, schools and family members')) regressions.push('professionals referral landing heading/intro missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

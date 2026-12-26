@@ -7,6 +7,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
   const [form, setForm] = useState(sourceForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
+  const introHtml = (form.introHtml || '').replace(/<p[^>]*class="[^"]*sim-demo-note[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '').trim();
   const summaryRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setForm(publishedForm(sourceForm)); }, [sourceForm]);
 
@@ -45,7 +46,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
           <ul>{Object.entries(errors).map(([name, message]) => <li key={name}><a href={`#${form.id}-${name}`}>{message}</a></li>)}</ul>
         </div>
       )}
-      {form.introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: form.introHtml.replace(/<p[^>]*class="[^"]*sim-demo-note[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '') }} />}
+      {introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: introHtml }} />}
       {form.fields.map((field) => {
         const id = `${form.id}-${field.name}`;
         const error = errors[field.name];
