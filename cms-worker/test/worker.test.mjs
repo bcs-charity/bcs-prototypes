@@ -98,3 +98,8 @@ test('drop-in map stale embed and two-venue link rewritten to six-venue route', 
   assert.match(html, /Open route visiting all 6 venues in Google Maps/);
   assert.equal((html.match(/HA3%205QX/g) || []).length >= 2, true);
 });
+
+test('drop-in day filter chips restored after button sanitising', () => {
+  const out = normalizePublicDoc({ slug:'drop-in-support-groups', blocks:[{ id:'b', type:'richText', html:'<div data-group-map><div class="bc-map-chips" role="group" aria-label="Filter groups by day"><button type="button" data-map-day="Mon">Monday</button></div></div>' }] }, 'drop-in-support-groups');
+  for (const day of ['all','Mon','Tue','Thu','Fri']) assert.ok(out.blocks[0].html.includes(`data-map-day="${day}"`), day);
+});

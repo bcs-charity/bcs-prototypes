@@ -83,10 +83,12 @@ const staleDropIn = structuredClone(dropIn);
 staleDropIn.blocks = staleDropIn.blocks.map((block) => ({ ...block, html: block.html
   .replace(/data-map-src="[^"]*"/, 'data-map-src="https://www.google.com/maps?q=Harrow%2C+London&amp;output=embed"')
   .replace(/href="https:\/\/www\.google\.com\/maps\/dir\/[^"]*"/, 'href="https://www.google.com/maps/dir/?api=1&amp;origin=Hartley%20Hall%2C%20Mill%20Hill%20NW7%202JA&amp;destination=Holy%20Trinity%20Church%2C%20Wealdstone%20HA3%205QX"')
-  .replace('Open route visiting all 6 venues in Google Maps', 'Open all 6 venues in Google Maps') }));
+  .replace('Open route visiting all 6 venues in Google Maps', 'Open all 6 venues in Google Maps')
+  .replace(/<button type="button" data-map-day=[\s\S]*?<\/button>/g, '') }));
 const normalizedDropIn = normalizePublishedPage(staleDropIn, 'drop-in-support-groups');
 const dropInHtml = renderPage(normalizedDropIn);
 if (dropInHtml.includes('maps?q=Harrow')) { console.error('dead generic Harrow map embed not rewritten'); process.exit(1); }
 if (!dropInHtml.includes('Open route visiting all 6 venues in Google Maps')) { console.error('honest six-venue route label missing'); process.exit(1); }
 if (!dropInHtml.includes('waypoints=')) { console.error('six-venue route waypoints missing'); process.exit(1); }
+for (const day of ['all','Mon','Tue','Thu','Fri']) if (!dropInHtml.includes(`data-map-day="${day}"`)) { console.error(`day filter chip ${day} not restored after CMS button stripping`); process.exit(1); }
 console.log('Drop-in map test passed: stale embed/link rewritten to route visiting all 6 venues');

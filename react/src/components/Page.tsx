@@ -175,7 +175,7 @@ export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlock
     if (!selectedBlockId) return;
     document.querySelector(`[data-block-id="${CSS.escape(selectedBlockId)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [selectedBlockId, page.slug]);
-  useContentEnhancements(mainRef);
+  useContentEnhancements(mainRef, `${page.slug}:${page.blocks.map((block) => `${block.id}:${block.html.length}`).join('|')}`);
   const showCrisis = ['how-we-can-help-you','children-and-young-people','contact-us-1','what-to-expect-1'].includes(page.slug)
     && !page.blocks.some((block) => block.type === 'crisis');
 

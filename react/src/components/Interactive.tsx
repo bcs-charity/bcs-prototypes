@@ -148,7 +148,7 @@ const groups = [
   { area: 'Wealdstone', venue: 'Holy Trinity Church', postcode: 'HA3 5QX', phone: '020 8863 6131', days: ['Thursday'], patterns: [['Thursday','Every Thursday, 10.30am to 12 noon']] },
 ];
 
-export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>) {
+export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>, contentKey = '') {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
@@ -284,6 +284,21 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>)
     // arbitrary pins from one search URL, so multi-venue states honestly
     // open a route visiting those venues (origin + waypoints + destination).
     root.querySelectorAll<HTMLElement>('[data-group-map]').forEach((mapRoot) => {
+      // CMS sanitiser strips <button> from stored HTML, so the published
+      // document can arrive with an empty chip container. Recreate the
+      // trusted day filters here rather than relying on stored markup.
+      const chips = mapRoot.querySelector<HTMLElement>('.bc-map-chips');
+      if (chips && !chips.querySelector('[data-map-day]')) {
+        chips.innerHTML = '';
+        [['all', 'All days'], ['Mon', 'Monday'], ['Tue', 'Tuesday'], ['Thu', 'Thursday'], ['Fri', 'Friday']].forEach(([day, label], index) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.dataset.mapDay = day;
+          chip.setAttribute('aria-pressed', index === 0 ? 'true' : 'false');
+          chip.textContent = label;
+          chips.append(chip);
+        });
+      }
       const items = Array.from(mapRoot.querySelectorAll<HTMLElement>('[data-days]'));
       const embed = mapRoot.querySelector<HTMLElement>('[data-map-embed]');
       const allLink = mapRoot.querySelector<HTMLAnchorElement>('[data-map-all-link]');
@@ -394,5 +409,5 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>)
     if (soon) soon.hidden = hasFuture;
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [ref]);
+  }, [ref, contentKey]);
 }
