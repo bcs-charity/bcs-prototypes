@@ -7,7 +7,7 @@
  --radius:18px; --shadow:0 2px 14px rgba(20,60,35,.10); --max:1180px; --measure:72ch;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:150px}
+html{scroll-behavior:smooth;scroll-padding-top:170px}
 body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
  background:var(--paper);font-size:1.0625rem;line-height:1.65;-webkit-text-size-adjust:100%}
 img{max-width:100%;height:auto;border-radius:14px}
@@ -35,7 +35,7 @@ p,li{max-width:var(--measure)}
 header.site{position:sticky;top:0;z-index:50;background:rgba(253,250,243,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 header.site .in{max-width:var(--max);margin:auto;display:flex;align-items:center;gap:1.4rem;padding:.55rem 1.2rem}
 .logo{display:inline-flex;align-items:center;min-height:52px}
-.logo img{height:56px;width:auto;border-radius:0}
+.logo img{height:64px;width:auto;border-radius:0}
 nav.primary{margin-left:auto}
 nav.primary>ul{display:flex;gap:.25rem;list-style:none;margin:0;padding:0;align-items:center}
 nav.primary a,nav.primary button{display:inline-flex;align-items:center;min-height:48px;padding:.5rem .8rem;border-radius:12px;
@@ -183,7 +183,7 @@ footer.site .legal{border-top:1px solid rgba(255,255,255,.25);padding:1.2rem;tex
  nav.primary a,nav.primary button{width:100%;justify-content:space-between;min-height:56px;font-size:1.08rem}
  .sub{position:static;box-shadow:none;border:0;padding:.2rem 0 .6rem 1rem;min-width:0}
  .burger{display:inline-flex;align-items:center;justify-content:center}
- .logo img{height:48px}
+ .logo img{height:56px}
  footer.site .in{grid-template-columns:1fr 1fr}
 }
 @media(max-width:760px){
