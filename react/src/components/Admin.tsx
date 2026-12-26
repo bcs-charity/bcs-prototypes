@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import rawContent from '../content/pages.json';
 import type { SiteContent } from '../content/types';
 const content = rawContent as SiteContent;
@@ -6,6 +6,14 @@ import type { CmsState, FormConfig, LanguageContent, NavItem, PageContent } from
 import { audit, loadCmsState, saveCmsState, snapshot } from '../lib/cms-store';
 import { GOOGLE_CLIENT_ID, recordCmsEvent, signOut, storedToken, verifyJon } from '../lib/auth';
 import { PageView } from './Page';
+import { SortableBlock } from './SortableBlock';
+import { validatePage } from '../lib/schema';
+const RichTextEditor = lazy(() => import('./CmsTools').then((m) => ({ default: m.RichTextEditor })));
+const MediaCropper = lazy(() => import('./CmsTools').then((m) => ({ default: m.MediaCropper })));
+const PublishDialog = lazy(() => import('./CmsTools').then((m) => ({ default: m.PublishDialog })));
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { Eye, FileText, Image, Languages, ListTree, ScrollText, ClipboardList } from 'lucide-react';
 
 type Tab = 'pages' | 'media' | 'navigation' | 'forms' | 'languages' | 'audit';
 const clone = <T,>(value: T): T => structuredClone(value);
@@ -61,7 +69,8 @@ export function Admin() {
   const [slug, setSlug] = useState(() => typeof window === 'undefined' ? 'index' : new URLSearchParams(window.location.search).get('page') || 'index');
   const [selectedBlock, setSelectedBlock] = useState('');
   const [autosavedAt, setAutosavedAt] = useState('');
-  const [dragBlock, setDragBlock] = useState<number | null>(null);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const [query, setQuery] = useState('');
   const [previewWidth, setPreviewWidth] = useState<'desktop' | 'phone'>('desktop');
   const [notice, setNotice] = useState('');
@@ -108,7 +117,7 @@ export function Admin() {
     void recordCmsEvent('draft', 'pages');
   };
   const publish = () => {
-    const problems: string[] = [];
+    const problems: string[] = validatePage(page);
     if (page.media.some((media) => !media.alt.trim())) problems.push('Every image needs alt text before publishing.');
     if (page.blocks.some((block) => block.locked && block.reviewStatus !== 'locked')) problems.push('Locked safeguarding/crisis wording cannot be published from this editor.');
     const validFiles = new Set(content.pages.map((item) => item.file));
@@ -184,7 +193,7 @@ export function Admin() {
       <section className="publish-diff" aria-labelledby="diff-title"><h2 id="diff-title">Ready to publish?</h2>{diff.length ? <ul>{diff.map((item) => <li key={item}>{item}</li>)}</ul> : <p>No unpublished changes on this page.</p>}<p className="fine">Publishing here updates only this browser’s prototype preview. It does not change the live website or preserved twin.</p></section>
       <nav className="admin-tabs" aria-label="CMS sections">
         {(['pages','media','navigation','forms','languages','audit'] as Tab[]).map((item) => (
-          <button key={item} type="button" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>
+          <button key={item} type="button" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>{item === 'pages' ? <FileText size={18} /> : item === 'media' ? <Image size={18} /> : item === 'navigation' ? <ListTree size={18} /> : item === 'forms' ? <ClipboardList size={18} /> : item === 'languages' ? <Languages size={18} /> : <ScrollText size={18} />} {item[0].toUpperCase() + item.slice(1)}</button>
         ))}
       </nav>
 
@@ -210,16 +219,21 @@ export function Admin() {
               <label>Status<select value={page.status} onChange={(e) => updatePage((draft) => { draft.status = e.target.value as PageContent['status']; })}><option value="published">Published</option><option value="draft">Draft</option></select></label>
             </div>
             <h3>Typed blocks</h3>
-            <div className="block-editor-list">
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(event: DragEndEvent) => {
+                const { active, over } = event;
+                if (!over || active.id === over.id) return;
+                const from = page.blocks.findIndex((block) => block.id === active.id);
+                const to = page.blocks.findIndex((block) => block.id === over.id);
+                if (from < 0 || to < 0 || page.blocks[from].locked || page.blocks[to].locked) return;
+                updatePage((draft) => { draft.blocks = arrayMove(draft.blocks, from, to); });
+              }}>
+              <SortableContext items={page.blocks.map((block) => block.id)} strategy={verticalListSortingStrategy}>
+              <div className="block-editor-list">
               {page.blocks.map((block, index) => (
+                <SortableBlock key={block.id} id={block.id} disabled={block.locked}>
                 <article
                     className={`block-editor ${block.locked ? 'is-locked' : ''} ${selectedBlock === block.id ? 'is-selected' : ''}`}
-                    key={block.id}
                     id={`editor-${block.id}`}
-                    draggable={!block.locked}
-                    onDragStart={() => setDragBlock(index)}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={() => { if (dragBlock === null || dragBlock === index || block.locked) return; updatePage((draft) => { const [item] = draft.blocks.splice(dragBlock, 1); draft.blocks.splice(index, 0, item); }); setDragBlock(null); }}
                   >
                   <header>
                     <strong>{block.locked ? '🔒' : '⠿'} {index + 1}. {block.type}</strong>
@@ -237,20 +251,23 @@ export function Admin() {
                       <button type="button" onClick={() => { const next = clone(state); audit(next, email, 'approval-requested', block.id, `Approval requested for locked ${block.type} block on ${slug}`); commit(next, 'Approval request recorded in audit. Locked wording was not changed.'); }}>Request approval to change</button>
                     </>
                   ) : (
-                    <label>Block HTML<textarea rows={7} value={block.html} onChange={(e) => updatePage((draft) => { draft.blocks[index].html = e.target.value; })} /></label>
+                    <Suspense fallback={<p>Loading editor…</p>}><RichTextEditor html={block.html} onChange={(html) => updatePage((draft) => { draft.blocks[index].html = html; })} /></Suspense>
                   )}
                 </article>
+                </SortableBlock>
               ))}
-            </div>
+              </div>
+              </SortableContext>
+              </DndContext>
             <div className="admin-actions">
               <button type="button" onClick={() => updatePage((draft) => { draft.blocks.push({ id: `${slug}-block-${Date.now()}`, type: 'richText', html: '<section class="band"><div class="wrap"><h2>New section</h2><p>Write in plain English.</p></div></section>', locked: false, reviewStatus: 'needs-approval' }); })}>Add text block</button>
               <button type="button" onClick={saveDraft}>Save draft now</button>
-              <button className="primary-action" type="button" onClick={publish}>Publish preview</button>
+              <button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button>
             </div>
             {state.history.length > 0 && <><h3>History</h3><ul className="history-list">{state.history.map((item, index) => <li key={item.at + index}><span>{new Date(item.at).toLocaleString('en-GB')} — {item.label}</span><button type="button" onClick={() => restore(index)}>Restore</button></li>)}</ul></>}
           </section>
           <section className="admin-panel preview-panel" aria-labelledby="preview-title">
-            <div className="preview-head"><h2 id="preview-title">Preview</h2><div><button type="button" aria-pressed={previewWidth === 'desktop'} onClick={() => setPreviewWidth('desktop')}>Desktop</button><button type="button" aria-pressed={previewWidth === 'phone'} onClick={() => setPreviewWidth('phone')}>Phone</button></div></div>
+            <div className="preview-head"><h2 id="preview-title"><Eye size={22} /> Preview</h2><div><button type="button" aria-pressed={previewWidth === 'desktop'} onClick={() => setPreviewWidth('desktop')}>Desktop</button><button type="button" aria-pressed={previewWidth === 'phone'} onClick={() => setPreviewWidth('phone')}>Phone</button></div></div>
             <p className="fine">Main-content preview. Select a section in the preview to jump to its editor. Header, footer and cookie notice are shown on the public prototype.</p><div className={`preview-frame preview-${previewWidth}`}><PageView sourcePage={sourcePage} previewPage={page} onSelectBlock={(id) => { setSelectedBlock(id); document.getElementById(`editor-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} /></div>
           </section>
         </div>
@@ -270,12 +287,10 @@ export function Admin() {
           </div>
           {(state.mediaLibrary || []).length > 0 && <div className="media-editor-grid">{(state.mediaLibrary || []).map((media, index) => (
             <article key={media.id}>
-              <div className="media-crop-preview" style={{ aspectRatio: media.crop.replace(':', '/') }}><img src={media.src} alt="" style={{ objectPosition: `${media.focalX}% ${media.focalY}%` }} /></div>
+              <Suspense fallback={<p>Loading crop tool…</p>}><MediaCropper src={media.src} crop={media.crop} focalX={media.focalX} focalY={media.focalY} onChange={({ focalX, focalY }) => { const next = clone(state); next.mediaLibrary![index].focalX = focalX; next.mediaLibrary![index].focalY = focalY; commit(next, 'Media focus autosaved.'); }} /></Suspense>
               <strong>{media.name}</strong>
               <label>Alt text (required)<input value={media.alt} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].alt = e.target.value; commit(next, 'Media alt text autosaved.'); }} /></label>
               <label>Crop<select value={media.crop} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].crop = e.target.value; commit(next, 'Media crop autosaved.'); }}><option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option></select></label>
-              <label>Focus left–right<input type="range" min="0" max="100" value={media.focalX} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].focalX = Number(e.target.value); commit(next, 'Media focus autosaved.'); }} /></label>
-              <label>Focus up–down<input type="range" min="0" max="100" value={media.focalY} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].focalY = Number(e.target.value); commit(next, 'Media focus autosaved.'); }} /></label>
               <button type="button" disabled={!media.alt.trim()} onClick={() => updatePage((draft) => { draft.blocks.push({ id: `${slug}-media-${Date.now()}`, type: 'media', html: `<section class="band"><div class="wrap"><img src="${media.src}" alt="${media.alt.replaceAll('"', '&quot;')}" style="width:100%;aspect-ratio:${media.crop.replace(':', '/')};object-fit:cover;object-position:${media.focalX}% ${media.focalY}%"></div></section>`, locked: false, reviewStatus: 'needs-approval' }); draft.media.push({ src: media.src, alt: media.alt }); })}>Add to this page</button>
             </article>
           ))}</div>}
@@ -289,7 +304,7 @@ export function Admin() {
               </article>
             ))}
           </div>
-          <div className="admin-actions"><button type="button" onClick={saveDraft}>Save draft now</button><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
+          <div className="admin-actions"><button type="button" onClick={saveDraft}>Save draft now</button><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -309,7 +324,7 @@ export function Admin() {
               ))}
             </article>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -326,7 +341,7 @@ export function Admin() {
               <label className="check-label"><input type="checkbox" disabled={field.locked} checked={field.required} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.fields[index].required = e.target.checked; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.'); }} /> Required</label>
             </div>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -341,7 +356,7 @@ export function Admin() {
               <label>Locked notice<textarea disabled rows={3} value={language.lockedNotice} /></label>
             </article>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" onClick={() => setPublishOpen(true)}>Publish preview</button></div>
         </section>
       )}
 
@@ -352,6 +367,7 @@ export function Admin() {
           <button type="button" onClick={reset}>Reset local CMS</button>
         </section>
       )}
+      <Suspense fallback={null}><PublishDialog open={publishOpen} diff={diff} onOpenChange={setPublishOpen} onConfirm={publish} /></Suspense>
     </main>
   );
 }

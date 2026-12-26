@@ -320,3 +320,20 @@ a[data-external="true"]::after{content:" ↗";font-size:.85em}
 .upload-button input{position:absolute;opacity:0;pointer-events:none}
 .media-crop-preview{overflow:hidden;border-radius:16px;background:var(--cream)}
 .media-crop-preview img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Chosen packages: Tiptap, dnd-kit, easy-crop, Radix, Lucide */
+.admin-tabs button,.preview-head h2{display:inline-flex;align-items:center;gap:.45rem}
+.sortable-block{position:relative;padding-left:2.6rem}
+.drag-handle{position:absolute;left:0;top:1.2rem;width:44px;height:52px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--green);display:grid;place-items:center;touch-action:none}
+.drag-handle:disabled{opacity:.35}
+.rich-editor{border:2px solid #8ca08f;border-radius:16px;background:#fff;overflow:hidden;margin-top:.8rem}
+.rich-toolbar{display:flex;flex-wrap:wrap;gap:.35rem;padding:.55rem;background:var(--cream);border-bottom:1px solid var(--line)}
+.rich-toolbar button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--green)}
+.rich-toolbar button[aria-pressed="true"]{background:var(--sage);border-color:var(--green-mid)}
+.rich-editor-surface{min-height:180px;max-height:420px;overflow:auto;padding:1rem 1.2rem}
+.rich-editor details{border-top:1px solid var(--line);padding:.8rem 1rem}
+.easy-crop-frame{position:relative;height:280px;border-radius:16px;overflow:hidden;background:#203128}
+.dialog-overlay{position:fixed;inset:0;background:rgba(18,40,28,.55);z-index:220}
+.dialog-content{position:fixed;z-index:221;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;background:#fff;border-radius:26px;padding:1.6rem;box-shadow:var(--shadow)}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.dialog-head h2{margin:0}.dialog-head button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
