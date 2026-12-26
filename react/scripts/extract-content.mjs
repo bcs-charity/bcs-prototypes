@@ -104,9 +104,11 @@ function cleanMain($, main, slug) {
       if (/live-Christmas-Card-large|christmas-robins\.jpg/i.test(node.attr('src') || '')) {
         node.attr('src', 'christmas-card-robins.jpg');
       }
-      if (slug === 'index' && node.hasClass('hero-img') && /original-hands-heart\.jpg/i.test(node.attr('src') || '')) {
-        node.attr('src', 'hands-heart-original.jpg').attr('width', '1408').attr('height', '938')
-          .attr('alt', 'A hand gently holding a small heart towards the sunset, above open cupped hands over the sea');
+      if (slug === 'index' && node.hasClass('hero-img') && /(?:original-hands-heart|hands-heart-original)\.jpg/i.test(node.attr('src') || '')) {
+        // Accepted non-licensed equivalent: translucent amber glass heart,
+        // both hands fully in shot. Never the twin solid-heart stock crop.
+        node.attr('src', 'hands-heart-glass.webp').attr('width', '1248').attr('height', '832')
+          .attr('alt', 'A hand holding a translucent amber heart up to the sunset over the sea, above an open receiving hand');
       }
       if ((node.attr('src') || '').endsWith('christmas-card-robins.jpg')) {
         node.attr('width', '960').attr('height', '800');

@@ -119,11 +119,13 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!css.includes('.form-intro:empty,.form-closing:empty{display:none}')) regressions.push('empty form intro pill guard missing');
   const referralsHtml = fs.readFileSync(path.join(out, 'visits-and-referrals.html'), 'utf8');
   if (!referralsHtml.includes('Referring someone for bereavement support') || !referralsHtml.includes('Professionals, schools and family members')) regressions.push('professionals referral landing heading/intro missing');
-  for (const required of ['language-wheel-section','language-globe','Our support is provided in English','src="hands-heart-original.jpg"']) {
+  for (const required of ['language-wheel-section','language-globe','Our support is provided in English','src="hands-heart-glass.webp"']) {
     if (!home.includes(required)) regressions.push(`homepage Dave feedback missing: ${required}`);
   }
   if (home.indexOf('language-wheel-section') > home.indexOf('Start where you are')) regressions.push('language wheel is not near top of homepage');
-  if (!fs.existsSync(path.join(out, 'hands-heart-original.jpg'))) regressions.push('original hands image missing from output');
+  if (!fs.existsSync(path.join(out, 'hands-heart-glass.webp'))) regressions.push('accepted glass-heart image missing from output');
+  if (fs.existsSync(path.join(out, 'hands-heart-original.jpg'))) regressions.push('wrong solid-heart image still in output');
+  if (home.includes('hands-heart-original.jpg')) regressions.push('homepage still references wrong solid-heart image');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

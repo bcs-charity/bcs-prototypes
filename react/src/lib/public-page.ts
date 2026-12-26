@@ -15,8 +15,19 @@ export function rewriteChristmasAsset(value: string): string {
     .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, 'christmas-card-robins.jpg');
 }
 
+export function rewriteMistakenHandsAsset(value: string): string {
+  // hands-heart-original.jpg only ever named the mistaken homepage copy,
+  // so it is safe to purge from a whole stale localStorage snapshot.
+  return value.replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?hands-heart-original\.jpg/gi, 'hands-heart-glass.webp');
+}
 export function rewriteHomepageHands(value: string): string {
-  return value.replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, 'hands-heart-original.jpg');
+  // Accepted non-licensed hero: translucent amber glass heart, whole
+  // composition. Homepage-hero scoped: purge the twin stock-style
+  // solid-heart URL too (other pages legitimately use that filename).
+  return rewriteMistakenHandsAsset(value)
+    .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, 'hands-heart-glass.webp')
+    .replace(/alt="Hands holding a small heart up to the sunset over the sea"/gi,
+      'alt="A hand holding a translucent amber heart up to the sunset over the sea, above an open receiving hand"');
 }
 
 export function orderHomepageBlocks(page: PageContent): ContentBlock[] {

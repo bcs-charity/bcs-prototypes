@@ -61,12 +61,13 @@ const homePublished = structuredClone(home);
 const languageBlock = homePublished.blocks.find((block) => block.type === 'languageGrid');
 homePublished.blocks = homePublished.blocks.filter((block) => block !== languageBlock);
 homePublished.blocks.splice(2, 0, languageBlock);
-homePublished.blocks[0].html = homePublished.blocks[0].html.replace('hands-heart-original.jpg', 'https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg');
+homePublished.blocks[0].html = homePublished.blocks[0].html.replace('hands-heart-glass.webp', 'https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg');
 const normalizedHome = normalizePublishedPage(homePublished, 'index');
 if (normalizedHome.blocks[1].type !== 'languageGrid') { console.error('language wheel is not immediately after homepage hero'); process.exit(1); }
 const homeHtml = renderPage(normalizedHome);
-for (const required of ['language-wheel-section','language-globe','Our support is provided in English','hands-heart-original.jpg','href="languages.html#ro"','href="languages.html#ar"']) {
+for (const required of ['language-wheel-section','language-globe','Our support is provided in English','hands-heart-glass.webp','href="languages.html#ro"','href="languages.html#ar"']) {
   if (!homeHtml.includes(required)) { console.error(`homepage wheel/hands render missing: ${required}`); process.exit(1); }
 }
 if (homeHtml.indexOf('language-wheel-section') > homeHtml.indexOf('Start where you are')) { console.error('language wheel renders after help routes'); process.exit(1); }
-console.log('Homepage render test passed: language wheel after hero; original hands image used');
+if (homeHtml.includes('hands-heart-original.jpg') || homeHtml.includes('original-hands-heart.jpg')) { console.error('wrong solid-heart asset not purged from homepage hero'); process.exit(1); }
+console.log('Homepage render test passed: language wheel after hero; accepted glass-heart image used');

@@ -654,9 +654,9 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
   .bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center}
 }
 
-/* Dave feedback: wheel of languages near the top; whole existing hands composition. */
+/* Dave feedback: wheel of languages near the top; accepted glass-heart hero at natural 3:2, whole composition. */
 .home-hero .hero-img{
-  aspect-ratio:1408/938;height:auto;object-fit:contain;object-position:center;
+  aspect-ratio:1248/832;height:auto;object-fit:contain;object-position:center;
   background:#f3c47d;
 }
 .language-wheel-section{

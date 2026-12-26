@@ -44,14 +44,24 @@ export function normalizePublicDoc(doc, id) {
   const clean = sanitizeDoc(doc);
   if (id !== "index" || !clean || !Array.isArray(clean.blocks)) return clean;
   const blocks = clean.blocks.map(block => block?.type === "hero" && typeof block.html === "string"
-    ? { ...block, html: block.html.replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, "hands-heart-original.jpg") }
+    ? { ...block, html: block.html
+        .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, "hands-heart-glass.webp")
+        .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?hands-heart-original\.jpg/gi, "hands-heart-glass.webp")
+        .replace(/alt="Hands holding a small heart up to the sunset over the sea"/gi, 'alt="A hand holding a translucent amber heart up to the sunset over the sea, above an open receiving hand"') }
     : block);
   const languageIndex = blocks.findIndex(block => block?.type === "languageGrid");
   if (languageIndex > 1) {
     const [language] = blocks.splice(languageIndex, 1);
     blocks.splice(1, 0, language);
   }
-  return { ...clean, blocks };
+  const media = Array.isArray(clean.media) ? clean.media.map((item, index) => index === 0 && item && typeof item.src === "string"
+    ? { ...item, src: item.src
+        .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, "hands-heart-glass.webp")
+        .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?hands-heart-original\.jpg/gi, "hands-heart-glass.webp"),
+        alt: item.alt === "Hands holding a small heart up to the sunset over the sea"
+          ? "A hand holding a translucent amber heart up to the sunset over the sea, above an open receiving hand" : item.alt }
+    : item) : clean.media;
+  return { ...clean, blocks, media };
 }
 export function sanitizeDoc(value) {
   if (Array.isArray(value)) return value.map(sanitizeDoc);
@@ -154,7 +164,7 @@ export default {
         const { results } = await env.DB.prepare("SELECT kind,id,draft_json,published_json,draft_rev,published_rev,updated_at,updated_by FROM documents ORDER BY kind,id").all();
         const media = await env.DB.prepare("SELECT id,name,alt,focal_x,focal_y,crop,added_at,added_by FROM media WHERE deleted_at IS NULL ORDER BY added_at DESC").all();
         const audit = await env.DB.prepare("SELECT at,actor,action,target,detail FROM audit ORDER BY at DESC LIMIT 100").all();
-        return json(req, { ok: true, documents: results.map(r => ({ kind: r.kind, id: r.id, draft: JSON.parse(r.draft_json), published: JSON.parse(r.published_json), draftRev: r.draft_rev, publishedRev: r.published_rev, updatedAt: r.updated_at, updatedBy: r.updated_by })),
+        return json(req, { ok: true, documents: results.map(r => ({ kind: r.kind, id: r.id, draft: normalizePublicDoc(JSON.parse(r.draft_json), r.id), published: normalizePublicDoc(JSON.parse(r.published_json), r.id), draftRev: r.draft_rev, publishedRev: r.published_rev, updatedAt: r.updated_at, updatedBy: r.updated_by })),
           media: media.results.map(x => ({ id: x.id, name: x.name, src: `${url.origin}/media/${x.id}`, alt: x.alt, focalX: x.focal_x, focalY: x.focal_y, crop: x.crop, addedAt: x.added_at })),
           audit: audit.results });
       }
@@ -220,7 +230,7 @@ export default {
             env.DB.prepare("INSERT INTO revisions(id,kind,doc_id,rev,json,actor,action,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), kind, id, rev, target.json, actor, `rollback-to-${target.rev}`, at),
             auditStmt(env, actor, "restored", `${kind}:${id}`, `Rolled back to rev ${target.rev} as rev ${rev}`),
           ]);
-          return json(req, { ok: true, publishedRev: rev, draftRev: row.draft_rev + 1, doc, draft: JSON.parse(draftJson) });
+          return json(req, { ok: true, publishedRev: rev, draftRev: row.draft_rev + 1, doc: normalizePublicDoc(doc, id), draft: normalizePublicDoc(JSON.parse(draftJson), id) });
         }
         return err(req, 405, "METHOD", "Method not allowed.");
       }

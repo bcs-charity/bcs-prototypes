@@ -64,12 +64,15 @@ test('legacy Christmas asset purged from CMS docs', () => {
   assert.match(JSON.stringify(out), /christmas-card-robins\.jpg/);
 });
 
-test('homepage public doc puts language wheel after hero and uses original hands image', () => {
+test('homepage public doc puts language wheel after hero and uses accepted glass-heart image', () => {
   const out = normalizePublicDoc({ slug:'index', blocks:[
     { id:'hero', type:'hero', html:'<img src="https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg">' },
     { id:'journey', type:'richText', html:'<p>Start</p>' },
     { id:'languages', type:'languageGrid', html:'<p>Languages</p>' },
-  ] }, 'index');
+  ], media:[{ src:'hands-heart-original.jpg', alt:'Hands holding a small heart up to the sunset over the sea' }] }, 'index');
   assert.deepEqual(out.blocks.map(b => b.id), ['hero','languages','journey']);
-  assert.match(out.blocks[0].html, /hands-heart-original\.jpg/);
+  assert.match(out.blocks[0].html, /hands-heart-glass\.webp/);
+  assert.doesNotMatch(out.blocks[0].html, /hands-heart-original|original-hands-heart/);
+  assert.equal(out.media[0].src, 'hands-heart-glass.webp');
+  assert.match(out.media[0].alt, /translucent amber heart/);
 });
