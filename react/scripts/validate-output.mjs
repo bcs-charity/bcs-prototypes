@@ -47,6 +47,11 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   for (const required of ['Undo draft edit', 'Undo new section', 'Undo section edit', 'Undo restore', 'Showing', 'No pages match', 'Editing this section', 'Draft changes', '🔒 Locked', 'photos cannot be chosen or added here', 'No unpublished changes on this page', 'Locked safeguarding page — approval required']) {
     if (!adminJs.includes(required) && !css.includes(required)) regressions.push(`CMS regression copy missing: ${required}`);
   }
+  if (!home.includes('mobile-menu-foot') || !home.includes('href="contact-us-1.html">Contact</a>')) regressions.push('phone menu Contact link missing');
+  const desktopMega = css.lastIndexOf('grid-template-columns:repeat(3,minmax(240px,1fr))');
+  const phoneMega = css.lastIndexOf('grid-template-columns:minmax(0,1fr)');
+  if (phoneMega < desktopMega) regressions.push('phone mega-menu single-column rule does not follow desktop override');
+  if (!css.includes('.status-box{overflow-wrap:anywhere;padding:1.15rem}')) regressions.push('closed-card email padding/wrap CSS missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

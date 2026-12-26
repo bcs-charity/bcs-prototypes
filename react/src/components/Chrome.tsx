@@ -97,6 +97,7 @@ export function Header({ slug }: { slug: string }) {
           <div className="mobile-menu-foot">
             <a href={content.site.phoneHref}>Call {content.site.phoneDisplay}</a>
             <a href="languages.html">Languages</a>
+            <a href="contact-us-1.html">Contact</a>
           </div>
         </nav>
       </div>
