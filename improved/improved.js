@@ -8,13 +8,13 @@
       burger.addEventListener('click', function () {
         var open = nav.classList.toggle('open');
         burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        burger.textContent = open ? 'Close ✕' : 'Menu ☰';
+        burger.textContent = open ? 'Close ✕' : 'Menu ☰'; document.body.classList.toggle('menu-open', open);
       });
       nav.addEventListener('click', function (e) {
         if (e.target.closest('a') && window.innerWidth <= 1020) {
           nav.classList.remove('open');
           burger.setAttribute('aria-expanded', 'false');
-          burger.textContent = 'Menu ☰';
+          burger.textContent = 'Menu ☰'; document.body.classList.remove('menu-open');
         }
       });
     }
@@ -52,7 +52,7 @@
         if (openLi) { var ob = openLi.querySelector('button'); if (ob) ob.focus(); }
         if (nav && nav.classList.contains('open')) {
           nav.classList.remove('open');
-          if (burger) { burger.setAttribute('aria-expanded', 'false'); burger.textContent = 'Menu ☰'; burger.focus(); }
+          if (burger) { burger.setAttribute('aria-expanded', 'false'); burger.textContent = 'Menu ☰'; document.body.classList.remove('menu-open'); burger.focus(); }
         }
       }
     });

@@ -378,3 +378,69 @@ footer.site img{width:330px;height:82px;object-fit:contain;object-position:left 
  .bc-listen img,.bc-quote-sec img{height:260px}
  footer.site img{width:260px;height:65px}
 }
+
+/* Round 5 phone critical fixes */
+.mobile-actions{display:none}
+a[href^="mailto:"]{overflow-wrap:anywhere;word-break:break-word}
+.crisis a{display:inline-flex;align-items:center;min-height:48px;padding:.45rem .8rem;margin:.2rem;border:2px solid #b3261e;border-radius:999px;background:#fff7f5;text-decoration:none}
+input,textarea,select{border:2px solid #5f7163!important;background:#fff}
+input:focus,textarea:focus,select:focus{outline:3px solid #855c14;outline-offset:2px;border-color:#14532d!important}
+footer.site a{min-height:48px;padding:.35rem 0}
+.bc-languages a{min-height:52px;padding:.65rem 1rem;border:2px solid var(--green);border-radius:999px;background:#fff;margin:.25rem;text-decoration:none}
+.language-hero{grid-template-columns:1fr}
+.language-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.language-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.5rem;box-shadow:var(--shadow)}
+.language-card[dir="rtl"]{text-align:right}
+.language-card .btn{width:100%}
+@media(max-width:1080px){
+ header.site{box-shadow:0 2px 14px rgba(20,60,35,.14)}
+ .utility .in{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;padding:.25rem .8rem;gap:.7rem}
+ .proto-note,.utility .in>span:not(.sp),.utility-christmas,.utility a[href="https://new.bereavementcareandsupport.co.uk/"]{display:none!important}
+ .utility a{min-height:40px}
+ header.site .in.header-main{padding:.45rem .9rem;gap:.8rem}
+ .logo{min-height:58px}.logo img{width:255px;height:64px;filter:contrast(1.12) saturate(1.15)}
+ .burger{min-height:52px;padding:.45rem .8rem}
+ .mobile-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;padding:.55rem .9rem .7rem;background:#fdfaf3;border-top:1px solid var(--line)}
+ .mobile-actions a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;font-weight:800;text-decoration:none}
+ .mobile-gethelp{background:var(--green);color:#fff}
+ .mobile-donate{background:#7a4a08;color:#fff}
+ nav.primary{position:fixed;inset:0;z-index:80;max-height:none;height:100dvh;overflow:auto;padding:0 1rem 2rem;background:#fdfaf3}
+ nav.primary::before{content:"Menu";position:sticky;top:0;display:flex;align-items:center;min-height:64px;margin:0 -1rem;padding:0 6.5rem 0 1rem;background:#fdfaf3;border-bottom:2px solid var(--line);font-family:Fraunces,Georgia,serif;font-size:1.5rem;font-weight:700;color:var(--green);z-index:2}
+ body.menu-open{overflow:hidden}
+ body.menu-open .burger{position:fixed;top:.55rem;right:.8rem;z-index:90;background:var(--green);color:#fff;border-color:var(--green)}
+ .cookie{left:.7rem;right:.7rem;bottom:.7rem;max-height:calc(100dvh - 1.4rem);overflow:auto;padding:1rem}
+ .cookie p{margin:.45rem 0}
+ .cookie-btns{position:sticky;bottom:-1rem;background:#fff;padding:.7rem 0 .2rem}
+ .cookie-btns button{flex:1;min-height:54px}
+ .language-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:190px}
+ body{font-size:1.03rem}
+ .utility .in{font-size:.9rem}
+ .logo img{width:225px;height:56px}
+ .burger{font-size:.95rem}
+ .page-hero{margin:.8rem auto;gap:1rem}
+ .page-hero h1{font-size:clamp(2rem,11vw,2.8rem)}
+ .page-hero .sub{font-size:1.12rem}
+ .page-hero .hero-img{height:240px}
+ .hero-actions .btn{flex:1 1 100%}
+ .crisis{margin:.8rem 1rem;padding:1rem}
+ .crisis a{min-height:50px}
+ section,.band,.psec{padding:1.45rem 1rem}
+ .sim-form-box{padding:1.15rem}
+ .contact-quick{font-size:1.08rem;gap:.4rem}
+ .contact-quick a{display:flex;align-items:center;min-height:48px;max-width:100%}
+ .bc-contact-grid,.cards{gap:1rem}
+ footer.site .in{gap:1.2rem;padding:2rem 1rem 1.2rem}
+ footer.site a{min-height:50px}
+ .language-grid{grid-template-columns:1fr}
+ .journey a.card{min-height:0}
+}
+@media(max-width:380px){
+ .logo img{width:190px;height:48px}
+ .burger{padding:.4rem .6rem;min-width:76px}
+ .utility a[href="contact-us-1.html"]{display:none}
+ .mobile-actions{padding-inline:.7rem}
+ .page-hero .hero-img{height:210px}
+}

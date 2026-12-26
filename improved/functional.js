@@ -339,11 +339,10 @@
           '(office open Monday, Wednesday and Thursday, 9am to 3pm; leave a message outside those hours) or email ' +
           '<a href="mailto:admin@bereavementcareandsupport.co.uk">admin@bereavementcareandsupport.co.uk</a>.</p>' +
           '<p>' + HELPLINES + '</p>';
+        form.reset();
         status.hidden = false;
         status.setAttribute('tabindex', '-1');
-        status.focus();
-        /* Typed answers stay in the form: a demonstration must not
-           silently discard what a bereaved visitor just wrote. */
+        status.focus(); /* Demo success clears fields so it does not look unsent. */
       });
       form.querySelectorAll('input,textarea,select').forEach(function (input) {
         input.addEventListener('input', function () { clearError(input); });
