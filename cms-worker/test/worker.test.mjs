@@ -103,3 +103,19 @@ test('drop-in day filter chips restored after button sanitising', () => {
   const out = normalizePublicDoc({ slug:'drop-in-support-groups', blocks:[{ id:'b', type:'richText', html:'<div data-group-map><div class="bc-map-chips" role="group" aria-label="Filter groups by day"><button type="button" data-map-day="Mon">Monday</button></div></div>' }] }, 'drop-in-support-groups');
   for (const day of ['all','Mon','Tue','Thu','Fri']) assert.ok(out.blocks[0].html.includes(`data-map-day="${day}"`), day);
 });
+
+test('book price stale £20 corrected and missing £25 restored', () => {
+  const stale = normalizePublicDoc({ slug:'news', blocks:[{ id:'book', type:'richText', html:'<div class="bc-book-card"><h3>BEREAVEMENT CARE Story of the Harrow Charity 1980 ....</h3><p>Available for £20</p><a href="https://shop.ingramspark.com/b/084">Buy Now</a></div><p>Tickets £20</p>' }], media:[] }, 'news');
+  assert.match(stale.blocks[0].html, /Available for £25/);
+  assert.doesNotMatch(stale.blocks[0].html, /Available for £20/);
+  assert.match(stale.blocks[0].html, /Tickets £20/);
+  const missing = sanitizeDoc({ blocks:[{ html:'<p>Spencer, John A</p><p><a href="https://shop.ingramspark.com/b/084">Buy Now</a></p>' }] });
+  assert.match(missing.blocks[0].html, /<p class="bc-book-price">Available for £25<\/p><p><a /);
+});
+
+test('Winston merger wording checked and stale link rewritten', () => {
+  const out = normalizePublicDoc({ slug:'resources', blocks:[{ id:'r', type:'richText', html:'<a href="https://www.winstonswish.org/">Winston’s Wish — support for bereaved children and young people</a>' }], media:[] }, 'resources');
+  assert.match(out.blocks[0].html, /Winston’s Wish is now part of Child Bereavement UK/);
+  assert.match(out.blocks[0].html, /childbereavementuk\.org/);
+  assert.doesNotMatch(out.blocks[0].html, /winstonswish\.org/);
+});

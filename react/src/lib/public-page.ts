@@ -52,6 +52,46 @@ export function rewriteDropInMap(value: string): string {
     .replace(/Open all 6 venues in Google Maps/g, 'Open route visiting all 6 venues in Google Maps');
 }
 
+
+/**
+ * Dave confirmed the book price is £25 (IngramSpark), not the £20 on the
+ * referring copy. Correct stale £20 book prices and restore the price line
+ * if a stale CMS/local copy has no price at all. Targeted at the IngramSpark
+ * book card only, so unrelated £20 amounts elsewhere are untouched.
+ */
+export function rewriteBookPrice(value: string): string {
+  if (!/shop\.ingramspark\.com|BEREAVEMENT CARE Story of the Harrow Charity/i.test(value)) return value;
+  let out = value
+    .replace(/(Available for\s*)(?:£|&pound;|&#0*163;|&#x0*a3;)\s*20(?:\.00)?\b/gi, '$1£25')
+    .replace(/(Available for\s*)20\s+pounds\b/gi, '$1£25')
+    .replace(/<p([^>]*)>\s*(?:£|&pound;|&#0*163;)\s*20(?:\.00)?\s*<\/p>(?=[\s\S]{0,600}?shop\.ingramspark\.com)/gi,
+      '<p$1>Available for £25</p>');
+  out = out.replace(/(<p[^>]*>\s*)?(<a\b[^>]*href=(["'])[^"']*shop\.ingramspark\.com[^"']*\3[^>]*>)/gi,
+    (match, wrap: string | undefined, anchor: string, _q: string, offset: number, whole: string) =>
+      /Available for £25/.test(whole.slice(Math.max(0, offset - 350), offset))
+        ? match
+        : `<p class="bc-book-price">Available for £25</p>${wrap || ''}${anchor}`);
+  return out;
+}
+
+
+/**
+ * Checked merger wording: Winston’s Wish is now part of Child Bereavement
+ * UK. Rewrite the stale separate-charity Resources link in stale CMS/local
+ * copies and point it at the merged charity.
+ */
+export function rewriteWinstonWording(value: string): string {
+  return value
+    .replace(/<a([^>]*?)href=(["'])https?:\/\/(?:www\.)?winstonswish\.org\/?\2([^>]*)>Winston[’']s Wish — support for bereaved children and young people<\/a>/gi,
+      '<a$1href="https://www.childbereavementuk.org/"$3>Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people</a>')
+    .replace(/<a([^>]*?)href=(["'])https?:\/\/(?:www\.)?winstonswish\.org\/?\2([^>]*)><strong>Winston[’']s Wish<\/strong>/gi,
+      '<a$1href="https://www.childbereavementuk.org/"$3><strong>Winston’s Wish is now part of Child Bereavement UK</strong>')
+    .replace(/<strong>Winston[’']s Wish<\/strong>(<span>support for bereaved children and young people<\/span>)/g,
+      '<strong>Winston’s Wish is now part of Child Bereavement UK</strong>$1')
+    .replace(/Winston[’']s Wish — support for bereaved children and young people/g,
+      'Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people');
+}
+
 export function rewriteMistakenHandsAsset(value: string): string {
   // hands-heart-original.jpg only ever named the mistaken homepage copy,
   // so it is safe to purge from a whole stale localStorage snapshot.
@@ -107,7 +147,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)) : '',
+      html: typeof block?.html === 'string' ? rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };

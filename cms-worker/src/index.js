@@ -67,6 +67,37 @@ export function rewriteDropInMap(value) {
     .replace(/Map: all 6 drop-in venues/g, "Map: route visiting all 6 drop-in venues")
     .replace(/Open all 6 venues in Google Maps/g, "Open route visiting all 6 venues in Google Maps");
 }
+
+/* Dave confirmed book price £25, not £20. Targeted IngramSpark book-card
+   guard: correct stale £20 and restore missing price line. */
+export function rewriteBookPrice(value) {
+  const text = String(value ?? "");
+  if (!/shop\.ingramspark\.com|BEREAVEMENT CARE Story of the Harrow Charity/i.test(text)) return text;
+  let out = text
+    .replace(/(Available for\s*)(?:£|&pound;|&#0*163;|&#x0*a3;)\s*20(?:\.00)?\b/gi, "$1£25")
+    .replace(/(Available for\s*)20\s+pounds\b/gi, "$1£25")
+    .replace(/<p([^>]*)>\s*(?:£|&pound;|&#0*163;)\s*20(?:\.00)?\s*<\/p>(?=[\s\S]{0,600}?shop\.ingramspark\.com)/gi,
+      "<p$1>Available for £25</p>");
+  out = out.replace(/(<p[^>]*>\s*)?(<a\b[^>]*href=(["'])[^"']*shop\.ingramspark\.com[^"']*\3[^>]*>)/gi,
+    (match, wrap, anchor, _q, offset, whole) =>
+      /Available for £25/.test(whole.slice(Math.max(0, offset - 350), offset))
+        ? match
+        : `<p class="bc-book-price">Available for £25</p>${wrap || ""}${anchor}`);
+  return out;
+}
+
+/* Checked merger wording: Winston’s Wish is now part of Child Bereavement UK. */
+export function rewriteWinstonWording(value) {
+  return String(value ?? "")
+    .replace(/<a([^>]*?)href=(["'])https?:\/\/(?:www\.)?winstonswish\.org\/?\2([^>]*)>Winston[’']s Wish — support for bereaved children and young people<\/a>/gi,
+      '<a$1href="https://www.childbereavementuk.org/"$3>Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people</a>')
+    .replace(/<a([^>]*?)href=(["'])https?:\/\/(?:www\.)?winstonswish\.org\/?\2([^>]*)><strong>Winston[’']s Wish<\/strong>/gi,
+      '<a$1href="https://www.childbereavementuk.org/"$3><strong>Winston’s Wish is now part of Child Bereavement UK</strong>')
+    .replace(/<strong>Winston[’']s Wish<\/strong>(<span>support for bereaved children and young people<\/span>)/g,
+      '<strong>Winston’s Wish is now part of Child Bereavement UK</strong>$1')
+    .replace(/Winston[’']s Wish — support for bereaved children and young people/g,
+      "Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people");
+}
 export function normalizePublicDoc(doc, id) {
   const clean = sanitizeDoc(doc);
   if (id !== "index" || !clean || !Array.isArray(clean.blocks)) return clean;
@@ -96,7 +127,7 @@ export function sanitizeDoc(value) {
   if (Array.isArray(value)) return value.map(sanitizeDoc);
   if (value && typeof value === "object") {
     const out = {};
-    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? rewriteDropInMap(rewriteChristmasAsset(sanitizeHtml(v))) : typeof v === "string" ? rewriteDropInMap(rewriteChristmasAsset(v)) : sanitizeDoc(v);
+    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(rewriteChristmasAsset(sanitizeHtml(v))))) : typeof v === "string" ? rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(rewriteChristmasAsset(v)))) : sanitizeDoc(v);
     return out;
   }
   return value;

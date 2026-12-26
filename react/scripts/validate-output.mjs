@@ -133,6 +133,14 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!dropInHtml.includes('Open route visiting all 6 venues in Google Maps')) regressions.push('honest six-venue route label missing');
   if (!dropInHtml.includes('waypoints=')) regressions.push('six-venue route waypoints missing from drop-in page');
   if (!dropInHtml.includes('saddr=Hartley%20Hall')) regressions.push('six-venue route embed missing from drop-in page');
+  for (const bookFile of ['news.html','bereavement-care-book-1.html']) {
+    const bookHtml = fs.readFileSync(path.join(out, bookFile), 'utf8');
+    if (!bookHtml.includes('Available for £25')) regressions.push(`${bookFile} book price £25 missing`);
+    if (/Available for (?:£|&pound;)\s*20(?:\.00)?\b/i.test(bookHtml)) regressions.push(`${bookFile} stale book price £20 returned`);
+  }
+  const resourcesHtml = fs.readFileSync(path.join(out, 'resources.html'), 'utf8');
+  if (!resourcesHtml.includes('Winston’s Wish is now part of Child Bereavement UK')) regressions.push('checked Winston merger wording missing from Resources');
+  if (resourcesHtml.includes('winstonswish.org')) regressions.push('stale Winston separate-charity link returned');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

@@ -92,3 +92,27 @@ if (!dropInHtml.includes('Open route visiting all 6 venues in Google Maps')) { c
 if (!dropInHtml.includes('waypoints=')) { console.error('six-venue route waypoints missing'); process.exit(1); }
 for (const day of ['all','Mon','Tue','Thu','Fri']) if (!dropInHtml.includes(`data-map-day="${day}"`)) { console.error(`day filter chip ${day} not restored after CMS button stripping`); process.exit(1); }
 console.log('Drop-in map test passed: stale embed/link rewritten to route visiting all 6 venues');
+
+const news = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/news.json'), 'utf8'));
+const staleBook = structuredClone(news);
+staleBook.blocks = staleBook.blocks.map((block) => ({ ...block, html: block.html.replace('Available for £25', 'Available for £20') }));
+staleBook.blocks.push({ id:'unrelated-price', type:'richText', html:'<p>Tickets £20</p>', locked:false, reviewStatus:'approved' });
+const normalizedBook = normalizePublishedPage(staleBook, 'news');
+const bookHtml = renderPage(normalizedBook);
+if (!bookHtml.includes('Available for £25') || /Available for £20/.test(bookHtml)) { console.error('stale £20 book price not corrected to £25'); process.exit(1); }
+if (!bookHtml.includes('Tickets £20')) { console.error('unrelated £20 amount was wrongly rewritten'); process.exit(1); }
+const missingPriceBook = structuredClone(news);
+missingPriceBook.blocks = missingPriceBook.blocks.map((block) => ({ ...block, html: block.html.replace('<p class="bc-book-price">Available for £25</p>', '') }));
+const restoredBookHtml = renderPage(normalizePublishedPage(missingPriceBook, 'news'));
+if (!restoredBookHtml.includes('Available for £25')) { console.error('missing book price not restored'); process.exit(1); }
+console.log('Book price test passed: stale £20 corrected, missing £25 restored, unrelated £20 untouched');
+
+const resources = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/resources.json'), 'utf8'));
+const staleWinston = structuredClone(resources);
+staleWinston.blocks = staleWinston.blocks.map((block) => ({ ...block, html: block.html
+  .replace('<strong>Winston’s Wish is now part of Child Bereavement UK</strong>', '<strong>Winston’s Wish</strong>')
+  .replace(/(<a href=")https:\/\/www\.childbereavementuk\.org\/("[^>]*><strong>Winston’s Wish<\/strong>)/, '$1https://www.winstonswish.org/$2') }));
+const winstonHtml = renderPage(normalizePublishedPage(staleWinston, 'resources'));
+if (!winstonHtml.includes('Winston’s Wish is now part of Child Bereavement UK')) { console.error('checked Winston merger wording not restored'); process.exit(1); }
+if (winstonHtml.includes('winstonswish.org')) { console.error('stale Winston link not rewritten'); process.exit(1); }
+console.log('Winston wording test passed: checked merger wording restored');

@@ -180,6 +180,31 @@ function cleanMain($, main, slug) {
         .replaceWith(`Open route visiting all ${venues.length} venues in Google Maps`);
     }
   }
+
+  // Dave confirmed the book price is £25, not £20. Ensure every IngramSpark
+  // book card carries the correct price even if fallback copy regresses.
+  main.find('a[href*="shop.ingramspark.com"]').each((_, el) => {
+    const link = $(el);
+    const card = link.closest('.bc-book-card, .live-content, section');
+    card.find('p').each((__, p) => {
+      const node = $(p);
+      if (/Available for\s*(?:£|&pound;)\s*20(?:\.00)?/i.test(node.text())) node.text('Available for £25');
+    });
+    if (!/Available for £25/.test(card.text())) {
+      const wrap = link.parent('p');
+      (wrap.length ? wrap : link).before('<p class="bc-book-price">Available for £25</p>');
+    }
+  });
+
+  // Checked merger wording where context matters (Resources signposting):
+  // Winston’s Wish is now part of Child Bereavement UK.
+  main.find('a[href*="winstonswish.org"]').each((_, el) => {
+    const link = $(el);
+    if (/Winston[’']s Wish/.test(link.text())) {
+      link.attr('href', 'https://www.childbereavementuk.org/')
+        .text('Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people');
+    }
+  });
   if (slug === 'resources') restructureResources($, main);
   if (slug === 'video-library-1') {
     const hero = main.find('.video-hero').first();
