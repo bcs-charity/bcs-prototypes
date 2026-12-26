@@ -76,3 +76,13 @@ test('homepage public doc puts language wheel after hero and uses accepted glass
   assert.equal(out.media[0].src, 'hands-heart-glass.webp');
   assert.match(out.media[0].alt, /translucent amber heart/);
 });
+
+test('homepage seasonal Christmas and same-day callback blocks are filtered', () => {
+  const out = normalizePublicDoc({ slug:'index', blocks:[
+    { id:'hero', type:'hero', html:'<p>Hero</p>' },
+    { id:'xmas', type:'richText', html:'<h2>Grief at Christmas</h2>' },
+    { id:'seasonal', type:'richText', html:'<h2>Other support over the Christmas period</h2><p>We will endeavour to return your call the same day.</p>' },
+    { id:'keep', type:'richText', html:'<p>Start where you are</p>' },
+  ], media:[] }, 'index');
+  assert.deepEqual(out.blocks.map(b => b.id), ['hero','keep']);
+});

@@ -71,3 +71,9 @@ for (const required of ['language-wheel-section','language-globe','Our support i
 if (homeHtml.indexOf('language-wheel-section') > homeHtml.indexOf('Start where you are')) { console.error('language wheel renders after help routes'); process.exit(1); }
 if (homeHtml.includes('hands-heart-original.jpg') || homeHtml.includes('original-hands-heart.jpg')) { console.error('wrong solid-heart asset not purged from homepage hero'); process.exit(1); }
 console.log('Homepage render test passed: language wheel after hero; accepted glass-heart image used');
+
+const seasonalHome = structuredClone(home);
+seasonalHome.blocks.push({ id:'seasonal', type:'richText', html:'<h2>Other support over the Christmas period</h2><p>We will endeavour to return your call the same day.</p>', locked:false, reviewStatus:'approved' });
+const seasonalNormalized = normalizePublishedPage(seasonalHome, 'index');
+if (JSON.stringify(seasonalNormalized).match(/Other support over the Christmas period|return your call the same day/i)) { console.error('seasonal homepage wording not filtered'); process.exit(1); }
+console.log('Seasonal homepage filter test passed');

@@ -30,6 +30,10 @@ export function rewriteHomepageHands(value: string): string {
       'alt="A hand holding a translucent amber heart up to the sunset over the sea, above an open receiving hand"');
 }
 
+export function isExpiredHomepageSeasonalBlock(block: ContentBlock): boolean {
+  return /Grief at Christmas|Other support over the Christmas period|return your call the same day/i.test(block.html);
+}
+
 export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
   if (page.slug !== 'index') return page.blocks;
   const languageIndex = page.blocks.findIndex((block) => block.type === 'languageGrid');
@@ -58,7 +62,7 @@ const BLOCK_TYPES = new Set<BlockType>([
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
-  const blocks: ContentBlock[] = doc.blocks.map((block, index) => {
+  const blocks: ContentBlock[] = doc.blocks.filter((block) => slug !== 'index' || !isExpiredHomepageSeasonalBlock(block as ContentBlock)).map((block, index) => {
     let id = typeof block?.id === 'string' && block.id.trim() ? block.id : `${slug}-block-${index + 1}`;
     if (seen.has(id)) id = `${id}-${index + 1}`;
     seen.add(id);

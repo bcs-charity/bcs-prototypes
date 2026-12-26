@@ -212,10 +212,6 @@ export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlock
         </>
       )}
       {canInlineEdit && <a className="inline-edit-button" href={`admin.html?page=${page.slug}`}>✎ Edit this page</a>}
-      <div className="trust-strip" aria-label="About the charity">
-        <span>Registered charity no. 1157002</span><span>Free &amp; confidential</span><span>No time limit</span>
-        <span>Harrow &amp; Hillingdon</span><span>Mon, Wed &amp; Thu 9am–3pm</span>
-      </div>
     </main>
   );
 }

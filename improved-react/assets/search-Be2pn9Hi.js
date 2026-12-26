@@ -6,7 +6,7 @@ var e=`search`,t=`search.html`,n=`Search`,r=`The 2025 Bereavement Care Conferenc
 <p class="search-label"><label for="q">Search our website</label></p>
 <div class="bcs-search-row"><input id="q" type="search" placeholder="Type here to search..." aria-label="Search our website" autocomplete="off"><button class="bcs-search-btn" type="submit">Search</button></div>
 </form>
-<p class="search-popular">Popular: <button type="button" data-chip="Children">Children</button><button type="button" data-chip="Christmas">Christmas</button><button type="button" data-chip="Training">Training</button><button type="button" data-chip="Volunteer">Volunteer</button><button type="button" data-chip="Donate">Donate</button><button type="button" data-chip="Drop in groups">Drop in groups</button></p>
+<p class="search-popular">Popular: <button type="button" data-chip="Children">Children</button><button type="button" data-chip="Groups">Groups</button><button type="button" data-chip="Training">Training</button><button type="button" data-chip="Volunteer">Volunteer</button><button type="button" data-chip="Donate">Donate</button><button type="button" data-chip="Drop in groups">Drop in groups</button></p>
 <p id="search-status" aria-live="polite"></p>
 <ul id="results"></ul>
 </div>

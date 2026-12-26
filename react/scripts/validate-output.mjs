@@ -7,7 +7,8 @@ const out = path.resolve(root, '../../improved-react');
 const issues = [];
 for (const file of fs.readdirSync(out).filter((f) => f.endsWith('.html')).sort()) {
   const $ = cheerio.load(fs.readFileSync(path.join(out, file), 'utf8'));
-  if (file !== 'admin.html') {
+  const isRedirectStub = $('meta[http-equiv="refresh"]').length > 0;
+  if (file !== 'admin.html' && !isRedirectStub) {
     const headings = $('main h1,main h2,main h3,main h4,main h5,main h6').map((_, el) => Number(el.tagName.slice(1))).get();
     if (headings.filter((h) => h === 1).length !== 1) issues.push(`${file}: H1 count ${headings.filter((h) => h === 1).length}`);
     let previous = 0;
@@ -16,7 +17,8 @@ for (const file of fs.readdirSync(out).filter((f) => f.endsWith('.html')).sort()
       previous = heading;
     }
     if (!$('a.skip-link').length) issues.push(`${file}: missing skip link`);
-    if (!$('header.site-header').length || !$('footer.site-footer').length) issues.push(`${file}: missing chrome`);
+    if (!$('header.site-header').length || $('footer.site-footer').length !== 1) issues.push(`${file}: missing/duplicate chrome footer=${$('footer.site-footer').length}`);
+    if ($('.trust-strip').length) issues.push(`${file}: duplicate footer-like trust strip returned`);
   }
   const ids = $('[id]').map((_, el) => $(el).attr('id')).get();
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -86,7 +88,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
     if (!css.includes(required)) regressions.push(`desktop final CSS missing: ${required}`);
   }
   if ((home.match(/Demonstration version:/g) || []).length !== 1) regressions.push('homepage demonstration notice is duplicated or missing');
-  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.language-wheel{width:min(100%,430px)}','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid','.bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center']) {
+  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.language-wheel{width:min(100%,430px)}','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid']) {
     if (!css.includes(required)) regressions.push(`phone final CSS missing: ${required}`);
   }
   if (home.includes('<p class="panel-title')) regressions.push('large panel title is not a heading');
@@ -106,8 +108,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!mainJs.includes('<section class="band"><div class="wrap">')) regressions.push('bare CMS text section shell wrapping missing');
   if (!home.includes('family=Source+Serif+4') || !css.includes('Source Serif 4')) regressions.push('Source Serif 4 heading font missing');
   if (home.includes('Fraunces') || css.includes('Fraunces') || languageJs.includes('Fraunces')) regressions.push('Fraunces heading font returned');
-  if (!css.includes('.bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center')) regressions.push('Christmas natural-aspect crop regressed');
-  if (!home.includes('src="christmas-card-robins.jpg"')) regressions.push('homepage does not use cropped Christmas asset');
+  if (/Grief at Christmas|Other support over the Christmas period|return your call the same day/i.test(home)) regressions.push('homepage seasonal Christmas/same-day wording returned');
   if (home.includes('live-Christmas-Card-large')) regressions.push('homepage still references white-slab Christmas source');
   // Purge regression: no served HTML/JSON may reference the legacy
   // white-slab Christmas asset in any form (JS purge code excluded).
@@ -115,7 +116,8 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
     const body = fs.readFileSync(path.join(out, f), 'utf8');
     if (/assets\/(img\/)?christmas-robins\.jpg|live-Christmas-Card-large/i.test(body)) regressions.push(`${f} still references legacy Christmas asset`);
   }
-  if (!fs.existsSync(path.join(out, 'christmas-card-robins.jpg'))) regressions.push('cropped Christmas asset missing from output');
+  for (const stub of ['donate.html','contact.html','get-help.html','children.html','home.html']) { const body=fs.readFileSync(path.join(out,stub),'utf8'); if(!body.includes('http-equiv="refresh"')) regressions.push(`redirect stub missing ${stub}`); }
+  const notFound=fs.readFileSync(path.join(out,'404.html'),'utf8'); if(!notFound.includes('var MAP=')) regressions.push('404 clean-path redirect map missing');
   if (!css.includes('.form-intro:empty,.form-closing:empty{display:none}')) regressions.push('empty form intro pill guard missing');
   const referralsHtml = fs.readFileSync(path.join(out, 'visits-and-referrals.html'), 'utf8');
   if (!referralsHtml.includes('Referring someone for bereavement support') || !referralsHtml.includes('Professionals, schools and family members')) regressions.push('professionals referral landing heading/intro missing');

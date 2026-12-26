@@ -43,7 +43,9 @@ export function rewriteChristmasAsset(value) {
 export function normalizePublicDoc(doc, id) {
   const clean = sanitizeDoc(doc);
   if (id !== "index" || !clean || !Array.isArray(clean.blocks)) return clean;
-  const blocks = clean.blocks.map(block => block?.type === "hero" && typeof block.html === "string"
+  const blocks = clean.blocks
+    .filter(block => !/Grief at Christmas|Other support over the Christmas period|return your call the same day/i.test(String(block?.html || "")))
+    .map(block => block?.type === "hero" && typeof block.html === "string"
     ? { ...block, html: block.html
         .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, "hands-heart-glass.webp")
         .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?hands-heart-original\.jpg/gi, "hands-heart-glass.webp")
