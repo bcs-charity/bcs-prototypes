@@ -58,7 +58,10 @@ export function Admin() {
   const [email, setEmail] = useState('');
   const [tab, setTab] = useState<Tab>('pages');
   const [state, setState] = useState<CmsState>(() => loadCmsState());
-  const [slug, setSlug] = useState('index');
+  const [slug, setSlug] = useState(() => typeof window === 'undefined' ? 'index' : new URLSearchParams(window.location.search).get('page') || 'index');
+  const [selectedBlock, setSelectedBlock] = useState('');
+  const [autosavedAt, setAutosavedAt] = useState('');
+  const [dragBlock, setDragBlock] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [previewWidth, setPreviewWidth] = useState<'desktop' | 'phone'>('desktop');
   const [notice, setNotice] = useState('');
@@ -77,13 +80,25 @@ export function Admin() {
 
   if (!email) return <Gate onUnlock={setEmail} />;
 
+  const addMediaFile = (file: File) => {
+    if (!file.type.startsWith('image/')) { setNotice('That file is not an image. Choose a photo or picture.'); return; }
+    if (file.size > 1500000) { setNotice('That image is over 1.5MB. Choose a smaller copy for this browser prototype.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const next = clone(state);
+      next.mediaLibrary = [{ id: crypto.randomUUID(), name: file.name, src: String(reader.result), alt: '', focalX: 50, focalY: 50, crop: '4:3', addedAt: new Date().toISOString() }, ...(next.mediaLibrary || [])];
+      audit(next, email, 'draft-saved', 'media-library', `Added local prototype image ${file.name}`);
+      commit(next, 'Photo added to the media library. Add alt text, choose crop/focus, then add it to the page.');
+    };
+    reader.readAsDataURL(file);
+  };
   const commit = (next: CmsState, message: string) => { saveCmsState(next); setState(clone(next)); setNotice(message); };
   const updatePage = (updater: (draft: PageContent) => void) => {
     const next = clone(state);
     const draft = clone(page);
     updater(draft);
     next.draftPages[slug] = draft;
-    commit(next, 'Draft updated in this browser. Preview is current; nothing is published yet.');
+    saveCmsState(next); setState(clone(next)); setAutosavedAt(new Date().toLocaleTimeString('en-GB')); setNotice('Autosaved draft in this browser. Preview is current; nothing is published yet.');
   };
   const saveDraft = () => {
     const next = clone(state);
@@ -139,6 +154,17 @@ export function Admin() {
     commit(next, 'Local CMS reset to extracted published content.');
   };
 
+  const published = state.publishedPages[slug] || sourcePage;
+  const diff: string[] = [];
+  if (page.title !== published.title) diff.push('Page title changed');
+  if (page.h1 !== published.h1) diff.push('Main heading changed');
+  if (page.description !== published.description) diff.push('Search description changed');
+  if (page.blocks.length !== published.blocks.length) diff.push(`Sections: ${published.blocks.length} → ${page.blocks.length}`);
+  page.blocks.forEach((block, index) => { if (published.blocks[index] && block.html !== published.blocks[index].html) diff.push(`Section ${index + 1} (${block.type}) changed`); });
+  if (state.navigationDraft) diff.push('Navigation draft ready');
+  if (state.formsDraft) diff.push('Form wording draft ready');
+  if (state.languagesDraft) diff.push('Languages draft ready');
+
   return (
     <main id="main" className="admin-shell">
       <header className="admin-header">
@@ -154,7 +180,8 @@ export function Admin() {
           <button type="button" onClick={() => { signOut(); setEmail(''); }}>Sign out</button>
         </div>
       </header>
-      {notice && <p className="admin-notice" role="status">{notice}</p>}
+      {notice && <p className="admin-notice" role="status">{notice}{autosavedAt ? ` Autosaved ${autosavedAt}.` : ''}</p>}
+      <section className="publish-diff" aria-labelledby="diff-title"><h2 id="diff-title">Ready to publish?</h2>{diff.length ? <ul>{diff.map((item) => <li key={item}>{item}</li>)}</ul> : <p>No unpublished changes on this page.</p>}<p className="fine">Publishing here updates only this browser’s prototype preview. It does not change the live website or preserved twin.</p></section>
       <nav className="admin-tabs" aria-label="CMS sections">
         {(['pages','media','navigation','forms','languages','audit'] as Tab[]).map((item) => (
           <button key={item} type="button" aria-current={tab === item ? 'page' : undefined} onClick={() => setTab(item)}>{item[0].toUpperCase() + item.slice(1)}</button>
@@ -185,9 +212,17 @@ export function Admin() {
             <h3>Typed blocks</h3>
             <div className="block-editor-list">
               {page.blocks.map((block, index) => (
-                <article className={`block-editor ${block.locked ? 'is-locked' : ''}`} key={block.id}>
+                <article
+                    className={`block-editor ${block.locked ? 'is-locked' : ''} ${selectedBlock === block.id ? 'is-selected' : ''}`}
+                    key={block.id}
+                    id={`editor-${block.id}`}
+                    draggable={!block.locked}
+                    onDragStart={() => setDragBlock(index)}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={() => { if (dragBlock === null || dragBlock === index || block.locked) return; updatePage((draft) => { const [item] = draft.blocks.splice(dragBlock, 1); draft.blocks.splice(index, 0, item); }); setDragBlock(null); }}
+                  >
                   <header>
-                    <strong>{index + 1}. {block.type}</strong>
+                    <strong>{block.locked ? '🔒' : '⠿'} {index + 1}. {block.type}</strong>
                     <span>{block.locked ? '🔒 Locked — approval required' : block.reviewStatus}</span>
                     <div>
                       <button type="button" disabled={index === 0 || block.locked} onClick={() => updatePage((draft) => { const [item] = draft.blocks.splice(index, 1); draft.blocks.splice(index - 1, 0, item); })}>Move up</button>
@@ -209,14 +244,14 @@ export function Admin() {
             </div>
             <div className="admin-actions">
               <button type="button" onClick={() => updatePage((draft) => { draft.blocks.push({ id: `${slug}-block-${Date.now()}`, type: 'richText', html: '<section class="band"><div class="wrap"><h2>New section</h2><p>Write in plain English.</p></div></section>', locked: false, reviewStatus: 'needs-approval' }); })}>Add text block</button>
-              <button type="button" onClick={saveDraft}>Save draft</button>
-              <button className="primary-action" type="button" onClick={publish}>Publish prototype snapshot</button>
+              <button type="button" onClick={saveDraft}>Save draft now</button>
+              <button className="primary-action" type="button" onClick={publish}>Publish preview</button>
             </div>
             {state.history.length > 0 && <><h3>History</h3><ul className="history-list">{state.history.map((item, index) => <li key={item.at + index}><span>{new Date(item.at).toLocaleString('en-GB')} — {item.label}</span><button type="button" onClick={() => restore(index)}>Restore</button></li>)}</ul></>}
           </section>
           <section className="admin-panel preview-panel" aria-labelledby="preview-title">
             <div className="preview-head"><h2 id="preview-title">Preview</h2><div><button type="button" aria-pressed={previewWidth === 'desktop'} onClick={() => setPreviewWidth('desktop')}>Desktop</button><button type="button" aria-pressed={previewWidth === 'phone'} onClick={() => setPreviewWidth('phone')}>Phone</button></div></div>
-            <p className="fine">Main-content preview. Header, footer and cookie notice are shown on the public prototype.</p><div className={`preview-frame preview-${previewWidth}`}><PageView sourcePage={sourcePage} previewPage={page} /></div>
+            <p className="fine">Main-content preview. Select a section in the preview to jump to its editor. Header, footer and cookie notice are shown on the public prototype.</p><div className={`preview-frame preview-${previewWidth}`}><PageView sourcePage={sourcePage} previewPage={page} onSelectBlock={(id) => { setSelectedBlock(id); document.getElementById(`editor-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} /></div>
           </section>
         </div>
       )}
@@ -224,6 +259,26 @@ export function Admin() {
       {tab === 'media' && (
         <section className="admin-panel">
           <h2>Media on {page.h1}</h2>
+          <div
+            className="media-dropzone"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) addMediaFile(file); }}
+          >
+            <h3>Add a photo</h3>
+            <p>Drag and drop an image here, or choose one from this phone or computer. It stays in this browser for the prototype.</p>
+            <label className="upload-button">Choose or take a photo<input type="file" accept="image/*" capture="environment" onChange={(event) => { const file = event.target.files?.[0]; if (file) addMediaFile(file); }} /></label>
+          </div>
+          {(state.mediaLibrary || []).length > 0 && <div className="media-editor-grid">{(state.mediaLibrary || []).map((media, index) => (
+            <article key={media.id}>
+              <div className="media-crop-preview" style={{ aspectRatio: media.crop.replace(':', '/') }}><img src={media.src} alt="" style={{ objectPosition: `${media.focalX}% ${media.focalY}%` }} /></div>
+              <strong>{media.name}</strong>
+              <label>Alt text (required)<input value={media.alt} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].alt = e.target.value; commit(next, 'Media alt text autosaved.'); }} /></label>
+              <label>Crop<select value={media.crop} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].crop = e.target.value; commit(next, 'Media crop autosaved.'); }}><option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option></select></label>
+              <label>Focus left–right<input type="range" min="0" max="100" value={media.focalX} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].focalX = Number(e.target.value); commit(next, 'Media focus autosaved.'); }} /></label>
+              <label>Focus up–down<input type="range" min="0" max="100" value={media.focalY} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].focalY = Number(e.target.value); commit(next, 'Media focus autosaved.'); }} /></label>
+              <button type="button" disabled={!media.alt.trim()} onClick={() => updatePage((draft) => { draft.blocks.push({ id: `${slug}-media-${Date.now()}`, type: 'media', html: `<section class="band"><div class="wrap"><img src="${media.src}" alt="${media.alt.replaceAll('"', '&quot;')}" style="width:100%;aspect-ratio:${media.crop.replace(':', '/')};object-fit:cover;object-position:${media.focalX}% ${media.focalY}%"></div></section>`, locked: false, reviewStatus: 'needs-approval' }); draft.media.push({ src: media.src, alt: media.alt }); })}>Add to this page</button>
+            </article>
+          ))}</div>}
           <p>Alt text is required before publishing. Image files remain referenced from the preserved twin in this prototype; replacing a source here changes only the local CMS registry until a charity media library exists.</p>
           <div className="media-editor-grid">
             {page.media.map((media, index) => (
@@ -234,7 +289,7 @@ export function Admin() {
               </article>
             ))}
           </div>
-          <div className="admin-actions"><button type="button" onClick={saveDraft}>Save draft</button><button className="primary-action" type="button" onClick={publish}>Publish prototype snapshot</button></div>
+          <div className="admin-actions"><button type="button" onClick={saveDraft}>Save draft now</button><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
         </section>
       )}
 
@@ -254,7 +309,7 @@ export function Admin() {
               ))}
             </article>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish prototype snapshot</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
         </section>
       )}
 
@@ -271,7 +326,7 @@ export function Admin() {
               <label className="check-label"><input type="checkbox" disabled={field.locked} checked={field.required} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.fields[index].required = e.target.checked; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.'); }} /> Required</label>
             </div>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish prototype snapshot</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
         </section>
       )}
 
@@ -286,7 +341,7 @@ export function Admin() {
               <label>Locked notice<textarea disabled rows={3} value={language.lockedNotice} /></label>
             </article>
           ))}
-          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish prototype snapshot</button></div>
+          <div className="admin-actions"><button className="primary-action" type="button" onClick={publish}>Publish preview</button></div>
         </section>
       )}
 

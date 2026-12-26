@@ -83,6 +83,7 @@ export interface CmsState {
   languagesPublished?: LanguageContent[];
   formsDraft?: Record<string, FormConfig>;
   formsPublished?: Record<string, FormConfig>;
+  mediaLibrary?: Array<{ id: string; name: string; src: string; alt: string; focalX: number; focalY: number; crop: string; addedAt: string }>;
   history: Array<{ at: string; label: string; state: Omit<CmsState, 'history' | 'audit'> }>;
   audit: AuditEvent[];
 }

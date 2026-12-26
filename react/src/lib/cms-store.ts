@@ -5,6 +5,7 @@ const KEY = 'bcs-react-cms-v1';
 const empty = (): CmsState => ({ version: 1, draftPages: {}, publishedPages: {}, history: [], audit: [] });
 
 export function loadCmsState(): CmsState {
+  if (typeof window === 'undefined') return empty();
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) || 'null') as CmsState | null;
     return parsed?.version === 1 ? { ...empty(), ...parsed } : empty();

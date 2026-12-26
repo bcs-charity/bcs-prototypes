@@ -4,20 +4,29 @@ import { publishedPage } from '../lib/cms-store';
 import { CrisisStrip } from './Chrome';
 import { SearchExperience, SimulatedForm, useContentEnhancements } from './Interactive';
 
-function Block({ block, page }: { block: ContentBlock; page: PageContent }) {
+function Block({ block, page, onSelectBlock }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void }) {
   const parts = block.html.split(/<div data-react-form="([^"]+)" data-form-index="(\d+)"><\/div>/g);
-  if (parts.length === 1) return <div className={`content-block block-${block.type}`} data-block-id={block.id} dangerouslySetInnerHTML={{ __html: block.html }} />;
+  if (parts.length === 1) return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''}`} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined} dangerouslySetInnerHTML={{ __html: block.html }} />;
   const rendered: React.ReactNode[] = [];
   for (let i = 0; i < parts.length; i += 3) {
     if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: parts[i] }} />);
     const formIndex = Number(parts[i + 2]);
     if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} />);
   }
-  return <div className={`content-block block-${block.type}`} data-block-id={block.id}>{rendered}</div>;
+  return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''}`} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined}>{rendered}</div>;
 }
 
-export function PageView({ sourcePage, previewPage }: { sourcePage: PageContent; previewPage?: PageContent }) {
+export function PageView({ sourcePage, previewPage, onSelectBlock }: { sourcePage: PageContent; previewPage?: PageContent; onSelectBlock?: (id: string) => void }) {
   const [page, setPage] = useState(previewPage || sourcePage);
+  const [canInlineEdit, setCanInlineEdit] = useState(false);
+  useEffect(() => {
+    if (previewPage) return;
+    try {
+      const token = localStorage.getItem('bcs_react_cms_google_id') || '';
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      setCanInlineEdit(payload.email === 'jlscott.uk@gmail.com' && payload.exp * 1000 > Date.now());
+    } catch { setCanInlineEdit(false); }
+  }, [previewPage]);
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => { if (!previewPage) setPage(publishedPage(sourcePage)); }, [sourcePage, previewPage]);
   useContentEnhancements(mainRef);
@@ -30,12 +39,13 @@ export function PageView({ sourcePage, previewPage }: { sourcePage: PageContent;
         <>
           {page.blocks.map((block, index) => (
             <Fragment key={block.id}>
-              <Block block={block} page={page} />
+              <Block block={block} page={page} onSelectBlock={onSelectBlock} />
               {showCrisis && index === 0 && <CrisisStrip />}
             </Fragment>
           ))}
         </>
       )}
+      {canInlineEdit && <a className="inline-edit-button" href={`admin.html?page=${page.slug}`}>✎ Edit this page</a>}
       <div className="trust-strip" aria-label="About the charity">
         <span>Registered charity no. 1157002</span><span>Free &amp; confidential</span><span>No time limit</span>
         <span>Harrow &amp; Hillingdon</span><span>Mon, Wed &amp; Thu 9am–3pm</span>
