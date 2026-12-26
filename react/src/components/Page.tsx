@@ -5,20 +5,21 @@ import { CMS_ALLOWED_EMAILS } from '../lib/auth';
 import { CrisisStrip } from './Chrome';
 import { SearchExperience, SimulatedForm, useContentEnhancements } from './Interactive';
 
-function Block({ block, page, onSelectBlock }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void }) {
+function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void; selected?: boolean }) {
   const parts = block.html.split(/<div data-react-form="([^"]+)" data-form-index="(\d+)"><\/div>/g);
-  if (parts.length === 1) return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''}`} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined} dangerouslySetInnerHTML={{ __html: block.html }} />;
+  if (parts.length === 1) return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''} ${selected ? 'preview-selected' : ''}`} aria-current={selected ? 'true' : undefined} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined} dangerouslySetInnerHTML={{ __html: block.html }} />;
   const rendered: React.ReactNode[] = [];
   for (let i = 0; i < parts.length; i += 3) {
     if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: parts[i] }} />);
     const formIndex = Number(parts[i + 2]);
     if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} />);
   }
-  return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''}`} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined}>{rendered}</div>;
+  return <div className={`content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''} ${selected ? 'preview-selected' : ''}`} aria-current={selected ? 'true' : undefined} data-block-id={block.id} onClick={onSelectBlock ? () => onSelectBlock(block.id) : undefined} title={onSelectBlock ? 'Select this section to edit' : undefined}>{rendered}</div>;
 }
 
-export function PageView({ sourcePage, previewPage, onSelectBlock }: { sourcePage: PageContent; previewPage?: PageContent; onSelectBlock?: (id: string) => void }) {
-  const [page, setPage] = useState(previewPage || sourcePage);
+export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlockId }: { sourcePage: PageContent; previewPage?: PageContent; onSelectBlock?: (id: string) => void; selectedBlockId?: string }) {
+  const [published, setPublished] = useState(sourcePage);
+  const page = previewPage || published;
   const [canInlineEdit, setCanInlineEdit] = useState(false);
   useEffect(() => {
     if (previewPage) return;
@@ -29,18 +30,22 @@ export function PageView({ sourcePage, previewPage, onSelectBlock }: { sourcePag
     } catch { setCanInlineEdit(false); }
   }, [previewPage]);
   const mainRef = useRef<HTMLElement>(null);
-  useEffect(() => { if (!previewPage) setPage(publishedPage(sourcePage)); }, [sourcePage, previewPage]);
+  useEffect(() => { if (!previewPage) setPublished(publishedPage(sourcePage)); }, [sourcePage, previewPage]);
+  useEffect(() => {
+    if (!selectedBlockId) return;
+    document.querySelector(`[data-block-id="${CSS.escape(selectedBlockId)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [selectedBlockId, page.slug]);
   useContentEnhancements(mainRef);
   const showCrisis = ['how-we-can-help-you','children-and-young-people','contact-us-1','what-to-expect-1'].includes(page.slug)
     && !page.blocks.some((block) => block.type === 'crisis');
 
   return (
-    <main key={previewPage ? JSON.stringify(previewPage.blocks.map((b) => b.html)) : page.slug} id="main" ref={mainRef} className={`page page-${page.kind}`}>
+    <main key={previewPage ? `${previewPage.slug}:${previewPage.title}:${previewPage.h1}:${JSON.stringify(previewPage.blocks.map((b) => [b.id,b.html]))}` : page.slug} id="main" ref={mainRef} className={`page page-${page.kind}`}>
       {page.kind === 'search' && !previewPage ? <SearchExperience /> : (
         <>
           {page.blocks.map((block, index) => (
             <Fragment key={block.id}>
-              <Block block={block} page={page} onSelectBlock={onSelectBlock} />
+              <Block block={block} page={page} onSelectBlock={onSelectBlock} selected={selectedBlockId === block.id} />
               {showCrisis && index === 0 && <CrisisStrip />}
             </Fragment>
           ))}

@@ -33,3 +33,20 @@ const home = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 for (const required of ['Compassionate support for grief','020 8427 5720','1157002','Demonstration version']) if (!home.includes(required)) issues.push(`index.html: missing ${required}`);
 if (issues.length) { console.error(issues.join('\n')); process.exit(1); }
 console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsWith('.html')).length} HTML files`);
+// Signed-in CMS + desktop retest regressions (appended checks run after main validation)
+{
+  const cssFile = fs.readdirSync(path.join(out, 'assets')).find((f) => f.endsWith('.css'));
+  const css = cssFile ? fs.readFileSync(path.join(out, 'assets', cssFile), 'utf8') : '';
+  const regressions = [];
+  if (!css.includes('donate-link[aria-current=page]') && !css.includes('donate-link[aria-current="page"]')) regressions.push('donate active CSS missing');
+  if (css.includes('.utility-inner{flex-wrap:nowrap;white-space:nowrap;overflow:hidden}')) regressions.push('utility bar still nowrap/overflow hidden');
+  const cream = fs.readFileSync(path.join(out, 'bcs-logo-cream.svg'), 'utf8');
+  if (cream.includes('<rect')) regressions.push('footer cream logo still has rectangle background');
+  if (!cream.includes('translate(18,10)')) regressions.push('footer logo mark not shifted inside viewBox');
+  const adminJs = fs.readdirSync(path.join(out, 'assets')).filter((f) => f.startsWith('Admin-')).map((f) => fs.readFileSync(path.join(out, 'assets', f), 'utf8')).join('\n');
+  for (const required of ['Undo draft edit', 'Showing', 'No pages match', 'Editing this section', 'Draft changes']) {
+    if (!adminJs.includes(required) && !css.includes(required)) regressions.push(`CMS regression copy missing: ${required}`);
+  }
+  if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
+  console.log('CMS/desktop regression checks passed');
+}

@@ -68,7 +68,7 @@ export interface AuditEvent {
   id: string;
   at: string;
   actor: string;
-  action: 'draft-saved' | 'published' | 'undone' | 'restored' | 'approval-requested' | 'exported' | 'reset';
+  action: 'signed-in' | 'draft-edited' | 'draft-saved' | 'published' | 'undone' | 'restored' | 'approval-requested' | 'exported' | 'reset';
   target: string;
   detail: string;
 }
