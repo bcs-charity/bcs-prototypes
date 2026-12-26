@@ -1,0 +1,63 @@
+import type { FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
+import { storedToken } from './auth';
+
+/* Server CMS (cms-worker/). Until deployed every call fails fast and the
+   site/admin fall back to bundled content + local cache — never blank. */
+export const CMS_API = 'https://bcs-improved-cms-api.jlscott-uk.workers.dev';
+
+export interface SiteDoc { navigation: NavItem[]; languages: LanguageContent[]; forms: Record<string, FormConfig>; site: unknown }
+export interface ServerState {
+  documents: Array<{ kind: 'page' | 'site'; id: string; draft: PageContent | SiteDoc; published: PageContent | SiteDoc; draftRev: number; publishedRev: number; updatedAt: string; updatedBy: string }>;
+  media: Array<{ id: string; name: string; src: string; alt: string; focalX: number; focalY: number; crop: string; addedAt: string }>;
+  audit: Array<{ at: string; actor: string; action: string; target: string; detail: string }>;
+}
+
+async function call(path: string, init: RequestInit = {}, auth = false): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (auth) headers.set('Authorization', `Bearer ${storedToken()}`);
+  return fetch(`${CMS_API}${path}`, { ...init, headers, signal: AbortSignal.timeout(8000) });
+}
+
+export async function fetchPublishedPage(slug: string): Promise<PageContent | null> {
+  try {
+    const res = await call(`/api/public/page/${slug}`);
+    if (!res.ok) return null;
+    const data = await res.json() as { doc?: PageContent };
+    return data.doc?.slug === slug ? data.doc : null;
+  } catch { return null; }
+}
+export async function fetchServerState(): Promise<ServerState | null> {
+  try {
+    const res = await call('/api/admin/state', {}, true);
+    return res.ok ? await res.json() as ServerState : null;
+  } catch { return null; }
+}
+export async function saveServerDraft(kind: 'page' | 'site', id: string, doc: unknown, baseRev?: number): Promise<{ ok: boolean; draftRev?: number; conflict?: boolean; message?: string }> {
+  try {
+    const res = await call(`/api/admin/${kind}${kind === 'page' ? `/${id}` : ''}/draft`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doc, baseRev }),
+    }, true);
+    const data = await res.json().catch(() => ({})) as { draftRev?: number; message?: string };
+    return { ok: res.ok, draftRev: data.draftRev, conflict: res.status === 409, message: data.message };
+  } catch { return { ok: false, message: 'CMS server unreachable; draft kept in this browser.' }; }
+}
+export async function publishServerDoc(kind: 'page' | 'site', id: string, doc: unknown): Promise<{ ok: boolean; publishedRev?: number; message?: string }> {
+  try {
+    const res = await call(`/api/admin/${kind}${kind === 'page' ? `/${id}` : ''}/publish`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doc }),
+    }, true);
+    const data = await res.json().catch(() => ({})) as { publishedRev?: number; message?: string };
+    return { ok: res.ok, publishedRev: data.publishedRev, message: data.message };
+  } catch { return { ok: false, message: 'CMS server unreachable; nothing published.' }; }
+}
+export async function uploadServerMedia(file: File, alt: string): Promise<{ id: string; src: string; name: string; alt: string } | null> {
+  try {
+    const res = await call('/api/admin/media', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type, 'X-Filename': encodeURIComponent(file.name), 'X-Alt': encodeURIComponent(alt || file.name) },
+      body: file,
+    }, true);
+    if (!res.ok) return null;
+    return (await res.json() as { media: { id: string; src: string; name: string; alt: string } }).media;
+  } catch { return null; }
+}

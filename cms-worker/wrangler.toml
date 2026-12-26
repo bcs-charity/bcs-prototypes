@@ -1,0 +1,12 @@
+name = "bcs-improved-cms-api"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+# No secrets needed: Google ID tokens verified against Google JWKS + allowlist in code.
+[[d1_databases]]
+binding = "DB"
+database_name = "bcs-improved-cms"
+database_id = "c3eb92f9-061b-454c-ac72-893fed50ecb7"
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "bcs-improved-cms-media"

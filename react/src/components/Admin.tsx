@@ -5,6 +5,7 @@ const content = rawContent as SiteContent;
 import type { CmsState, FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
 import { audit, loadCmsState, saveCmsState, snapshot } from '../lib/cms-store';
 import { GOOGLE_CLIENT_ID, recordCmsEvent, signOut, storedToken, verifyCmsUser } from '../lib/auth';
+import { fetchServerState, publishServerDoc, saveServerDraft, uploadServerMedia, type SiteDoc } from '../lib/cms-api';
 import { PageView } from './Page';
 import { SortableBlock } from './SortableBlock';
 import { validatePage } from '../lib/schema';
@@ -58,7 +59,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
         <p className="eyebrow">Private editing area</p>
         <h1 id="gate-title">Sign in to edit the prototype</h1>
         <p>Use an approved Google account to continue. If Google shows an account you already use on this device, check it is the right one before continuing.</p>
-        <p className="gate-note">Drafts stay in this browser for this prototype. Signing in does not change the live website.</p>
+        <p className="gate-note">Drafts save to the CMS server when it is reachable (this browser keeps an offline copy). Publishing updates the improved twin, not the live 123 Reg website.</p>
         {checking ? <p role="status">Checking sign-in…</p> : <div ref={buttonRef} className="google-button" />}
         {error && <p className="gate-error" role="alert">{error}</p>}
         <p className="gate-actions"><a href="index.html">Return to prototype</a><a href="tel:+442084275720">Call 020 8427 5720</a></p>
@@ -81,6 +82,24 @@ export function Admin() {
   const [notice, setNotice] = useState('');
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   const lastUndoTransaction = useRef<{ key: string; at: number } | null>(null);
+  const serverRevs = useRef<Record<string, number>>({});
+  const syncTimer = useRef<number | undefined>(undefined);
+  const syncDrafts = (next: CmsState, pageSlug: string) => {
+    window.clearTimeout(syncTimer.current);
+    syncTimer.current = window.setTimeout(() => {
+      const draft = next.draftPages[pageSlug];
+      if (draft) void saveServerDraft('page', pageSlug, draft, serverRevs.current[`page:${pageSlug}`]).then((r) => {
+        if (r.draftRev) serverRevs.current[`page:${pageSlug}`] = r.draftRev;
+        if (r.conflict) setNotice('Someone else saved a newer draft on the server. Reload the CMS before editing further; your browser copy is kept.');
+      });
+      if (next.navigationDraft || next.languagesDraft || next.formsDraft) {
+        const siteDoc: SiteDoc = { navigation: next.navigationDraft || next.navigationPublished || content.navigation,
+          languages: next.languagesDraft || next.languagesPublished || content.languages,
+          forms: next.formsDraft || next.formsPublished || {}, site: content.site };
+        void saveServerDraft('site', 'site', siteDoc, serverRevs.current['site:site']).then((r) => { if (r.draftRev) serverRevs.current['site:site'] = r.draftRev; });
+      }
+    }, 800);
+  };
 
   const sourcePage = content.pages.find((page) => page.slug === slug) || content.pages[0];
   const page: PageContent = state.draftPages[slug] || state.publishedPages[slug] || sourcePage;
@@ -133,7 +152,16 @@ export function Admin() {
     setUndoStack((stack) => [{ state: clone(state), label }, ...stack].slice(0, 30));
   };
 
-  if (!email) return <Gate onUnlock={(value) => { setEmail(value); const next = clone(state); audit(next, value, 'signed-in', 'cms', 'Approved editor signed in to the prototype CMS'); saveCmsState(next); setState(clone(next)); }} />;
+  if (!email) return <Gate onUnlock={(value) => { setEmail(value); const next = clone(state); audit(next, value, 'signed-in', 'cms', 'Approved editor signed in to the CMS'); saveCmsState(next); setState(clone(next));
+    void fetchServerState().then((server) => { if (!server) { setNotice('CMS server not reachable yet; working from this browser copy. Drafts will sync once the server is deployed.'); return; }
+      const merged = clone(next);
+      for (const doc of server.documents) { serverRevs.current[`${doc.kind}:${doc.id}`] = doc.draftRev;
+        if (doc.kind === 'page') { merged.draftPages[doc.id] = doc.draft as PageContent; merged.publishedPages[doc.id] = doc.published as PageContent; }
+        else { const site = doc.draft as SiteDoc, pub = doc.published as SiteDoc;
+          merged.navigationDraft = site.navigation; merged.languagesDraft = site.languages; merged.formsDraft = site.forms;
+          merged.navigationPublished = pub.navigation; merged.languagesPublished = pub.languages; merged.formsPublished = pub.forms; } }
+      if (server.media.length) merged.mediaLibrary = server.media;
+      saveCmsState(merged); setState(clone(merged)); setNotice('Loaded drafts and published content from the CMS server.'); }); }} />;
 
   const addMediaFile = (file: File) => {
     if (hasLockedContent) { setNotice('Media cannot be added while a locked safeguarding page is selected. Choose an unlocked page first; changing this page needs approval.'); return; }
@@ -144,15 +172,20 @@ export function Admin() {
       const next = clone(state);
       const mediaId = crypto.randomUUID();
       next.mediaLibrary = [{ id: mediaId, name: file.name, src: String(reader.result), alt: '', focalX: 50, focalY: 50, crop: '4:3', addedAt: new Date().toISOString() }, ...(next.mediaLibrary || [])];
-      audit(next, email, 'draft-saved', 'media-library', `Added local prototype image ${file.name}`);
+      audit(next, email, 'draft-saved', 'media-library', `Added image ${file.name}`);
       commit(next, 'Photo added to the media library. Add alt text, choose crop/focus, then add it to the page.', undefined, slug, 'Undo photo add', `media:${mediaId}`);
+      void uploadServerMedia(file, file.name).then((uploaded) => { if (!uploaded) return;
+        setState((current) => { const updated = clone(current);
+          updated.mediaLibrary = (updated.mediaLibrary || []).map((item) => item.id === mediaId ? { ...item, id: uploaded.id, src: uploaded.src } : item);
+          saveCmsState(updated); return updated; });
+        setNotice('Photo uploaded to the CMS media library on the server. Add alt text, then add it to the page.'); });
     };
     reader.readAsDataURL(file);
   };
   const commit = (next: CmsState, message: string, auditDetail?: string, auditTarget = slug, undoLabel: string | null = 'Undo draft edit', transactionKey?: string) => {
     if (undoLabel) rememberUndo(undoLabel, transactionKey);
     if (auditDetail) audit(next, email, 'draft-edited', auditTarget, auditDetail);
-    saveCmsState(next); setState(clone(next)); setAutosavedAt(new Date().toLocaleTimeString('en-GB')); setNotice(message);
+    saveCmsState(next); setState(clone(next)); setAutosavedAt(new Date().toLocaleTimeString('en-GB')); setNotice(message); syncDrafts(next, slug);
   };
   const updatePage = (updater: (draft: PageContent) => void, detail = 'Edited page draft', transactionKey?: string, undoLabel = 'Undo draft edit') => {
     rememberUndo(undoLabel, transactionKey);
@@ -190,7 +223,7 @@ export function Admin() {
       audit(next, email, 'draft-edited', slug, `${detail} on ${before.h1}`);
     }
     saveCmsState(next); setState(clone(next)); setAutosavedAt(new Date().toLocaleTimeString('en-GB'));
-    setNotice(hasLockedContent ? 'Autosaved draft. Locked safeguarding wording, page title and heading were kept unchanged.' : 'Autosaved draft in this browser. Preview is current; nothing is published yet.');
+    syncDrafts(next, slug); setNotice(hasLockedContent ? 'Autosaved draft. Locked safeguarding wording, page title and heading were kept unchanged.' : 'Autosaved draft. Preview is current; nothing is published yet.');
   };
   const saveDraft = () => {
     if (!hasPageChanges) { setNotice('No unpublished changes on this page, so there is no draft to save.'); return; }
@@ -222,8 +255,11 @@ export function Admin() {
     if (next.formsDraft) next.formsPublished = clone(next.formsDraft);
     audit(next, email, 'published', slug, `Published prototype snapshot for ${page.h1}; live/twin unchanged`);
     lastUndoTransaction.current = null;
-    commit(next, 'Published to this browser’s React prototype snapshot. Live site and twin unchanged. Undo is available.', undefined, slug, 'Undo publish');
-    void recordCmsEvent('publish', 'pages');
+    commit(next, 'Publishing to the CMS server…', undefined, slug, 'Undo publish');
+    void publishServerDoc('page', slug, page).then((r) => setNotice(r.ok
+      ? `Published to the improved twin (server revision ${r.publishedRev}). Live 123 Reg site unchanged. Undo/history available.`
+      : `Not published on the server: ${r.message || 'unknown error'} Browser snapshot kept; improved twin unchanged.`));
+    if (hasGlobalChanges) void publishServerDoc('site', 'site', { navigation: nav, languages, forms: state.formsDraft || state.formsPublished || {}, site: content.site } satisfies SiteDoc);
   };
   const undo = () => {
     if (undoStack.length) {
@@ -297,7 +333,7 @@ export function Admin() {
         <div>
           <p className="eyebrow">Approved editors · Google verified</p>
           <h1>Content studio</h1>
-          <p>Edit typed pages and blocks, preview, save drafts, publish to this browser’s prototype snapshot, undo, and audit every action. Safeguarding, crisis, consent and privacy wording is locked.</p>
+          <p>Edit typed pages and blocks, preview, save drafts, publish to the improved twin, undo, and audit every action. Safeguarding, crisis, consent and privacy wording is locked.</p>
         </div>
         <div className="admin-actions">
           <span>{email}</span>

@@ -1,0 +1,227 @@
+/* BCS improved-twin CMS API. Separate from bcs-possible2-api (dummy data).
+   Public: published content + media only. Admin: Google ID token verified
+   server-side, Jon/Dave allowlist. Drafts/publish/history/audit in D1,
+   media bytes in R2. Locked safeguarding/crisis content enforced here,
+   not just in the editor UI. */
+const GOOGLE_CLIENT_ID = "117004760545-hpcplqb02eguic24j1v86sohhlvag5j5.apps.googleusercontent.com";
+const ALLOWED_EMAILS = new Set(["jlscott.uk@gmail.com", "davescott121@gmail.com", "davescott@bereavementcareandsupport.co.uk"]);
+const ALLOWED_ORIGINS = new Set(["https://bcs-charity.github.io", "https://new.bereavementcareandsupport.co.uk", "https://bereavementcareandsupport.co.uk"]);
+const MAX_JSON = 2_000_000, MAX_MEDIA = 5_000_000;
+const KINDS = new Set(["page", "site"]);
+
+const b64u = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); while (x.length % 4) x += "="; return Uint8Array.from(atob(x), c => c.charCodeAt(0)); };
+let jwksCache = null, jwksAt = 0;
+export async function verifyGoogle(req, fetchFn = fetch) {
+  const h = req.headers.get("Authorization") || "";
+  if (!h.startsWith("Bearer ")) return null;
+  const parts = h.slice(7).split("."); if (parts.length !== 3) return null;
+  let head, pay;
+  try { head = JSON.parse(new TextDecoder().decode(b64u(parts[0]))); pay = JSON.parse(new TextDecoder().decode(b64u(parts[1]))); } catch { return null; }
+  if (head.alg !== "RS256" || pay.aud !== GOOGLE_CLIENT_ID || !["accounts.google.com", "https://accounts.google.com"].includes(pay.iss)) return null;
+  if (!pay.exp || pay.exp * 1000 < Date.now() || pay.email_verified !== true || !ALLOWED_EMAILS.has(String(pay.email || "").toLowerCase())) return null;
+  if (!jwksCache || Date.now() - jwksAt > 3600000) { const r = await fetchFn("https://www.googleapis.com/oauth2/v3/certs"); if (!r.ok) return null; jwksCache = await r.json(); jwksAt = Date.now(); }
+  const jwk = (jwksCache.keys || []).find(k => k.kid === head.kid); if (!jwk) return null;
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64u(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+  return ok ? pay : null;
+}
+
+export function sanitizeHtml(html) {
+  return String(html ?? "")
+    .replace(/<\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed|link|meta|base|form|input|button|textarea|select)\b[^>]*\/?>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s(href|src|xlink:href)\s*=\s*("|\')\s*(javascript|data:text\/html|vbscript):[^"\']*\2/gi, " $1=\"#\"")
+    .replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/gi, (m, q) => /expression|javascript:|url\s*\(/i.test(q) ? "" : m);
+}
+export function sanitizeDoc(value) {
+  if (Array.isArray(value)) return value.map(sanitizeDoc);
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? sanitizeHtml(v) : sanitizeDoc(v);
+    return out;
+  }
+  return value;
+}
+/* locked: {title?,h1?,blocks:[{id,type,html}], formFields?, lockedNotices?} captured at seed. */
+export function validateLocked(kind, doc, locked) {
+  const problems = [];
+  if (!locked) return problems;
+  if (kind === "page") {
+    if (locked.title !== undefined && doc.title !== locked.title) problems.push("Locked page title cannot change without approval.");
+    if (locked.h1 !== undefined && doc.h1 !== locked.h1) problems.push("Locked page heading cannot change without approval.");
+    for (const lb of locked.blocks || []) {
+      const cur = (doc.blocks || []).find(b => b.id === lb.id);
+      if (!cur || cur.html !== lb.html || cur.type !== lb.type || !cur.locked) problems.push(`Locked safeguarding/crisis section ${lb.id} cannot change without approval.`);
+    }
+    for (const m of doc.media || []) if (!String(m.alt || "").trim()) problems.push("Every image needs alt text.");
+  }
+  if (kind === "site") {
+    const hrefs = (doc.navigation || []).flatMap(n => [n.href, ...((n.groups || []).flatMap(g => g.links.map(l => l[1])))]);
+    if (!hrefs.includes("safeguarding-policies.html")) problems.push("Safeguarding must remain reachable from navigation.");
+    for (const [formId, fields] of Object.entries(locked.formFields || {})) {
+      const form = (doc.forms || {})[formId];
+      if (!form) { problems.push(`Locked form ${formId} cannot be removed.`); continue; }
+      if (form.lockedNotice !== (locked.lockedNotices || {})[formId]) problems.push(`Locked consent/privacy notice on form ${formId} cannot change without approval.`);
+      for (const lf of fields) {
+        const cur = (form.fields || []).find(f => f.name === lf.name);
+        if (!cur || JSON.stringify(cur) !== JSON.stringify(lf)) problems.push(`Locked field ${lf.name} on form ${formId} cannot change without approval.`);
+      }
+    }
+    for (const lang of doc.languages || []) {
+      const want = (locked.languageNotices || {})[lang.code];
+      if (want !== undefined && lang.lockedNotice !== want) problems.push(`Locked language notice (${lang.code}) cannot change without approval.`);
+    }
+  }
+  return problems;
+}
+
+function cors(req) {
+  const origin = req.headers.get("Origin") || "";
+  const allow = ALLOWED_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ? origin : "https://bcs-charity.github.io";
+  return { "Access-Control-Allow-Origin": allow, "Access-Control-Allow-Methods": "GET,PUT,POST,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, If-Match, X-Filename, X-Alt", "Vary": "Origin" };
+}
+const json = (req, obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...cors(req), ...extra } });
+const err = (req, status, code, message) => json(req, { ok: false, code, message }, status);
+const now = () => new Date().toISOString();
+const auditStmt = (env, actor, action, target, detail) =>
+  env.DB.prepare("INSERT INTO audit(id,at,actor,action,target,detail) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), now(), actor, action, target, detail);
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/\/$/, "") || "/";
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
+    try {
+      /* ---- public: published only ---- */
+      let m = path.match(/^\/api\/public\/(page|site)(?:\/([\w-]+))?$/);
+      if (m && req.method === "GET") {
+        const kind = m[1], id = kind === "site" ? "site" : m[2];
+        if (!id) return err(req, 400, "BAD_ID", "Page slug required.");
+        const row = await env.DB.prepare("SELECT published_json,published_rev,updated_at FROM documents WHERE kind=? AND id=?").bind(kind, id).first();
+        if (!row) return err(req, 404, "NOT_FOUND", "No published content; use bundled fallback.");
+        return json(req, { ok: true, kind, id, rev: row.published_rev, updatedAt: row.updated_at, doc: JSON.parse(row.published_json) }, 200,
+          { "Cache-Control": "public, max-age=60, stale-while-revalidate=600", ETag: `"${kind}-${id}-${row.published_rev}"` });
+      }
+      m = path.match(/^\/media\/([\w-]+)$/);
+      if (m && req.method === "GET") {
+        const meta = await env.DB.prepare("SELECT r2_key,content_type,alt FROM media WHERE id=? AND deleted_at IS NULL").bind(m[1]).first();
+        if (!meta) return err(req, 404, "NOT_FOUND", "Media not found.");
+        const obj = await env.MEDIA.get(meta.r2_key);
+        if (!obj) return err(req, 404, "NOT_FOUND", "Media bytes missing.");
+        return new Response(obj.body, { headers: { "Content-Type": meta.content_type, "Cache-Control": "public, max-age=31536000, immutable", "X-Alt-Text": encodeURIComponent(meta.alt || ""), ...cors(req) } });
+      }
+      if (path === "/api/health" && req.method === "GET") return json(req, { ok: true, service: "bcs-improved-cms-api" });
+
+      /* ---- admin: verified allowlist ---- */
+      const user = await verifyGoogle(req);
+      if (!user) return err(req, 401, "AUTH_REQUIRED", "Sign in with an approved Google account.");
+      const actor = String(user.email).toLowerCase();
+      if (path === "/api/auth/me" && req.method === "GET") return json(req, { ok: true, email: actor });
+
+      if (path === "/api/admin/state" && req.method === "GET") {
+        const { results } = await env.DB.prepare("SELECT kind,id,draft_json,published_json,draft_rev,published_rev,updated_at,updated_by FROM documents ORDER BY kind,id").all();
+        const media = await env.DB.prepare("SELECT id,name,alt,focal_x,focal_y,crop,added_at,added_by FROM media WHERE deleted_at IS NULL ORDER BY added_at DESC").all();
+        const audit = await env.DB.prepare("SELECT at,actor,action,target,detail FROM audit ORDER BY at DESC LIMIT 100").all();
+        return json(req, { ok: true, documents: results.map(r => ({ kind: r.kind, id: r.id, draft: JSON.parse(r.draft_json), published: JSON.parse(r.published_json), draftRev: r.draft_rev, publishedRev: r.published_rev, updatedAt: r.updated_at, updatedBy: r.updated_by })),
+          media: media.results.map(x => ({ id: x.id, name: x.name, src: `${url.origin}/media/${x.id}`, alt: x.alt, focalX: x.focal_x, focalY: x.focal_y, crop: x.crop, addedAt: x.added_at })),
+          audit: audit.results });
+      }
+
+      m = path.match(/^\/api\/admin\/(page|site)(?:\/([\w-]+))?\/(draft|publish|history|rollback)$/);
+      if (m) {
+        const kind = m[1], id = kind === "site" ? "site" : m[2], action = m[3];
+        if (!KINDS.has(kind) || !id) return err(req, 400, "BAD_ID", "Document id required.");
+        const row = await env.DB.prepare("SELECT * FROM documents WHERE kind=? AND id=?").bind(kind, id).first();
+        if (!row) return err(req, 404, "NOT_FOUND", "Unknown document; seed first.");
+        const locked = row.locked_json ? JSON.parse(row.locked_json) : null;
+
+        if (action === "history" && req.method === "GET") {
+          const { results } = await env.DB.prepare("SELECT id,rev,actor,action,created_at FROM revisions WHERE kind=? AND doc_id=? ORDER BY rev DESC LIMIT 50").bind(kind, id).all();
+          return json(req, { ok: true, history: results });
+        }
+        const raw = await req.text();
+        if (raw.length > MAX_JSON) return err(req, 413, "TOO_LARGE", "Document too large.");
+        let body = {}; try { body = raw ? JSON.parse(raw) : {}; } catch { return err(req, 400, "BAD_JSON", "Body must be JSON."); }
+
+        if (action === "draft" && req.method === "PUT") {
+          const ifMatch = Number(req.headers.get("If-Match") || body.baseRev);
+          if (Number.isFinite(ifMatch) && ifMatch !== row.draft_rev)
+            return json(req, { ok: false, code: "CONFLICT", message: "Someone else saved a newer draft. Reload before saving.", draftRev: row.draft_rev, updatedBy: row.updated_by, updatedAt: row.updated_at }, 409);
+          const doc = sanitizeDoc(body.doc);
+          const problems = validateLocked(kind, doc, locked);
+          if (problems.length) return err(req, 422, "LOCKED", problems.join(" "));
+          const rev = row.draft_rev + 1;
+          await env.DB.batch([
+            env.DB.prepare("UPDATE documents SET draft_json=?,draft_rev=?,updated_at=?,updated_by=? WHERE kind=? AND id=? AND draft_rev=?").bind(JSON.stringify(doc), rev, now(), actor, kind, id, row.draft_rev),
+            auditStmt(env, actor, "draft-saved", `${kind}:${id}`, `Draft rev ${rev}`),
+          ]);
+          return json(req, { ok: true, draftRev: rev, updatedAt: now() });
+        }
+        if (action === "publish" && req.method === "POST") {
+          const doc = sanitizeDoc(body.doc || JSON.parse(row.draft_json));
+          const problems = validateLocked(kind, doc, locked);
+          if (problems.length) return err(req, 422, "LOCKED", problems.join(" "));
+          const rev = row.published_rev + 1, at = now();
+          await env.DB.batch([
+            env.DB.prepare("UPDATE documents SET draft_json=?,published_json=?,draft_rev=draft_rev+1,published_rev=?,updated_at=?,updated_by=? WHERE kind=? AND id=?").bind(JSON.stringify(doc), JSON.stringify(doc), rev, at, actor, kind, id),
+            env.DB.prepare("INSERT INTO revisions(id,kind,doc_id,rev,json,actor,action,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), kind, id, rev, JSON.stringify(doc), actor, "published", at),
+            auditStmt(env, actor, "published", `${kind}:${id}`, `Published rev ${rev}`),
+          ]);
+          return json(req, { ok: true, publishedRev: rev, updatedAt: at });
+        }
+        if (action === "rollback" && req.method === "POST") {
+          const target = await env.DB.prepare("SELECT json,rev FROM revisions WHERE kind=? AND doc_id=? AND rev=?").bind(kind, id, Number(body.rev)).first();
+          if (!target) return err(req, 404, "NOT_FOUND", "Revision not found.");
+          const doc = JSON.parse(target.json);
+          const problems = validateLocked(kind, doc, locked);
+          if (problems.length) return err(req, 422, "LOCKED", problems.join(" "));
+          const rev = row.published_rev + 1, at = now();
+          await env.DB.batch([
+            env.DB.prepare("UPDATE documents SET draft_json=?,published_json=?,draft_rev=draft_rev+1,published_rev=?,updated_at=?,updated_by=? WHERE kind=? AND id=?").bind(target.json, target.json, rev, at, actor, kind, id),
+            env.DB.prepare("INSERT INTO revisions(id,kind,doc_id,rev,json,actor,action,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), kind, id, rev, target.json, actor, `rollback-to-${target.rev}`, at),
+            auditStmt(env, actor, "restored", `${kind}:${id}`, `Rolled back to rev ${target.rev} as rev ${rev}`),
+          ]);
+          return json(req, { ok: true, publishedRev: rev, doc });
+        }
+        return err(req, 405, "METHOD", "Method not allowed.");
+      }
+
+      if (path === "/api/admin/media" && req.method === "POST") {
+        const type = req.headers.get("Content-Type") || "";
+        if (!/^image\/(png|jpeg|webp|gif|avif|svg\+xml)$/.test(type)) return err(req, 422, "BAD_TYPE", "Images only (png/jpeg/webp/gif/avif/svg).");
+        const alt = decodeURIComponent(req.headers.get("X-Alt") || "").trim();
+        if (!alt) return err(req, 422, "ALT_REQUIRED", "Alt text is required before upload.");
+        const bytes = await req.arrayBuffer();
+        if (!bytes.byteLength || bytes.byteLength > MAX_MEDIA) return err(req, 413, "TOO_LARGE", "Image must be 1 byte–5MB; crop/resize first.");
+        const id = crypto.randomUUID(), ext = type.split("/")[1].replace("svg+xml", "svg").replace("jpeg", "jpg");
+        const key = `media/${id}.${ext}`, name = decodeURIComponent(req.headers.get("X-Filename") || `${id}.${ext}`).slice(0, 200);
+        await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: type } });
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO media(id,name,r2_key,content_type,alt,focal_x,focal_y,crop,added_at,added_by) VALUES(?,?,?,?,?,50,50,'4:3',?,?)").bind(id, name, key, type, alt, now(), actor),
+          auditStmt(env, actor, "media-added", `media:${id}`, name),
+        ]);
+        return json(req, { ok: true, media: { id, name, src: `${url.origin}/media/${id}`, alt } }, 201);
+      }
+      m = path.match(/^\/api\/admin\/media\/([\w-]+)$/);
+      if (m && (req.method === "PATCH" || req.method === "DELETE")) {
+        const meta = await env.DB.prepare("SELECT r2_key FROM media WHERE id=? AND deleted_at IS NULL").bind(m[1]).first();
+        if (!meta) return err(req, 404, "NOT_FOUND", "Media not found.");
+        if (req.method === "DELETE") {
+          await env.MEDIA.delete(meta.r2_key);
+          await env.DB.batch([env.DB.prepare("UPDATE media SET deleted_at=? WHERE id=?").bind(now(), m[1]), auditStmt(env, actor, "media-deleted", `media:${m[1]}`, "")]);
+          return json(req, { ok: true });
+        }
+        const body = await req.json().catch(() => ({}));
+        await env.DB.batch([
+          env.DB.prepare("UPDATE media SET alt=?,focal_x=?,focal_y=?,crop=? WHERE id=?").bind(String(body.alt ?? ""), Number(body.focalX ?? 50), Number(body.focalY ?? 50), String(body.crop ?? "4:3"), m[1]),
+          auditStmt(env, actor, "media-edited", `media:${m[1]}`, ""),
+        ]);
+        return json(req, { ok: true });
+      }
+      return err(req, 404, "NOT_FOUND", "Unknown route.");
+    } catch (e) {
+      return err(req, 500, "INTERNAL", String(e?.message || e));
+    }
+  },
+};

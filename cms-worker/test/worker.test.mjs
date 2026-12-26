@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker, { sanitizeHtml, validateLocked } from '../src/index.js';
+
+function mockEnv() {
+  const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published"}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
+  const stmt = (sql, args=[]) => ({ sql, args, bind(...a){ return stmt(sql,a); },
+    async first(){ if (sql.includes('FROM documents')) return docs.get(`${args[0]}:${args[1]}`) || null;
+      if (sql.includes('FROM media')) return { r2_key:'media/x.png', content_type:'image/png', alt:'A photo' }; return null; },
+    async all(){ return { results: [] }; }, async run(){ return {}; } });
+  return { DB: { prepare: sql => stmt(sql), batch: async s => { for (const x of s) await x.run(); } },
+           MEDIA: { get: async () => ({ body: new Uint8Array([1,2,3]) }), put: async()=>{}, delete: async()=>{} } };
+}
+test('sanitize strips script, handlers, javascript urls', () => {
+  const out = sanitizeHtml('<p onclick="x()">Hi</p><script>alert(1)</script><a href="javascript:alert(1)">x</a>');
+  assert.equal(out.includes('script'), false); assert.equal(out.includes('onclick'), false); assert.equal(out.includes('javascript:'), false);
+});
+test('locked safeguarding block change rejected', () => {
+  const locked = { title:'T', h1:'H', blocks:[{id:'b1',type:'crisis',html:'<p>116 123</p>'}] };
+  assert.ok(validateLocked('page', { title:'T', h1:'H', blocks:[{id:'b1',type:'crisis',html:'<p>changed</p>',locked:true}], media:[] }, locked).length);
+  assert.equal(validateLocked('page', { title:'T', h1:'H', blocks:[{id:'b1',type:'crisis',html:'<p>116 123</p>',locked:true}], media:[] }, locked).length, 0);
+});
+test('site locked: safeguarding nav + form notice enforced', () => {
+  const locked = { formFields:{contact:[{name:'consent',locked:true}]}, lockedNotices:{contact:'notice'}, languageNotices:{ro:'ro-notice'} };
+  const bad = { navigation:[{href:'index.html'}], forms:{contact:{lockedNotice:'changed',fields:[{name:'consent',locked:true}]}}, languages:[{code:'ro',lockedNotice:'x'}] };
+  assert.ok(validateLocked('site', bad, locked).length >= 3);
+});
+test('public page serves published only, admin requires auth', async () => {
+  const env = mockEnv();
+  const pub = await worker.fetch(new Request('https://api.example/api/public/page/index', { headers:{ Origin:'https://bcs-charity.github.io' } }), env);
+  assert.equal(pub.status, 200); assert.equal((await pub.json()).doc.title, 'Published');
+  const missing = await worker.fetch(new Request('https://api.example/api/public/page/nope'), env);
+  assert.equal(missing.status, 404);
+  const admin = await worker.fetch(new Request('https://api.example/api/admin/state'), env);
+  assert.equal(admin.status, 401);
+});
+test('public media served with immutable cache', async () => {
+  const res = await worker.fetch(new Request('https://api.example/media/abc'), mockEnv());
+  assert.equal(res.status, 200); assert.match(res.headers.get('Cache-Control'), /immutable/);
+});

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { ContentBlock, PageContent } from '../content/types';
 import { publishedPage } from '../lib/cms-store';
+import { fetchPublishedPage } from '../lib/cms-api';
 import { CMS_ALLOWED_EMAILS } from '../lib/auth';
 import { CrisisStrip } from './Chrome';
 import { SearchExperience, SimulatedForm, useContentEnhancements } from './Interactive';
@@ -30,7 +31,10 @@ export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlock
     } catch { setCanInlineEdit(false); }
   }, [previewPage]);
   const mainRef = useRef<HTMLElement>(null);
-  useEffect(() => { if (!previewPage) setPublished(publishedPage(sourcePage)); }, [sourcePage, previewPage]);
+  useEffect(() => { if (!previewPage) { setPublished(publishedPage(sourcePage));
+    let live = true;
+    void fetchPublishedPage(sourcePage.slug).then((doc) => { if (live && doc) setPublished(doc); });
+    return () => { live = false; }; } }, [sourcePage, previewPage]);
   useEffect(() => {
     if (!selectedBlockId) return;
     document.querySelector(`[data-block-id="${CSS.escape(selectedBlockId)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
