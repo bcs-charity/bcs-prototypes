@@ -40,6 +40,26 @@ export function rewriteChristmasAsset(value) {
     .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?christmas-robins\.jpg/gi, "christmas-card-robins.jpg")
     .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, "christmas-card-robins.jpg");
 }
+const DROP_IN_VENUES = [
+  "Hartley Hall, Flower Lane, Mill Hill, London NW7 2JA",
+  "Holy Trinity Church, Gateway Close, Northwood HA6 2RP",
+  "Hillingdon Park Baptist Church, 25 Hercies Road, Hillingdon UB10 9LS",
+  "St Giles Church Hall, 1 High Road, Ickenham UB10 8LE",
+  "St Margaret's Church, Windsor Street, Uxbridge UB8 1AB",
+  "Holy Trinity Church, High Street, Wealdstone HA3 5QX",
+];
+const dropInEmbed = "https://www.google.com/maps?saddr=" + encodeURIComponent(DROP_IN_VENUES[0]) +
+  "&amp;daddr=" + DROP_IN_VENUES.slice(1).map(encodeURIComponent).join("+to:") + "&amp;output=embed";
+const dropInRoute = "https://www.google.com/maps/dir/?api=1&amp;origin=" + encodeURIComponent(DROP_IN_VENUES[0]) +
+  "&amp;destination=" + encodeURIComponent(DROP_IN_VENUES[DROP_IN_VENUES.length - 1]) +
+  "&amp;waypoints=" + DROP_IN_VENUES.slice(1, -1).map(encodeURIComponent).join("%7C");
+export function rewriteDropInMap(value) {
+  return String(value ?? "")
+    .replace(/https:\/\/www\.google\.com\/maps\?q=Harrow%2C\+London(?:&amp;|&)output=embed/gi, dropInEmbed)
+    .replace(/https:\/\/www\.google\.com\/maps\/dir\/\?api=1(?:&amp;|&)origin=Hartley%20Hall%2C%20Mill%20Hill%20NW7%202JA(?:&amp;|&)destination=Holy%20Trinity%20Church%2C%20Wealdstone%20HA3%205QX/gi, dropInRoute)
+    .replace(/Map: all 6 drop-in venues/g, "Map: route visiting all 6 drop-in venues")
+    .replace(/Open all 6 venues in Google Maps/g, "Open route visiting all 6 venues in Google Maps");
+}
 export function normalizePublicDoc(doc, id) {
   const clean = sanitizeDoc(doc);
   if (id !== "index" || !clean || !Array.isArray(clean.blocks)) return clean;
@@ -69,7 +89,7 @@ export function sanitizeDoc(value) {
   if (Array.isArray(value)) return value.map(sanitizeDoc);
   if (value && typeof value === "object") {
     const out = {};
-    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? rewriteChristmasAsset(sanitizeHtml(v)) : typeof v === "string" ? rewriteChristmasAsset(v) : sanitizeDoc(v);
+    for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? rewriteDropInMap(rewriteChristmasAsset(sanitizeHtml(v))) : typeof v === "string" ? rewriteDropInMap(rewriteChristmasAsset(v)) : sanitizeDoc(v);
     return out;
   }
   return value;

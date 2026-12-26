@@ -15,6 +15,35 @@ export function rewriteChristmasAsset(value: string): string {
     .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, 'christmas-card-robins.jpg');
 }
 
+const DROP_IN_VENUES = [
+  'Hartley Hall, Flower Lane, Mill Hill, London NW7 2JA',
+  'Holy Trinity Church, Gateway Close, Northwood HA6 2RP',
+  'Hillingdon Park Baptist Church, 25 Hercies Road, Hillingdon UB10 9LS',
+  'St Giles Church Hall, 1 High Road, Ickenham UB10 8LE',
+  "St Margaret's Church, Windsor Street, Uxbridge UB8 1AB",
+  'Holy Trinity Church, High Street, Wealdstone HA3 5QX',
+];
+const dropInEmbed = 'https://www.google.com/maps?saddr=' + encodeURIComponent(DROP_IN_VENUES[0]) +
+  '&amp;daddr=' + DROP_IN_VENUES.slice(1).map(encodeURIComponent).join('+to:') + '&amp;output=embed';
+const dropInRoute = 'https://www.google.com/maps/dir/?api=1&amp;origin=' + encodeURIComponent(DROP_IN_VENUES[0]) +
+  '&amp;destination=' + encodeURIComponent(DROP_IN_VENUES[DROP_IN_VENUES.length - 1]) +
+  '&amp;waypoints=' + DROP_IN_VENUES.slice(1, -1).map(encodeURIComponent).join('%7C');
+
+/**
+ * External-link pass fault: the drop-in map embed pointed at a generic
+ * Harrow query (404 to the checker) and the "Open all 6 venues" link was
+ * only a two-venue route. Google Maps cannot show six arbitrary pins from
+ * one search URL, so both now honestly describe/open a route visiting all
+ * six venues. Rewrite stale CMS/local copies at every entry point.
+ */
+export function rewriteDropInMap(value: string): string {
+  return value
+    .replace(/https:\/\/www\.google\.com\/maps\?q=Harrow%2C\+London(?:&amp;|&)output=embed/gi, dropInEmbed)
+    .replace(/https:\/\/www\.google\.com\/maps\/dir\/\?api=1(?:&amp;|&)origin=Hartley%20Hall%2C%20Mill%20Hill%20NW7%202JA(?:&amp;|&)destination=Holy%20Trinity%20Church%2C%20Wealdstone%20HA3%205QX/gi, dropInRoute)
+    .replace(/Map: all 6 drop-in venues/g, 'Map: route visiting all 6 drop-in venues')
+    .replace(/Open all 6 venues in Google Maps/g, 'Open route visiting all 6 venues in Google Maps');
+}
+
 export function rewriteMistakenHandsAsset(value: string): string {
   // hands-heart-original.jpg only ever named the mistaken homepage copy,
   // so it is safe to purge from a whole stale localStorage snapshot.
@@ -70,7 +99,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? (slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)) : '',
+      html: typeof block?.html === 'string' ? rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };

@@ -86,3 +86,15 @@ test('homepage seasonal Christmas and same-day callback blocks are filtered', ()
   ], media:[] }, 'index');
   assert.deepEqual(out.blocks.map(b => b.id), ['hero','keep']);
 });
+
+test('drop-in map stale embed and two-venue link rewritten to six-venue route', () => {
+  const out = normalizePublicDoc({ slug:'drop-in-support-groups', blocks:[
+    { id:'map', type:'richText', html:'<div data-map-embed data-map-title="Map: all 6 drop-in venues" data-map-src="https://www.google.com/maps?q=Harrow%2C+London&amp;output=embed"></div><a data-map-all-link href="https://www.google.com/maps/dir/?api=1&amp;origin=Hartley%20Hall%2C%20Mill%20Hill%20NW7%202JA&amp;destination=Holy%20Trinity%20Church%2C%20Wealdstone%20HA3%205QX">Open all 6 venues in Google Maps</a>' },
+  ], media:[] }, 'drop-in-support-groups');
+  const html = out.blocks[0].html;
+  assert.doesNotMatch(html, /maps\?q=Harrow/);
+  assert.match(html, /saddr=Hartley%20Hall/);
+  assert.match(html, /waypoints=/);
+  assert.match(html, /Open route visiting all 6 venues in Google Maps/);
+  assert.equal((html.match(/HA3%205QX/g) || []).length >= 2, true);
+});

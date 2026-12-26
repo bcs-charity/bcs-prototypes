@@ -623,7 +623,7 @@
         if (show) venues.push(venueOf(li));
       });
       if (!venues.length) return;
-      var what = day === 'all' ? 'all ' + venues.length + ' drop-in venues'
+      var what = day === 'all' ? 'route visiting all ' + venues.length + ' drop-in venues'
         : dayName + ' groups (' + venues.length + (venues.length === 1 ? ' venue' : ' venues') + ')';
       if (embed) {
         embed.setAttribute('data-map-src', embedSrc(venues));
@@ -637,7 +637,7 @@
         allLink.href = mapsLink(venues);
         allLink.textContent = venues.length === 1
           ? 'Open ' + venues[0].name + ' in Google Maps'
-          : 'Open ' + (day === 'all' ? 'all ' + venues.length : 'these ' + venues.length) + ' venues in Google Maps';
+          : 'Open route visiting ' + (day === 'all' ? 'all ' + venues.length : 'these ' + venues.length) + ' venues in Google Maps';
       }
     }
     root.querySelectorAll('[data-map-day]').forEach(function (btn) {

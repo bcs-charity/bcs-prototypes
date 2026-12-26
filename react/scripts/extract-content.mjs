@@ -161,6 +161,25 @@ function cleanMain($, main, slug) {
   if (slug === 'search') {
     main.find('[data-chip="Christmas"]').attr('data-chip', 'Groups').text('Groups');
   }
+  if (slug === 'drop-in-support-groups') {
+    // External-link pass: generic Harrow embed 404'd and "Open all 6
+    // venues" was only a two-venue route. Derive an honest route visiting
+    // every listed venue from the venue queries themselves.
+    const venues = main.find('[data-map-query]').map((_, el) => $(el).attr('data-map-query')).get().filter(Boolean);
+    if (venues.length > 1) {
+      const embed = 'https://www.google.com/maps?saddr=' + encodeURIComponent(venues[0]) +
+        '&daddr=' + venues.slice(1).map(encodeURIComponent).join('+to:') + '&output=embed';
+      const route = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(venues[0]) +
+        '&destination=' + encodeURIComponent(venues[venues.length - 1]) +
+        '&waypoints=' + venues.slice(1, -1).map(encodeURIComponent).join('%7C');
+      main.find('[data-map-embed]').attr('data-map-src', embed)
+        .attr('data-map-title', `Map: route visiting all ${venues.length} drop-in venues`);
+      const allLink = main.find('[data-map-all-link]');
+      allLink.attr('href', route);
+      allLink.contents().filter((_, n) => n.type === 'text').first()
+        .replaceWith(`Open route visiting all ${venues.length} venues in Google Maps`);
+    }
+  }
   if (slug === 'resources') restructureResources($, main);
   if (slug === 'video-library-1') {
     const hero = main.find('.video-hero').first();

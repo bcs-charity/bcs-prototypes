@@ -1,6 +1,6 @@
 import { content } from '../content';
 import type { CmsState, FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
-import { normalizePublishedPage, rewriteChristmasAsset, rewriteMistakenHandsAsset } from './public-page';
+import { normalizePublishedPage, rewriteChristmasAsset, rewriteDropInMap, rewriteMistakenHandsAsset } from './public-page';
 
 const KEY = 'bcs-react-cms-v1';
 const empty = (): CmsState => ({ version: 1, draftPages: {}, publishedPages: {}, history: [], audit: [] });
@@ -10,7 +10,7 @@ export function loadCmsState(): CmsState {
   try {
     // Purge legacy Christmas URLs from stale snapshots before they can
     // override the prerender/server copy during hydration.
-    const parsed = JSON.parse(rewriteMistakenHandsAsset(rewriteChristmasAsset(localStorage.getItem(KEY) || 'null'))) as CmsState | null;
+    const parsed = JSON.parse(rewriteDropInMap(rewriteMistakenHandsAsset(rewriteChristmasAsset(localStorage.getItem(KEY) || 'null')))) as CmsState | null;
     return parsed?.version === 1 ? { ...empty(), ...parsed } : empty();
   } catch { return empty(); }
 }

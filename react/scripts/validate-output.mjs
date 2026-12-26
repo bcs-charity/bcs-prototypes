@@ -128,6 +128,11 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!fs.existsSync(path.join(out, 'hands-heart-glass.webp'))) regressions.push('accepted glass-heart image missing from output');
   if (fs.existsSync(path.join(out, 'hands-heart-original.jpg'))) regressions.push('wrong solid-heart image still in output');
   if (home.includes('hands-heart-original.jpg')) regressions.push('homepage still references wrong solid-heart image');
+  const dropInHtml = fs.readFileSync(path.join(out, 'drop-in-support-groups.html'), 'utf8');
+  if (dropInHtml.includes('maps?q=Harrow')) regressions.push('dead generic Harrow map embed returned');
+  if (!dropInHtml.includes('Open route visiting all 6 venues in Google Maps')) regressions.push('honest six-venue route label missing');
+  if (!dropInHtml.includes('waypoints=')) regressions.push('six-venue route waypoints missing from drop-in page');
+  if (!dropInHtml.includes('saddr=Hartley%20Hall')) regressions.push('six-venue route embed missing from drop-in page');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

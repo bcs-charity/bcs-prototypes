@@ -279,7 +279,78 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>)
       if (opening) target.querySelector<HTMLElement>('input,textarea,select,button')?.focus();
     }));
 
+    // Drop-in group map: day chips filter the venue list, the click-to-load
+    // embed and the external link together. Google Maps cannot show six
+    // arbitrary pins from one search URL, so multi-venue states honestly
+    // open a route visiting those venues (origin + waypoints + destination).
+    root.querySelectorAll<HTMLElement>('[data-group-map]').forEach((mapRoot) => {
+      const items = Array.from(mapRoot.querySelectorAll<HTMLElement>('[data-days]'));
+      const embed = mapRoot.querySelector<HTMLElement>('[data-map-embed]');
+      const allLink = mapRoot.querySelector<HTMLAnchorElement>('[data-map-all-link]');
+      if (!embed || !items.length) return;
+      let button = embed.querySelector<HTMLButtonElement>('button');
+      if (!button && !embed.querySelector('iframe')) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'bcs-map-btn';
+        embed.append(button);
+      }
+      const venueOf = (li: HTMLElement) => ({
+        name: (li.querySelector('h3')?.textContent || '').replace(/^\s*\d+\s*/, '').trim(),
+        query: li.dataset.mapQuery || (li.querySelector('h3')?.textContent || '').trim(),
+      });
+      const embedSrc = (venues: ReturnType<typeof venueOf>[]) => venues.length === 1
+        ? 'https://www.google.com/maps?q=' + encodeURIComponent(venues[0].query) + '&output=embed'
+        : 'https://www.google.com/maps?saddr=' + encodeURIComponent(venues[0].query) +
+          '&daddr=' + venues.slice(1).map((v) => encodeURIComponent(v.query)).join('+to:') + '&output=embed';
+      const mapsLink = (venues: ReturnType<typeof venueOf>[]) => venues.length === 1
+        ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(venues[0].query)
+        : 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(venues[0].query) +
+          '&destination=' + encodeURIComponent(venues[venues.length - 1].query) +
+          '&waypoints=' + venues.slice(1, -1).map((v) => encodeURIComponent(v.query)).join('%7C');
+      const apply = (day: string, dayName: string) => {
+        const venues: ReturnType<typeof venueOf>[] = [];
+        items.forEach((li) => {
+          const show = day === 'all' || (li.dataset.days || '').split(' ').includes(day);
+          li.hidden = !show;
+          if (show) venues.push(venueOf(li));
+        });
+        if (!venues.length) return;
+        const what = day === 'all'
+          ? `route visiting all ${venues.length} drop-in venues`
+          : `${dayName} groups (${venues.length} ${venues.length === 1 ? 'venue' : 'venues'})`;
+        embed.dataset.mapSrc = embedSrc(venues);
+        embed.dataset.mapTitle = `Map: ${what}`;
+        const frame = embed.querySelector('iframe');
+        if (frame) { frame.src = embedSrc(venues); frame.title = `Map: ${what}`; }
+        if (button && embed.contains(button)) button.textContent = `Show map: ${what}`;
+        if (allLink) {
+          allLink.href = mapsLink(venues);
+          const label = venues.length === 1
+            ? `Open ${venues[0].name} in Google Maps`
+            : `Open route visiting ${day === 'all' ? 'all' : 'these'} ${venues.length} venues in Google Maps`;
+          const sr = allLink.querySelector('.sr-only');
+          allLink.textContent = label;
+          if (sr) allLink.append(sr);
+        }
+      };
+      if (button) on(button, 'click', () => {
+        const src = embed.dataset.mapSrc;
+        if (!src) return;
+        embed.innerHTML = `<iframe title="${embed.dataset.mapTitle || 'Map of drop-in group venues'}" loading="lazy" allowfullscreen src="${src}"></iframe>`;
+      });
+      mapRoot.querySelectorAll<HTMLButtonElement>('[data-map-day]').forEach((chip) => {
+        on(chip, 'click', () => {
+          mapRoot.querySelectorAll('[data-map-day]').forEach((b) => b.setAttribute('aria-pressed', b === chip ? 'true' : 'false'));
+          apply(chip.dataset.mapDay || 'all', chip.textContent?.trim() || '');
+        });
+      });
+      apply('all', 'All days');
+    });
+
+    // Any other click-to-load map embed outside the group map.
     root.querySelectorAll<HTMLElement>('[data-map-embed]').forEach((box) => {
+      if (box.closest('[data-group-map]')) return;
       const button = box.querySelector('button');
       if (!button) return;
       on(button, 'click', () => {
