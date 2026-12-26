@@ -65,3 +65,14 @@
     }
   });
 })();
+/* Round 2: new-tab warnings for external links (audit finding). */
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+    if (!a.querySelector('.sr-only')) {
+      var s = document.createElement('span');
+      s.className = 'sr-only';
+      s.textContent = ' (opens in a new tab)';
+      a.appendChild(s);
+    }
+  });
+});

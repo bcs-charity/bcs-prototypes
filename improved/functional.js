@@ -9,20 +9,7 @@
   function design() { return document.documentElement.getAttribute('data-design') || 'original'; }
 
   /* ---- Design persistence: internal links keep ?design= ---- */
-  function rewriteLinks() {
-    var d = design();
-    document.querySelectorAll('a[href]').forEach(function (a) {
-      var href = a.getAttribute('href');
-      if (!href || /^(https?:|mailto:|tel:|sms:|#|data:)/i.test(href)) return;
-      if (!/\.html($|[?#])/.test(href)) return;
-      try {
-        var u = new URL(href, location.href);
-        if (u.origin !== location.origin) return;
-        u.searchParams.set('design', d);
-        a.setAttribute('href', u.pathname.split('/').pop() + u.search + u.hash);
-      } catch (e) {}
-    });
-  }
+  function rewriteLinks() { /* prototype: no design-param rewriting */ }
 
 
   /* ---- Scoped styles for wizard / player / form fixes (parity slice B).
