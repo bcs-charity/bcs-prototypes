@@ -1,0 +1,38 @@
+var e=`training`,t=`training.html`,n=`Bereavement Training in Harrow | Bereavement Care`,r=`Bereavement training in Harrow from Bereavement Care, including initial bereavement training and courses for people working with bereaved children.`,i=`Courses`,a=`form`,o=`published`,s=[{id:`training-block-1`,type:`richText`,html:`<section class="band"><div class="wrap"><div>
+<p>The information below is general information about each course. Dates, times and venues are given on the registration form for that course.</p>
+<h1>Courses</h1>
+<p class="bc-gethelp"><a href="https://drive.google.com/file/d/124G6GQRQ70TnniOo2KbdrdkH0n5b-U80/view?usp=drivesdk" target="_blank" rel="noopener noreferrer" data-external="true">Initial Bereavement Training Registration Form<span class="sr-only"> (opens in a new tab)</span></a></p><p>The Children &amp; Grief course registration form is not currently on the live website — please call <a href="tel:02084275720">020 8427 5720</a> or use the enquiry form below.</p></div></div></section>`,locked:!1,reviewStatus:`approved`},{id:`training-block-2`,type:`richText`,html:`<section class="band grey"><div class="wrap"><h2>Initial Bereavement Training Info.</h2>
+<div class="bc-cols"><div>
+<p>For: Anyone interested in offering support to bereaved adults and children in their community, or place of work. You need to be sponsored by a professional group or individual. (We do not accept anyone who has had a close bereavement within the last two years.)</p>
+<p>Aim: To introduce and develop basic skills of bereavement care.</p>
+<p>Learning Objectives:</p>
+<ul>
+<li>To develop an understanding of the grieving process;</li>
+<li>To develop the skills of empathetic listening and responding;</li>
+<li>To recognise how grief affects relationships with family and friends;</li>
+<li>To identify one’s own experience of loss;</li>
+<li>To acquire ideas for setting boundaries and managing difficult questions.</li>
+</ul>
+<p>For dates, times and venue, please see the Initial Bereavement Training Registration Form at the top of this page. For more information please contact our office: 020 8427 5720 or e-mail: <a href="mailto:admin@bereavementcareandsupport.co.uk">admin@bereavementcareandsupport.co.uk</a></p>
+</div><img src="https://new.bereavementcareandsupport.co.uk/assets/img/original-training-circle.jpg" alt="People in a training circle" loading="lazy" decoding="async"></div>
+</div></section>`,locked:!1,reviewStatus:`approved`},{id:`training-block-3`,type:`richText`,html:`<section class="band"><div class="wrap"><h2>Children &amp; Grief Course</h2>
+<div class="bc-cols"><div>
+<p>For: Anyone who would like to work with bereaved children. You need to be sponsored by a professional group or individual. (We do not accept anyone who has had a close bereavement within the last two years.)</p>
+<p>Aim: To develop an understanding of the emotional impact of bereavement on children and young people, and identifying ways of supporting them in their grief.</p>
+<p>Learning Objectives:</p>
+<ul>
+<li>To gain and develop an understanding of the issues that affect bereaved children and their families.</li>
+<li>To learn the skills of working with bereaved children.</li>
+<li>To develop awareness of children’s needs in school and to promote education in bereavement.</li>
+<li>To acquire listening skills using play to facilitate grief work.</li>
+</ul>
+<p>Date, time and venue: see the Children and Grief Training / registration form at the top of this page.</p>
+<p>Cost: £90 for a one day course (Reduced price available for Bereavement Care Individual/Corporate Members and Students).</p>
+<p>For more information please contact our office: 020 8427 5720 or e-mail: <a href="mailto:admin@bereavementcareandsupport.co.uk">admin@bereavementcareandsupport.co.uk</a></p>
+</div><img src="https://new.bereavementcareandsupport.co.uk/assets/img/live-childrenservice1.jpg" alt="A woman supporting two children with drawing and a memory box" loading="lazy" decoding="async"></div>
+</div></section>`,locked:!1,reviewStatus:`approved`},{id:`training-block-4`,type:`richText`,html:`<section class="band grey"><div class="wrap"><h2>Training For Your Organisation</h2>
+<div class="bc-cols"><div>
+<p>Our team of Trainers have considerable experience in providing bereavement training courses for external organisations. These can be tailored to the needs of your audience and adapted for the time available. As a charity, we are grateful for opportunities to raise additional funds in this way.</p>
+<p>Please contact our office on 020 8427 5720 or use our Training For Your Organisation <a href="contact-us-1.html">Contact Us</a></p>
+</div><img src="https://new.bereavementcareandsupport.co.uk/assets/img/live-volunteers-collecting.jpg" alt="Bereavement Care volunteers collecting" loading="lazy" decoding="async"></div>
+</div></section>`,locked:!1,reviewStatus:`approved`},{id:`training-block-5`,type:`richText`,html:`<section class="band"><div class="wrap"><p class="bc-gethelp"><a href="#register" data-toggle-form="register" aria-expanded="false">REGISTER YOUR INTEREST IN TRAINING</a></p></div></section>`,locked:!1,reviewStatus:`approved`},{id:`training-block-6`,type:`form`,html:`<section class="band sim-form-band" id="register" hidden=""><div class="wrap"><div class="sim-form-box" data-cms-form="training"><h2 data-cms-form-heading="">Register your interest in training</h2><p data-cms-form-intro="">Tell us which course you are interested in and we will explain dates, venue and booking. You can also download the Initial Bereavement Training registration form above, or call <a href="tel:02084275720">020 8427 5720</a>.</p><p class="sim-demo-note">Demonstration version: this form does not send anything yet. To reach us now, call <a href="tel:02084275720">020 8427 5720</a> or email <a href="mailto:Admin@bereavementcareandsupport.co.uk">Admin@bereavementcareandsupport.co.uk</a>.</p><div data-react-form="training" data-form-index="0"></div></div></div></section>`,locked:!1,reviewStatus:`approved`}],c=[{id:`training`,fields:[{name:`Name`,label:`Name`,type:`text`,required:!0,autocomplete:`name`,locked:!1},{name:`Email`,label:`Email`,type:`email`,required:!0,autocomplete:`email`,locked:!1},{name:`Phone`,label:`Phone Number`,type:`tel`,required:!1,autocomplete:`tel`,locked:!1},{name:`Course`,label:`Course`,type:`select`,required:!0,options:[{value:`Please choose…`,label:`Please choose…`},{value:`Initial Bereavement Training Course`,label:`Initial Bereavement Training Course`},{value:`Children & Grief Course`,label:`Children & Grief Course`},{value:`Training for your organisation`,label:`Training for your organisation`}],locked:!1},{name:`Organisation`,label:`Organisation / sponsor (if any)`,type:`text`,required:!1,locked:!1},{name:`Message`,label:`Anything we should know?`,type:`textarea`,required:!1,rows:4,locked:!1}],submitLabel:`Send training enquiry`,mode:`simulated`,endpoint:null,lockedNotice:`Demonstration version: this form does not send anything yet.`}],l=[{src:`https://new.bereavementcareandsupport.co.uk/assets/img/original-training-circle.jpg`,alt:`People in a training circle`},{src:`https://new.bereavementcareandsupport.co.uk/assets/img/live-childrenservice1.jpg`,alt:`A woman supporting two children with drawing and a memory box`},{src:`https://new.bereavementcareandsupport.co.uk/assets/img/live-volunteers-collecting.jpg`,alt:`Bereavement Care volunteers collecting`}],u=`2026-12-26`,d=`2027-03-26`,f={slug:e,file:t,title:n,description:r,h1:i,kind:a,status:o,blocks:s,forms:c,media:l,updatedAt:u,reviewBy:d};export{s as blocks,f as default,r as description,t as file,c as forms,i as h1,a as kind,l as media,d as reviewBy,e as slug,o as status,n as title,u as updatedAt};

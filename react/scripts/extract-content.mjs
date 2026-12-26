@@ -1,0 +1,222 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as cheerio from 'cheerio';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const sourceDir = path.resolve(root, '../../improved');
+const outFile = path.resolve(root, '../src/content/pages.json');
+
+const decode = (s = '') => s.replace(/\s+/g, ' ').trim();
+const slugOf = (file) => file.replace(/\.html$/, '');
+const lockedPattern = /safeguard|crisis|urgent help|childline|samaritans|consent|confidential|privacy|gdpr|personal information/i;
+
+function formSchema($, form) {
+  const fields = [];
+  $(form).find('input, textarea, select').each((_, el) => {
+    const node = $(el);
+    const name = node.attr('name');
+    if (!name) return;
+    const labelNode = node.closest('label');
+    let label = decode(labelNode.clone().children('input,textarea,select').remove().end().text());
+    const legend = decode(node.closest('fieldset').children('legend').first().text()).replace(/\*$/, '').trim();
+    if (legend && (node.attr('type') === 'radio')) label = legend;
+    label = label.replace(/\*$/, '').trim() || name;
+    const type = el.tagName === 'textarea' ? 'textarea' : el.tagName === 'select' ? 'select' : (node.attr('type') || 'text');
+    const options = type === 'select'
+      ? node.find('option').map((__, o) => ({ value: $(o).attr('value') || $(o).text().trim(), label: decode($(o).text()) })).get()
+      : type === 'radio' || type === 'checkbox'
+        ? [{ value: node.attr('value') || 'yes', label }]
+        : undefined;
+    const existing = fields.find((f) => f.name === name && (type === 'radio' || type === 'checkbox'));
+    if (existing && options) {
+      existing.options = [...(existing.options || []), ...options];
+      return;
+    }
+    fields.push({
+      name,
+      label,
+      type,
+      required: node.is('[required]'),
+      autocomplete: node.attr('autocomplete'),
+      placeholder: node.attr('placeholder'),
+      rows: node.attr('rows') ? Number(node.attr('rows')) : undefined,
+      options,
+      locked: lockedPattern.test(`${name} ${label}`),
+    });
+  });
+  return {
+    id: $(form).attr('data-sim-form') || 'contact',
+    fields,
+    submitLabel: decode($(form).find('button[type="submit"], button:not([type])').last().text()) || 'Send',
+    mode: 'simulated',
+    endpoint: null,
+    lockedNotice: 'Demonstration version: this form does not send anything yet.',
+  };
+}
+
+function cleanMain($, main) {
+  main.find('script, style, .trust').remove();
+  main.find('*').each((_, el) => {
+    const node = $(el);
+    for (const attr of Object.keys(el.attribs || {})) {
+      if (attr.startsWith('on') || attr === 'style') node.removeAttr(attr);
+    }
+    if (el.tagName === 'a') {
+      const href = node.attr('href') || '';
+      if (href.startsWith('../improved/')) node.attr('href', href.replace('../improved/', ''));
+      if (/^https?:\/\//.test(href) && !href.includes('new.bereavementcareandsupport.co.uk/assets/')) {
+        node.attr('target', '_blank').attr('rel', 'noopener noreferrer');
+        if (!/opens in (a )?new tab/i.test(node.text())) {
+          node.append('<span class="sr-only"> (opens in a new tab)</span>');
+          node.attr('data-external', 'true');
+        }
+      }
+    }
+    if (el.tagName === 'img') {
+      node.attr('loading', node.hasClass('hero-img') ? 'eager' : 'lazy');
+      node.attr('decoding', 'async');
+      if (node.hasClass('hero-img')) node.attr('fetchpriority', 'high');
+      if (!node.attr('alt')) node.attr('alt', '');
+    }
+    if (el.tagName === 'iframe') {
+      node.attr('loading', 'lazy').attr('title', node.attr('title') || 'Embedded content');
+    }
+  });
+
+  const firstHeading = main.find('h1,h2,h3,h4,h5,h6').first();
+  if (firstHeading.length && firstHeading.get(0).tagName !== 'h1') {
+    const originalH1 = main.find('h1').first();
+    const headingText = decode(originalH1.text()) || decode($('title').text());
+    if (originalH1.length) originalH1.get(0).tagName = 'h2';
+    main.prepend(`<section class="band page-title-band"><div class="wrap"><p class="eyebrow">Bereavement Care and Support</p><h1>${headingText}</h1></div></section>`);
+  }
+
+  // Correct heading order without changing words or visual hierarchy classes.
+  let previous = 1;
+  main.find('h1,h2,h3,h4,h5,h6').each((_, el) => {
+    const original = Number(el.tagName.slice(1));
+    const next = el === main.find('h1').get(0) ? 1 : Math.min(Math.max(original, 2), previous + 1);
+    if (next !== original) el.tagName = `h${next}`;
+    previous = next;
+  });
+}
+
+function blockType($, el, html) {
+  const cls = $(el).attr('class') || '';
+  if (/page-hero|prod-hero/.test(cls)) return 'hero';
+  if (/journey/.test(cls)) return 'journeyCards';
+  if (/crisis/.test(cls)) return 'crisis';
+  if (/language/.test(cls)) return 'languageGrid';
+  if (/video/.test(cls)) return 'mediaGrid';
+  if (/resource/.test(cls)) return 'resourceGrid';
+  if (html.includes('data-react-form')) return 'form';
+  if ($(el).find('img').length && decode($(el).text()).length < 80) return 'media';
+  return 'richText';
+}
+
+const pages = [];
+const searchIndex = [];
+
+for (const file of fs.readdirSync(sourceDir).filter((f) => f.endsWith('.html')).sort()) {
+  const html = fs.readFileSync(path.join(sourceDir, file), 'utf8');
+  const $ = cheerio.load(html);
+  const title = decode($('title').text()).replace(/\s*[—|-]\s*Improved prototype$/, '');
+  const description = $('meta[name="description"]').attr('content') || '';
+  const main = $('main').first().clone();
+  const forms = [];
+  main.find('form[data-sim-form]').each((index, form) => {
+    const schema = formSchema($, form);
+    forms.push(schema);
+    $(form).replaceWith(`<div data-react-form="${schema.id}" data-form-index="${index}"></div>`);
+  });
+  cleanMain($, main);
+
+  let children = main.children().toArray();
+  if (children.length === 1 && $(children[0]).children().length > 1 && !$(children[0]).is('section')) {
+    children = $(children[0]).children().toArray();
+  }
+  const blocks = children.map((el, index) => {
+    const blockHtml = $.html(el);
+    const text = decode($(el).text());
+    const type = blockType($, el, blockHtml);
+    const locked = type === 'crisis' || lockedPattern.test(text.slice(0, 500)) && /safeguard|crisis|urgent|consent/i.test(text.slice(0, 500));
+    return {
+      id: `${slugOf(file)}-block-${index + 1}`,
+      type,
+      html: blockHtml,
+      locked,
+      lockReason: locked ? 'Safeguarding, crisis, consent or privacy wording — approval required before change.' : undefined,
+      reviewStatus: locked ? 'locked' : 'approved',
+    };
+  }).filter((b) => decode(cheerio.load(b.html).text()) || b.html.includes('<img') || b.html.includes('data-react-form'));
+
+  const h1 = decode(main.find('h1').first().text()) || title;
+  const text = decode(main.text());
+  pages.push({
+    slug: slugOf(file),
+    file,
+    title,
+    description,
+    h1,
+    kind: file === 'index.html' ? 'home' : file === 'languages.html' ? 'languages' : file === 'search.html' ? 'search' : forms.length ? 'form' : 'standard',
+    status: 'published',
+    blocks,
+    forms,
+    media: main.find('img').map((_, img) => ({ src: $(img).attr('src') || '', alt: $(img).attr('alt') || '' })).get(),
+    updatedAt: '2026-12-26',
+    reviewBy: '2027-03-26',
+  });
+  searchIndex.push({ slug: slugOf(file), file, title: h1, description, text: text.slice(0, 4000) });
+}
+
+// Search data from the HTML prototype is superseded by the full extracted index.
+const payload = {
+  generatedAt: '2026-12-26',
+  source: 'improved HTML prototype, itself preserving twin content',
+  pages,
+  searchIndex,
+  navigation: [
+    { label: 'Get help', href: 'how-we-can-help-you.html' },
+    { label: 'Children', href: 'children-and-young-people.html' },
+    { label: 'Groups', href: 'drop-in-support-groups.html' },
+    { label: 'About', href: 'about-us-1.html', groups: [
+      { label: 'Who we are', links: [['Background','background.html'],['Trustees','trustees.html'],['Our employees','our-employees-1.html'],['Annual report','annual-report.html']] },
+      { label: 'Policies', links: [['Safeguarding','safeguarding-policies.html'],['Privacy','privacy-policy.html'],['Policies & GDPR','policies-gdpr-and-api.html'],['Downloads','downloads-gdpr.html']] },
+      { label: 'News & events', links: [['News','news.html'],['Newsletters','newsletters.html'],['Blog','blog.html'],['Previous events','previous-events-1.html'],['Previous conferences','previous-conferences-1.html'],['Conference 2020–2024','conference-2020-2024.html']] },
+    ]},
+    { label: 'Support us', href: 'you-can-donate-here-1.html', groups: [
+      { label: 'Give', links: [['Donate','you-can-donate-here-1.html'],['Our donors','our-donors.html'],['Membership','membership.html']] },
+      { label: 'Get involved', links: [['Join our team','join-our-team.html'],['Supporters','bereavement-supporters.html'],['Training','training.html'],['Membership form','membership-1.html']] },
+    ]},
+    { label: 'More', href: 'resources.html', groups: [
+      { label: 'Understanding grief', links: [['What to expect','what-to-expect-1.html'],['FAQs','faqs.html'],['Bereavement support','bereavement-support-1.html'],['About bereavement','about-bereavement.html'],['Stages of grief','the-stages-of-grief-1.html'],['Feeling up and down','feeling-so-up-and-down.html'],['Grief is universal','grief-is-universal.html']] },
+      { label: 'Help & resources', links: [['Visits & referrals','visits-and-referrals.html'],['Children’s visitors','childrens-visitors-1.html'],['Resources','resources.html'],['Video library','video-library-1.html'],['Advanced personal info','advanced-personal-info.html'],['Languages','languages.html']] },
+      { label: 'Stories & feedback', links: [['Testimonials','testimonials-1.html'],['Feedback','bereavement-feedback-1.html'],['Our book','bereavement-care-book-1.html'],['Dangoor award','dangoor-award-ceremony.html']] },
+    ]},
+    { label: 'Search', href: 'search.html' },
+    { label: 'Donate', href: 'you-can-donate-here-1.html', emphasis: true },
+  ],
+  languages: [
+    ['ro','Română','Romanian'],['gu','ગુજરાતી','Gujarati'],['pa','ਪੰਜਾਬੀ','Punjabi'],['ta','தமிழ்','Tamil'],['ur','اردو','Urdu'],['pl','Polski','Polish'],['ar','العربية','Arabic'],
+  ].map(([code, nativeName, englishName]) => ({
+    code, nativeName, englishName, status: 'draft-native-unchecked',
+    portalUrl: `https://new.bereavementcareandsupport.co.uk/languages.html#${code}`,
+    lockedNotice: 'Our support service is in English and we do not currently provide translators. Please bring someone you trust to help translate calls or visits.',
+  })),
+  site: {
+    name: 'Bereavement Care and Support', phoneDisplay: '020 8427 5720', phoneHref: 'tel:+442084275720',
+    email: 'admin@bereavementcareandsupport.co.uk', hours: 'Monday, Wednesday and Thursday, 9am–3pm',
+    address: 'The Lodge, 64 Pinner Road, Harrow HA1 4HZ', charityNumber: '1157002',
+  },
+};
+
+fs.mkdirSync(path.dirname(outFile), { recursive: true });
+fs.writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`);
+const meta = { ...payload, pages: pages.map(({ blocks, forms, media, ...rest }) => rest), searchIndex: [] };
+fs.writeFileSync(path.resolve(root, '../src/content/meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
+fs.writeFileSync(path.resolve(root, '../src/content/search.json'), `${JSON.stringify(payload.searchIndex)}\n`);
+const pageDataDir = path.resolve(root, '../src/content/page-data');
+fs.mkdirSync(pageDataDir, { recursive: true });
+for (const page of pages) fs.writeFileSync(path.join(pageDataDir, `${page.slug}.json`), `${JSON.stringify(page)}\n`);
+console.log(`Extracted ${pages.length} pages, ${pages.reduce((n,p)=>n+p.blocks.length,0)} blocks, ${pages.reduce((n,p)=>n+p.forms.length,0)} forms`);

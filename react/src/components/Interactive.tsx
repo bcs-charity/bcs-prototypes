@@ -1,0 +1,290 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { content } from '../content';
+import type { FormConfig } from '../content/types';
+import { publishedForm } from '../lib/cms-store';
+
+export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
+  const [form, setForm] = useState(sourceForm);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [done, setDone] = useState(false);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setForm(publishedForm(sourceForm)); }, [sourceForm]);
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const next: Record<string, string> = {};
+    for (const field of form.fields) {
+      const value = data.get(field.name);
+      if (field.required && (!value || String(value).trim() === '')) next[field.name] = `${field.label.replace(/\*$/, '')} is required.`;
+      if (field.type === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))) next[field.name] = 'Enter an email address in the format name@example.org.';
+    }
+    setErrors(next);
+    if (Object.keys(next).length) {
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    event.currentTarget.reset();
+    setDone(true);
+  };
+
+  if (done) return (
+    <div className="form-success" role="status" tabIndex={-1} ref={summaryRef}>
+      <h3>Demonstration complete — nothing was sent</h3>
+      <p>This prototype form does not send anything yet. To reach Bereavement Care now, call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>.</p>
+      <button className="button button-secondary" type="button" onClick={() => setDone(false)}>Show the form again</button>
+    </div>
+  );
+
+  return (
+    <form className="simulated-form" noValidate onSubmit={submit} aria-describedby={`${form.id}-demo-note`}>
+      <p className="demo-note" id={`${form.id}-demo-note`}><strong>Demonstration version:</strong> this form does not send anything yet. To reach us now, call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>.</p>
+      {Object.keys(errors).length > 0 && (
+        <div className="error-summary" role="alert" tabIndex={-1} ref={summaryRef}>
+          <h3>There is a problem</h3>
+          <ul>{Object.entries(errors).map(([name, message]) => <li key={name}><a href={`#${form.id}-${name}`}>{message}</a></li>)}</ul>
+        </div>
+      )}
+      {form.fields.map((field) => {
+        const id = `${form.id}-${field.name}`;
+        const error = errors[field.name];
+        if (field.type === 'radio') return (
+          <fieldset className="field fieldset" key={field.name} aria-describedby={error ? `${id}-error` : undefined}>
+            <legend>{field.label}{field.required ? <span aria-hidden="true"> *</span> : null}</legend>
+            <div className="choice-grid">
+              {field.options?.map((option, index) => (
+                <label className="choice" key={option.value}>
+                  <input id={index === 0 ? id : undefined} type="radio" name={field.name} value={option.value} required={field.required} aria-invalid={!!error} />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+            {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+          </fieldset>
+        );
+        if (field.type === 'checkbox') return (
+          <div className="field" key={field.name}>
+            <label className="choice choice-wide">
+              <input id={id} type="checkbox" name={field.name} value={field.options?.[0]?.value || 'yes'} required={field.required} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
+              <span>{field.label}{field.required ? ' *' : ''}</span>
+            </label>
+            {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+          </div>
+        );
+        return (
+          <div className="field" key={field.name}>
+            <label htmlFor={id}>{field.label}{field.required ? <span aria-hidden="true"> *</span> : null}</label>
+            {field.placeholder && <p className="field-hint" id={`${id}-hint`}>{field.placeholder}</p>}
+            {field.type === 'textarea' ? (
+              <textarea id={id} name={field.name} rows={field.rows || 5} required={field.required} aria-invalid={!!error} aria-describedby={[field.placeholder ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined} />
+            ) : field.type === 'select' ? (
+              <select id={id} name={field.name} required={field.required} aria-invalid={!!error} defaultValue="">
+                <option value="" disabled>Choose an option</option>
+                {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            ) : (
+              <input id={id} name={field.name} type={field.type} required={field.required} autoComplete={field.autocomplete} inputMode={field.type === 'tel' ? 'tel' : field.name.toLowerCase().includes('age') ? 'numeric' : undefined} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
+            )}
+            {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+          </div>
+        );
+      })}
+      <button className="button button-primary form-submit" type="submit">{form.submitLabel}</button>
+    </form>
+  );
+}
+
+export function SearchExperience() {
+  const [query, setQuery] = useState('');
+  const [index, setIndex] = useState<typeof content.searchIndex>([]);
+  useEffect(() => { setQuery(new URLSearchParams(window.location.search).get('q') || ''); import('../content/search.json').then((m) => setIndex(m.default as typeof content.searchIndex)); }, []);
+  const results = useMemo(() => {
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    return index
+      .map((item) => ({ item, score: terms.reduce((score, term) => score + (item.title.toLowerCase().includes(term) ? 5 : 0) + (item.text.toLowerCase().includes(term) ? 1 : 0), 0) }))
+      .filter(({ score }) => score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 20);
+  }, [query, index]);
+  return (
+    <section className="search-experience" aria-labelledby="search-title">
+      <p className="eyebrow">Search</p>
+      <h1 id="search-title">Search our website</h1>
+      <p className="lede">Type a word or phrase to find support, groups, training and more.</p>
+      <form role="search" onSubmit={(event) => event.preventDefault()}>
+        <label htmlFor="site-search">Search our website</label>
+        <div className="search-row">
+          <input id="site-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="For example: children, groups, training" />
+          <button className="button button-primary" type="submit">Search</button>
+        </div>
+      </form>
+      <p className="popular-searches">Popular: {['Children','Christmas','Training','Volunteer','Donate','Drop in groups'].map((term) => <button key={term} type="button" onClick={() => setQuery(term)}>{term}</button>)}</p>
+      <div aria-live="polite">
+        {query && <h2>{results.length ? `${results.length} result${results.length === 1 ? '' : 's'} for “${query}”` : `No results for “${query}”`}</h2>}
+        <div className="search-results">
+          {results.map(({ item }) => (
+            <article className="result-card" key={item.slug}>
+              <h3><a href={item.file}>{item.title}</a></h3>
+              <p>{item.description || item.text.slice(0, 220)}…</p>
+            </article>
+          ))}
+        </div>
+        {query && !results.length && <p>Try a shorter word, or call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> and we will help you find the right page.</p>}
+      </div>
+    </section>
+  );
+}
+
+const groups = [
+  { area: 'Mill Hill', venue: 'Hartley Hall', postcode: 'NW7 2JA', phone: '07773 618712', days: ['Monday','Friday'], patterns: [['Monday','Second Monday of the month, 6.30 to 8pm'],['Friday','Last Friday of the month, 1.30 to 3pm'],['Friday',"Mill Hill Men's Group, last Friday of the month, 3.30 to 5pm"]] },
+  { area: 'Northwood', venue: 'Holy Trinity Church', postcode: 'HA6 2RP', phone: '01923 822990', days: ['Tuesday'], patterns: [['Tuesday','Third Tuesday of the month, 10am to 12 noon']] },
+  { area: 'Hillingdon', venue: 'Hillingdon Park Baptist Church', postcode: 'UB10 9LS', phone: '07503 772428', days: ['Monday'], patterns: [['Monday','First Monday of the month, 10 to 11.30am']] },
+  { area: 'Ickenham', venue: 'St Giles Church', postcode: 'UB10 8LE', phone: '01895 622971', days: ['Monday'], patterns: [['Monday','Third Monday of the month, 2 to 3.30pm']] },
+  { area: 'Uxbridge Footprints', venue: "St Margaret's Church", postcode: 'UB8 1AB', phone: '01895 258766', days: ['Monday'], patterns: [['Monday','Every Monday, 10.30 to 11.30am']] },
+  { area: 'Wealdstone', venue: 'Holy Trinity Church', postcode: 'HA3 5QX', phone: '020 8863 6131', days: ['Thursday'], patterns: [['Thursday','Every Thursday, 10.30am to 12 noon']] },
+];
+
+export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const cleanups: Array<() => void> = [];
+    const on = (el: Element, event: string, handler: EventListener) => {
+      el.addEventListener(event, handler);
+      cleanups.push(() => el.removeEventListener(event, handler));
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-wizard]').forEach((wizard) => {
+      const steps = [1,2,3].map((n) => wizard.querySelector<HTMLElement>(`[data-wiz-step="${n}"]`));
+      const chosen: string[] = [];
+      let current = 1;
+      const show = (step: number, focus = false) => {
+        current = step;
+        steps.forEach((el, index) => { if (el) el.hidden = index + 1 !== step; });
+        const label = wizard.querySelector('[data-wiz-step-label]');
+        if (label) label.textContent = step === 3 ? 'Your next step' : `Step ${step} of 3`;
+        const bar = wizard.querySelector<HTMLElement>('[data-wiz-bar]');
+        if (bar) bar.style.width = `${step * 33.333}%`;
+        if (step === 2) {
+          const groupEls = [...wizard.querySelectorAll<HTMLElement>('[data-wiz-group]')];
+          if (groupEls.some((el) => el.dataset.wizGroup === chosen[0])) groupEls.forEach((el) => { el.hidden = el.dataset.wizGroup !== chosen[0]; });
+        }
+        if (step === 3) {
+          const outcomes = [...wizard.querySelectorAll<HTMLElement>('[data-wiz-outcome]')];
+          const keys = [chosen.join('|'), chosen[1], chosen[0], 'default'];
+          const picked = keys.map((key) => outcomes.find((el) => el.dataset.wizOutcome === key)).find(Boolean) || outcomes[0];
+          outcomes.forEach((el) => { el.hidden = el !== picked; });
+        }
+        if (focus) steps[step - 1]?.querySelector<HTMLElement>('h2,h3,button')?.focus();
+      };
+      wizard.querySelectorAll<HTMLButtonElement>('[data-wiz-choice]').forEach((button) => on(button, 'click', () => {
+        const stepEl = button.closest<HTMLElement>('[data-wiz-step]');
+        const step = Number(stepEl?.dataset.wizStep || current);
+        chosen[step - 1] = button.dataset.wizChoice || '';
+        stepEl?.querySelectorAll('[data-wiz-choice]').forEach((el) => el.removeAttribute('aria-current'));
+        button.setAttribute('aria-current', 'true');
+        show(Math.min(step + 1, 3), true);
+      }));
+      const back = wizard.querySelector('[data-wiz-back]');
+      if (back) on(back, 'click', () => show(Math.max(current - 1, 1), true));
+      const again = wizard.querySelector('[data-wiz-again]');
+      if (again) on(again, 'click', () => { chosen.length = 0; show(1, true); });
+      show(1);
+    });
+
+    const finder = root.querySelector<HTMLElement>('[data-finder]');
+    if (finder) {
+      let chosenDay = '';
+      const showStep = (step: number) => {
+        [1,2,3].forEach((n) => {
+          const view = finder.querySelector<HTMLElement>(`[data-view="${n}"]`);
+          if (view) view.hidden = n !== step;
+          const indicator = finder.querySelector<HTMLElement>(`[data-step-ind="${n}"]`);
+          if (indicator) indicator.className = n < step ? 'done' : n === step ? 'current' : '';
+        });
+        finder.querySelector<HTMLElement>(`[data-view="${step}"] h2, [data-view="${step}"] h3`)?.focus();
+      };
+      const card = (group: typeof groups[number], full: boolean) => {
+        const article = document.createElement('article');
+        article.className = 'group-card';
+        const patterns = full || !chosenDay || chosenDay === 'Any day' ? group.patterns : group.patterns.filter(([day]) => day === chosenDay);
+        article.innerHTML = `<h3></h3><p class="venue"></p><ul>${patterns.map(([day, text]) => `<li><strong>${day}:</strong> ${text}</li>`).join('')}</ul>`;
+        article.querySelector('h3')!.textContent = group.area;
+        article.querySelector('.venue')!.textContent = `${group.venue}, ${group.postcode}`;
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+        actions.innerHTML = `<a class="button button-secondary" href="tel:${group.phone.replace(/\s/g, '')}">Call ${group.phone}</a><a class="button button-secondary" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${group.venue}, ${group.area}, ${group.postcode}`)}">Directions ↗<span class="sr-only"> (opens in a new tab)</span></a>`;
+        article.append(actions);
+        if (!full) {
+          const view = document.createElement('button');
+          view.className = 'button button-primary'; view.type = 'button'; view.textContent = 'See this group in full';
+          view.addEventListener('click', () => {
+            const detail = finder.querySelector<HTMLElement>('[data-detail]');
+            if (detail) { detail.innerHTML = ''; detail.append(card(group, true)); }
+            showStep(3);
+          });
+          article.append(view);
+        }
+        return article;
+      };
+      const dayList = finder.querySelector<HTMLElement>('[data-day-list]');
+      if (dayList) {
+        dayList.innerHTML = '';
+        ['Monday','Tuesday','Thursday','Friday','Any day'].forEach((day) => {
+          const button = document.createElement('button');
+          button.type = 'button'; button.className = 'day-choice'; button.textContent = day;
+          button.addEventListener('click', () => {
+            chosenDay = day;
+            const list = finder.querySelector<HTMLElement>('[data-group-list]');
+            if (list) {
+              list.innerHTML = '';
+              groups.filter((group) => day === 'Any day' || group.days.includes(day)).forEach((group) => list.append(card(group, false)));
+            }
+            showStep(2);
+          });
+          dayList.append(button);
+        });
+      }
+      finder.querySelectorAll('[data-back]').forEach((button) => on(button, 'click', () => showStep(Number((button as HTMLElement).dataset.back || 1))));
+      finder.querySelectorAll('[data-again]').forEach((button) => on(button, 'click', () => showStep(1)));
+      showStep(1);
+    }
+
+    root.querySelectorAll<HTMLAnchorElement>('a[data-player]').forEach((link) => on(link, 'click', (event) => {
+      event.preventDefault();
+      const holder = document.createElement('div');
+      holder.className = 'player-embed';
+      const title = link.dataset.title || link.textContent?.trim() || 'Media player';
+      holder.innerHTML = `<p class="player-status" role="status">Loading ${title}… If it stays black, use the fallback link below.</p><iframe title="" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p><a target="_blank" rel="noopener noreferrer">Open in Google Drive ↗<span class="sr-only"> (opens in a new tab)</span></a></p>`;
+      const iframe = holder.querySelector('iframe')!;
+      iframe.title = title;
+      iframe.src = link.href;
+      holder.querySelector('a')!.href = link.href.replace('/preview', '/view');
+      iframe.addEventListener('load', () => { holder.querySelector('.player-status')!.textContent = `${title} loaded. Select play in the player.`; });
+      link.replaceWith(holder);
+      holder.querySelector('iframe')?.focus();
+    }));
+
+    root.querySelectorAll<HTMLButtonElement>('[data-toggle-form]').forEach((button) => on(button, 'click', () => {
+      const target = document.getElementById(button.dataset.toggleForm || '');
+      if (!target) return;
+      const opening = target.hidden;
+      target.hidden = !opening;
+      button.setAttribute('aria-expanded', String(opening));
+      if (opening) target.querySelector<HTMLElement>('input,textarea,select,button')?.focus();
+    }));
+
+    root.querySelectorAll<HTMLElement>('[data-map-embed]').forEach((box) => {
+      const button = box.querySelector('button');
+      if (!button) return;
+      on(button, 'click', () => {
+        const src = box.dataset.mapSrc;
+        if (!src) return;
+        box.innerHTML = `<iframe title="Map of drop-in group venues" loading="lazy" src="${src}"></iframe>`;
+      });
+    });
+
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, [ref]);
+}

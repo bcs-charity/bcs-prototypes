@@ -1,0 +1,45 @@
+import { Fragment, useEffect, useRef, useState } from 'react';
+import type { ContentBlock, PageContent } from '../content/types';
+import { publishedPage } from '../lib/cms-store';
+import { CrisisStrip } from './Chrome';
+import { SearchExperience, SimulatedForm, useContentEnhancements } from './Interactive';
+
+function Block({ block, page }: { block: ContentBlock; page: PageContent }) {
+  const parts = block.html.split(/<div data-react-form="([^"]+)" data-form-index="(\d+)"><\/div>/g);
+  if (parts.length === 1) return <div className={`content-block block-${block.type}`} data-block-id={block.id} dangerouslySetInnerHTML={{ __html: block.html }} />;
+  const rendered: React.ReactNode[] = [];
+  for (let i = 0; i < parts.length; i += 3) {
+    if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: parts[i] }} />);
+    const formIndex = Number(parts[i + 2]);
+    if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} />);
+  }
+  return <div className={`content-block block-${block.type}`} data-block-id={block.id}>{rendered}</div>;
+}
+
+export function PageView({ sourcePage, previewPage }: { sourcePage: PageContent; previewPage?: PageContent }) {
+  const [page, setPage] = useState(previewPage || sourcePage);
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => { if (!previewPage) setPage(publishedPage(sourcePage)); }, [sourcePage, previewPage]);
+  useContentEnhancements(mainRef);
+  const showCrisis = ['how-we-can-help-you','children-and-young-people','contact-us-1','what-to-expect-1'].includes(page.slug)
+    && !page.blocks.some((block) => block.type === 'crisis');
+
+  return (
+    <main id="main" ref={mainRef} className={`page page-${page.kind}`}>
+      {page.kind === 'search' && !previewPage ? <SearchExperience /> : (
+        <>
+          {page.blocks.map((block, index) => (
+            <Fragment key={block.id}>
+              <Block block={block} page={page} />
+              {showCrisis && index === 0 && <CrisisStrip />}
+            </Fragment>
+          ))}
+        </>
+      )}
+      <div className="trust-strip" aria-label="About the charity">
+        <span>Registered charity no. 1157002</span><span>Free &amp; confidential</span><span>No time limit</span>
+        <span>Harrow &amp; Hillingdon</span><span>Mon, Wed &amp; Thu 9am–3pm</span>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,32 @@
+{
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "cheerio": "^1.2.0",
+    "eslint": "^9.39.2",
+    "globals": "^16.5.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.49.0",
+    "vite": "^8.4.6"
+  },
+  "name": "bcs-improved-react-prototype",
+  "private": true,
+  "scripts": {
+    "build": "npm run extract && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
+    "dev": "vite",
+    "extract": "node scripts/extract-content.mjs",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "node scripts/validate-content.mjs && node scripts/validate-output.mjs",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

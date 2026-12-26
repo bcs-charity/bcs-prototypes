@@ -1,0 +1,44 @@
+# BCS improved React prototype + CMS
+
+Separate prototype only. The preserved parity twin and live 123 Reg site are untouched. Beans/Dave are not told until Jon has polished and approved this prototype.
+
+## Routes
+
+- Public prototype: `../improved-react/index.html` after build (GitHub Pages: `/bcs-prototypes/improved-react/`)
+- CMS: `../improved-react/admin.html`
+- HTML fallback remains at `../improved/` until Jon approves replacing it.
+
+## Build
+
+```bash
+npm install
+npm run build
+npm run typecheck
+npm run lint
+npm test
+```
+
+`npm run build` extracts structured content from `../improved/*.html`, typechecks, builds the Vite client, builds the SSR entry, and prerenders all 48 pages plus `admin.html` into `../improved-react/`.
+
+## CMS gate
+
+The CMS reuses the Possible pattern: Google Identity Services sign-in, verified server-side by the existing `bcs-possible2-api` Worker `/api/auth/me`. This React CMS additionally requires Jon's email in the client, so it is Jon-only for testing; Dave is not invited or notified. The static prototype content itself is not secret, and the CMS contains no secrets or real form responses.
+
+Edits are stored in the browser (`localStorage`) as drafts and published prototype snapshots. Publish therefore changes only that browser's React prototype view, with undo/history/audit/export. It does not publish to GitHub, the twin, or the live site. Audit event codes (action/collection/role only, no content or personal data) may be sent to the existing Possible Worker CMS event endpoint.
+
+## Content model
+
+Typed in `src/content/types.ts`:
+
+- `PageContent`: slug/file/title/description/H1/kind/status/review date, typed blocks, forms, media.
+- `ContentBlock`: hero, rich text, journey cards, crisis, form, media, media/resource/language grids; locked flag and review status.
+- `FormConfig`: fields, labels, required state, options, simulated mode, null endpoint, locked notice/fields.
+- `NavItem`: top-level links and grouped mega-menu links.
+- `LanguageContent`: code, native/English names, draft status, portal URL, locked English-service notice.
+- `CmsState`: draft/published pages, navigation, languages, forms, history snapshots, audit events.
+
+Safeguarding, crisis, consent and privacy blocks/fields are locked in the editor. The CMS records an approval request instead of allowing direct editing.
+
+## Future production path
+
+Keep Dave's editing simple: named accounts, roles (Dave/admin publish; office/trustee propose), server-side draft/preview/publish with version history and undo, media library with required alt text, scheduled expiry/review dates, and a publish broker that commits structured content to the charity repo. Real form responses must remain in charity-owned restricted systems, never in this CMS or Jon's accounts.
