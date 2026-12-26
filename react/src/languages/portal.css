@@ -38,3 +38,6 @@ footer{border-top-color:#d9e1d2}
 :focus-visible{outline:3px solid #c9973f;outline-offset:3px}
 @media(max-width:760px){.langs a{min-height:48px}.hero img{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* React chrome supplies the only logo/call header inside improved twin. */
+header{display:none!important}.langs{padding-top:18px}

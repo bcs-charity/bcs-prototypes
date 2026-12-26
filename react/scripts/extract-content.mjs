@@ -52,7 +52,7 @@ function formSchema($, form) {
     mode: 'simulated',
     endpoint: null,
     lockedNotice: 'Demonstration version: this form does not send anything yet.',
-    introHtml: $(form).children('p').filter((_, el) => !$(el).hasClass('sim-status')).map((_, el) => $.html(el)).get().join(''),
+    introHtml: $(form).children('p').filter((_, el) => !$(el).hasClass('sim-status') && !$(el).hasClass('sim-demo-note') && !/Demonstration version:/i.test($(el).text())).map((_, el) => $.html(el)).get().join(''),
     closingHtml: $(form).children('.sim-closing').map((_, el) => $.html(el)).get().join(''),
   };
 }

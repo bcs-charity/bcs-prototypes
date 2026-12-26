@@ -78,9 +78,15 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   for (const required of ['Draft translation, not yet checked by a native speaker', 'Language you are writing in', 'Will a bilingual adult help you translate?', 'languages/assets/audio-p2-data.js', 'languages/assets/audio-text-']) {
     if (!languageJs.includes(required)) regressions.push(`native languages runtime missing ${required}`);
   }
-  if (!languageJs.includes('./bcs-logo.svg?v=native-languages-1')) regressions.push('native languages hero logo does not use reliable native SVG asset');
+  if (languageJs.includes('<header><div class="logo"') || languageJs.includes('bcs-logo.svg?v=native-languages-1')) regressions.push('native languages still renders second logo/call header inside content');
   if (languageJs.includes('assets/img/logo.png')) regressions.push('native languages runtime still references missing assets/img/logo.png');
   if (!fs.existsSync(path.join(out, 'bcs-logo.svg'))) regressions.push('native languages hero logo asset missing from output');
+
+  for (const required of ['--page-gutter:max(1.5rem,calc((100% - var(--max))/2))','.content-block>div>section','.site-header{top:-44px}','flex-wrap:nowrap;gap:.15rem .95rem;height:44px','.journey{width:min(var(--max),calc(100% - 3rem))','.bc-gap-panel .bc-box-img{aspect-ratio:16/10']) {
+    if (!css.includes(required)) regressions.push(`desktop final CSS missing: ${required}`);
+  }
+  if ((home.match(/Demonstration version:/g) || []).length !== 1) regressions.push('homepage demonstration notice is duplicated or missing');
+  if (!home.includes('Improved prototype — not live')) regressions.push('compact utility prototype note missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

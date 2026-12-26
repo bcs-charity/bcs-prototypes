@@ -45,7 +45,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
           <ul>{Object.entries(errors).map(([name, message]) => <li key={name}><a href={`#${form.id}-${name}`}>{message}</a></li>)}</ul>
         </div>
       )}
-      {form.introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: form.introHtml }} />}
+      {form.introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: form.introHtml.replace(/<p[^>]*class="[^"]*sim-demo-note[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '') }} />}
       {form.fields.map((field) => {
         const id = `${form.id}-${field.name}`;
         const error = errors[field.name];

@@ -1587,7 +1587,7 @@
           "mode": "simulated",
           "endpoint": null,
           "lockedNotice": "Demonstration version: this form does not send anything yet.",
-          "introHtml": "<p class=\"sim-demo-note\">Demonstration version: this form does not send anything yet. To reach us now, call <a href=\"tel:02084275720\">020 8427 5720</a> or email <a href=\"mailto:Admin@bereavementcareandsupport.co.uk\">Admin@bereavementcareandsupport.co.uk</a>.</p>",
+          "introHtml": "",
           "closingHtml": ""
         }
       ],

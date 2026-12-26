@@ -44,7 +44,7 @@ export function Header({ slug }: { slug: string }) {
     <header className="site-header">
       <div className="utility-bar">
         <div className="shell utility-inner">
-          <span className="prototype-note">Improved React prototype — not the live site · Forms do not send</span>
+          <span className="prototype-note">Improved prototype — not live · Forms do not send</span>
           <a href={content.site.phoneHref}>☎ {content.site.phoneDisplay}</a>
           <span className="utility-hours">Mon, Wed &amp; Thu, 9am–3pm</span>
           <span className="utility-spacer" />
