@@ -15,6 +15,20 @@ export function rewriteChristmasAsset(value: string): string {
     .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, 'christmas-card-robins.jpg');
 }
 
+export function rewriteHomepageHands(value: string): string {
+  return value.replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, 'hands-heart-original.jpg');
+}
+
+export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
+  if (page.slug !== 'index') return page.blocks;
+  const languageIndex = page.blocks.findIndex((block) => block.type === 'languageGrid');
+  if (languageIndex <= 1) return page.blocks;
+  const blocks = [...page.blocks];
+  const [language] = blocks.splice(languageIndex, 1);
+  blocks.splice(1, 0, language);
+  return blocks;
+}
+
 const BLOCK_TYPES = new Set<BlockType>([
   'hero', 'richText', 'journeyCards', 'crisis', 'form', 'media', 'mediaGrid', 'resourceGrid', 'languageGrid',
 ]);
@@ -41,15 +55,15 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteChristmasAsset(block.html) : '',
+      html: typeof block?.html === 'string' ? (slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };
   });
   return {
     ...doc,
-    blocks,
+    blocks: orderHomepageBlocks({ ...doc, blocks }),
     forms: Array.isArray(doc.forms) ? doc.forms : [],
-    media: Array.isArray(doc.media) ? doc.media.map((m) => ({ ...m, src: typeof m?.src === 'string' ? rewriteChristmasAsset(m.src) : m?.src })) : [],
+    media: Array.isArray(doc.media) ? doc.media.map((m, index) => ({ ...m, src: typeof m?.src === 'string' ? (slug === 'index' && index === 0 ? rewriteHomepageHands(rewriteChristmasAsset(m.src)) : rewriteChristmasAsset(m.src)) : m?.src })) : [],
   };
 }

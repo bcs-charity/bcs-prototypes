@@ -86,7 +86,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
     if (!css.includes(required)) regressions.push(`desktop final CSS missing: ${required}`);
   }
   if ((home.match(/Demonstration version:/g) || []).length !== 1) regressions.push('homepage demonstration notice is duplicated or missing');
-  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.bc-languages>p:last-child{grid-template-columns:repeat(2,minmax(0,1fr));width:100%','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid','.bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center']) {
+  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.language-wheel{width:min(100%,430px)}','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid','.bc-christmas-img{aspect-ratio:590/492;object-fit:cover;object-position:center']) {
     if (!css.includes(required)) regressions.push(`phone final CSS missing: ${required}`);
   }
   if (home.includes('<p class="panel-title')) regressions.push('large panel title is not a heading');
@@ -119,6 +119,11 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!css.includes('.form-intro:empty,.form-closing:empty{display:none}')) regressions.push('empty form intro pill guard missing');
   const referralsHtml = fs.readFileSync(path.join(out, 'visits-and-referrals.html'), 'utf8');
   if (!referralsHtml.includes('Referring someone for bereavement support') || !referralsHtml.includes('Professionals, schools and family members')) regressions.push('professionals referral landing heading/intro missing');
+  for (const required of ['language-wheel-section','language-globe','Our support is provided in English','src="hands-heart-original.jpg"']) {
+    if (!home.includes(required)) regressions.push(`homepage Dave feedback missing: ${required}`);
+  }
+  if (home.indexOf('language-wheel-section') > home.indexOf('Start where you are')) regressions.push('language wheel is not near top of homepage');
+  if (!fs.existsSync(path.join(out, 'hands-heart-original.jpg'))) regressions.push('original hands image missing from output');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

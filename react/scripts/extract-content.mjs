@@ -104,6 +104,10 @@ function cleanMain($, main, slug) {
       if (/live-Christmas-Card-large|christmas-robins\.jpg/i.test(node.attr('src') || '')) {
         node.attr('src', 'christmas-card-robins.jpg');
       }
+      if (slug === 'index' && node.hasClass('hero-img') && /original-hands-heart\.jpg/i.test(node.attr('src') || '')) {
+        node.attr('src', 'hands-heart-original.jpg').attr('width', '1408').attr('height', '938')
+          .attr('alt', 'A hand gently holding a small heart towards the sunset, above open cupped hands over the sea');
+      }
       if ((node.attr('src') || '').endsWith('christmas-card-robins.jpg')) {
         node.attr('width', '960').attr('height', '800');
       }
@@ -139,6 +143,13 @@ function cleanMain($, main, slug) {
     // Homepage journey card promises professionals/schools a referral route;
     // the landing page must say so up front, not open mid-process.
     main.prepend('<section class="band page-title-band professionals-intro"><div class="wrap"><p class="eyebrow">Professionals, schools and family members</p><h1>Referring someone for bereavement support</h1><p class="sub">If you are a professional, work in a school, or are a family member worried about someone who has been bereaved, you can refer them to Bereavement Care with their agreement. Referrals for children and young people usually come from a parent or guardian, school, CAMHS or the Local Authority. Call us on <a href="tel:02084275720">020 8427 5720</a> or use the referral form below, and we will explain what happens next.</p></div></section>');
+  }
+  if (slug === 'index') {
+    // Dave asked for the wheel of languages near the top, not after the
+    // long help-route section. Keep hero first, then languages.
+    const languages = main.find('.bc-languages').first();
+    const hero = main.find('.home-hero').first();
+    if (languages.length && hero.length) hero.after(languages);
   }
   if (slug === 'resources') restructureResources($, main);
   if (slug === 'video-library-1') {

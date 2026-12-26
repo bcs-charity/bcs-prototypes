@@ -1,6 +1,6 @@
 import { content } from '../content';
 import type { CmsState, FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
-import { rewriteChristmasAsset } from './public-page';
+import { normalizePublishedPage, rewriteChristmasAsset } from './public-page';
 
 const KEY = 'bcs-react-cms-v1';
 const empty = (): CmsState => ({ version: 1, draftPages: {}, publishedPages: {}, history: [], audit: [] });
@@ -17,7 +17,8 @@ export function loadCmsState(): CmsState {
 export function saveCmsState(state: CmsState) { localStorage.setItem(KEY, JSON.stringify(state)); }
 export function publishedPage(page: PageContent): PageContent {
   if (typeof window === 'undefined') return page;
-  return loadCmsState().publishedPages[page.slug] || page;
+  const stored = loadCmsState().publishedPages[page.slug];
+  return (stored && normalizePublishedPage(stored, page.slug)) || page;
 }
 export function publishedNavigation(): NavItem[] {
   if (typeof window === 'undefined') return content.navigation;

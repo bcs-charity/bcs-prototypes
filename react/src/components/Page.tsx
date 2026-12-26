@@ -1,6 +1,7 @@
 import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { ContentBlock, PageContent } from '../content/types';
 import { publishedPage } from '../lib/cms-store';
+import { orderHomepageBlocks } from '../lib/public-page';
 import { fetchPublishedPage } from '../lib/cms-api';
 import { CMS_ALLOWED_EMAILS } from '../lib/auth';
 import { CrisisStrip } from './Chrome';
@@ -34,6 +35,83 @@ export function blockHtml(html: string) {
   return /^\s*<(section|div)\b/i.test(html) ? html : `<section class="band"><div class="wrap">${html}</div></section>`;
 }
 
+const LANGUAGE_WHEEL = [
+  { code: 'ro', label: 'Română', x: 50, y: 6 },
+  { code: 'gu', label: 'ગુજરાતી', x: 82, y: 20 },
+  { code: 'pa', label: 'ਪੰਜਾਬੀ', x: 89, y: 50 },
+  { code: 'ta', label: 'தமிழ்', x: 76, y: 82 },
+  { code: 'ur', label: 'اردو', x: 42, y: 92 },
+  { code: 'pl', label: 'Polski', x: 11, y: 62 },
+  { code: 'ar', label: 'العربية', x: 18, y: 27 },
+] as const;
+
+function LanguageWheel({ block }: { block: ContentBlock }) {
+  const found = new Map<string, { href: string; label: string }>();
+  for (const match of block.html.matchAll(/<a\b[^>]*href="([^"]*languages\.html#([a-z]{2}))"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    found.set(match[2].toLowerCase(), {
+      href: `languages.html#${match[2].toLowerCase()}`,
+      label: match[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+    });
+  }
+  return (
+    <section className="language-wheel-section" aria-labelledby="language-wheel-heading">
+      <div className="language-wheel-copy">
+        <p className="eyebrow">Languages</p>
+        <h2 id="language-wheel-heading">Information in other languages</h2>
+        <p className="language-wheel-english"><strong>Our support is provided in English.</strong> Information is available in the following languages.</p>
+        <p>Choose a language to read information here in the improved twin. If you need help translating a call or visit, please bring a bilingual adult you trust.</p>
+      </div>
+      <nav className="language-wheel" aria-label="Information in other languages">
+        <div className="language-wheel-orbit" aria-hidden="true" />
+        <svg className="language-globe" viewBox="0 0 320 320" role="img" aria-label="Globe surrounded by seven languages">
+          <defs>
+            <radialGradient id="language-globe-fill" cx="34%" cy="28%" r="78%">
+              <stop offset="0%" stopColor="#eef3df" />
+              <stop offset="42%" stopColor="#b9cdb4" />
+              <stop offset="78%" stopColor="#7fa58b" />
+              <stop offset="100%" stopColor="#527d68" />
+            </radialGradient>
+            <linearGradient id="language-globe-line" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#f4d58a" />
+              <stop offset="55%" stopColor="#d9ad55" />
+              <stop offset="100%" stopColor="#a9782d" />
+            </linearGradient>
+            <clipPath id="language-globe-clip"><circle cx="160" cy="160" r="132" /></clipPath>
+          </defs>
+          <circle cx="160" cy="160" r="140" fill="none" stroke="rgba(201,151,63,.34)" strokeWidth="2" strokeDasharray="3 9" />
+          <circle cx="160" cy="160" r="132" fill="url(#language-globe-fill)" />
+          <g clipPath="url(#language-globe-clip)" fill="none" stroke="url(#language-globe-line)" strokeWidth="4" strokeLinecap="round" opacity=".92">
+            <ellipse cx="160" cy="160" rx="132" ry="48" />
+            <ellipse cx="160" cy="160" rx="132" ry="94" />
+            <ellipse cx="160" cy="160" rx="48" ry="132" />
+            <ellipse cx="160" cy="160" rx="94" ry="132" />
+            <path d="M28 160h264M160 28v264" />
+            <path d="M58 86c48 28 156 28 204 0M58 234c48-28 156-28 204 0" opacity=".62" />
+          </g>
+          <ellipse cx="112" cy="88" rx="66" ry="34" fill="rgba(255,255,255,.28)" transform="rotate(-24 112 88)" />
+          <circle cx="160" cy="160" r="132" fill="none" stroke="#b98a3e" strokeWidth="5" />
+          <circle cx="160" cy="160" r="121" fill="none" stroke="rgba(255,255,255,.42)" strokeWidth="2" />
+        </svg>
+        {LANGUAGE_WHEEL.map((language) => {
+          const link = found.get(language.code);
+          return (
+            <a
+              key={language.code}
+              className={`language-wheel-pill language-wheel-pill-${language.code}`}
+              href={link?.href || `languages.html#${language.code}`}
+              hrefLang={language.code}
+              lang={language.code}
+              style={{ '--wheel-x': `${language.x}%`, '--wheel-y': `${language.y}%` } as React.CSSProperties}
+            >
+              {link?.label || language.label}
+            </a>
+          );
+        })}
+      </nav>
+    </section>
+  );
+}
+
 function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; page: PageContent; onSelectBlock?: (id: string) => void; selected?: boolean }) {
   const parts = block.html.split(/<div data-react-form="([^"]+)" data-form-index="(\d+)"><\/div>/g);
   const name = plainBlockName(block);
@@ -49,6 +127,13 @@ function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; 
     </button>
   ) : null;
   const className = `content-block block-${block.type} ${onSelectBlock ? 'preview-editable' : ''} ${selected ? 'preview-selected' : ''} ${block.locked ? 'preview-locked' : ''}`;
+  if (block.type === 'languageGrid') return (
+    <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
+      onClickCapture={onSelectBlock ? select : undefined} onSubmitCapture={onSelectBlock ? select : undefined}
+      title={onSelectBlock ? `Tap to edit: ${name}` : undefined}>
+      {affordance}<LanguageWheel block={block} />
+    </div>
+  );
   if (parts.length === 1) return (
     <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
       onClickCapture={onSelectBlock ? select : undefined} onSubmitCapture={onSelectBlock ? select : undefined}
@@ -118,7 +203,7 @@ export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlock
         </Suspense>
       ) : page.kind === 'search' && !previewPage ? <SearchExperience /> : (
         <>
-          {page.blocks.map((block, index) => (
+          {orderHomepageBlocks(page).map((block, index) => (
             <Fragment key={block.id}>
               <Block block={block} page={page} onSelectBlock={onSelectBlock} selected={selectedBlockId === block.id} />
               {showCrisis && index === 0 && <CrisisStrip />}

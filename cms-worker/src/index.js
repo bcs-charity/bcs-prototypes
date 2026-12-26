@@ -40,6 +40,19 @@ export function rewriteChristmasAsset(value) {
     .replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?christmas-robins\.jpg/gi, "christmas-card-robins.jpg")
     .replace(/https?:\/\/[^"'\s]*live-Christmas-Card-large[^"'\s]*/gi, "christmas-card-robins.jpg");
 }
+export function normalizePublicDoc(doc, id) {
+  const clean = sanitizeDoc(doc);
+  if (id !== "index" || !clean || !Array.isArray(clean.blocks)) return clean;
+  const blocks = clean.blocks.map(block => block?.type === "hero" && typeof block.html === "string"
+    ? { ...block, html: block.html.replace(/(?:https?:\/\/[^"'\s]+?\/)?(?:\.\/|\/)?assets\/img\/original-hands-heart\.jpg/gi, "hands-heart-original.jpg") }
+    : block);
+  const languageIndex = blocks.findIndex(block => block?.type === "languageGrid");
+  if (languageIndex > 1) {
+    const [language] = blocks.splice(languageIndex, 1);
+    blocks.splice(1, 0, language);
+  }
+  return { ...clean, blocks };
+}
 export function sanitizeDoc(value) {
   if (Array.isArray(value)) return value.map(sanitizeDoc);
   if (value && typeof value === "object") {
@@ -118,7 +131,7 @@ export default {
         // even though publish/history on the server were correct. These
         // documents are small and publishes must be visible immediately;
         // the prerendered bundled page is the offline fallback.
-        return json(req, { ok: true, kind, id, rev: row.published_rev, updatedAt: row.updated_at, doc: sanitizeDoc(JSON.parse(row.published_json)) }, 200,
+        return json(req, { ok: true, kind, id, rev: row.published_rev, updatedAt: row.updated_at, doc: normalizePublicDoc(JSON.parse(row.published_json), id) }, 200,
           { "Cache-Control": "no-store", ETag: `"${kind}-${id}-${row.published_rev}"` });
       }
       m = path.match(/^\/media\/([\w-]+)$/);

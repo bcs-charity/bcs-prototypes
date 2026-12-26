@@ -14,6 +14,7 @@ if (!fs.existsSync(bundle)) {
   process.exit(1);
 }
 const { renderPage, normalizePublishedPage } = await import(bundle);
+const home = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/index.json'), 'utf8'));
 const faqs = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/faqs.json'), 'utf8'));
 
 const published = structuredClone(faqs);
@@ -55,3 +56,17 @@ for (const required of [
 if (JSON.stringify(normalized).includes('assets/christmas-robins.jpg')) { console.error('legacy Christmas asset not purged by normaliser'); process.exit(1); }
 if (!JSON.stringify(normalized).includes('christmas-card-robins.jpg')) { console.error('generated Christmas asset missing after purge'); process.exit(1); }
 console.log('Public render test passed: newly added CMS text section renders on FAQ; legacy Christmas asset purged');
+
+const homePublished = structuredClone(home);
+const languageBlock = homePublished.blocks.find((block) => block.type === 'languageGrid');
+homePublished.blocks = homePublished.blocks.filter((block) => block !== languageBlock);
+homePublished.blocks.splice(2, 0, languageBlock);
+homePublished.blocks[0].html = homePublished.blocks[0].html.replace('hands-heart-original.jpg', 'https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg');
+const normalizedHome = normalizePublishedPage(homePublished, 'index');
+if (normalizedHome.blocks[1].type !== 'languageGrid') { console.error('language wheel is not immediately after homepage hero'); process.exit(1); }
+const homeHtml = renderPage(normalizedHome);
+for (const required of ['language-wheel-section','language-globe','Our support is provided in English','hands-heart-original.jpg','href="languages.html#ro"','href="languages.html#ar"']) {
+  if (!homeHtml.includes(required)) { console.error(`homepage wheel/hands render missing: ${required}`); process.exit(1); }
+}
+if (homeHtml.indexOf('language-wheel-section') > homeHtml.indexOf('Start where you are')) { console.error('language wheel renders after help routes'); process.exit(1); }
+console.log('Homepage render test passed: language wheel after hero; original hands image used');

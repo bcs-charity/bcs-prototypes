@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { publishConflict, rollbackDraftJson, sanitizeDoc, sanitizeHtml, validateLocked } from '../src/index.js';
+import worker, { normalizePublicDoc, publishConflict, rollbackDraftJson, sanitizeDoc, sanitizeHtml, validateLocked } from '../src/index.js';
 
 function mockEnv() {
   const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published","blocks":[{"id":"index-block-1","type":"richText","html":"<section>Old</section>","locked":false},{"id":"index-block-1735000000000","type":"richText","html":"<h2>New section</h2><p>Added in the CMS.</p>","locked":false,"reviewStatus":"needs-approval"}]}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
@@ -62,4 +62,14 @@ test('legacy Christmas asset purged from CMS docs', () => {
   assert.equal(JSON.stringify(out).includes('assets/christmas-robins.jpg'), false);
   assert.equal(JSON.stringify(out).includes('live-Christmas-Card-large'), false);
   assert.match(JSON.stringify(out), /christmas-card-robins\.jpg/);
+});
+
+test('homepage public doc puts language wheel after hero and uses original hands image', () => {
+  const out = normalizePublicDoc({ slug:'index', blocks:[
+    { id:'hero', type:'hero', html:'<img src="https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg">' },
+    { id:'journey', type:'richText', html:'<p>Start</p>' },
+    { id:'languages', type:'languageGrid', html:'<p>Languages</p>' },
+  ] }, 'index');
+  assert.deepEqual(out.blocks.map(b => b.id), ['hero','languages','journey']);
+  assert.match(out.blocks[0].html, /hands-heart-original\.jpg/);
 });
