@@ -48,7 +48,9 @@ export function LanguagesExperience() {
     new Function('root', portalRuntime)(root);
     new Function(textSurfacesData)();
     new Function(textSurfaces)();
-    host.scrollIntoView({ block: 'start' });
+    // Language routes open at the top of the page; the hash is a language
+    // code, not an in-page anchor, so never scroll the host into view.
+    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0 }));
     return () => {
       if (window.__BCS_NATIVE_LANGUAGE_ROOT === root) delete window.__BCS_NATIVE_LANGUAGE_ROOT;
     };

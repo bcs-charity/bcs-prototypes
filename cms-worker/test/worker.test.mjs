@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { sanitizeHtml, validateLocked } from '../src/index.js';
+import worker, { publishConflict, rollbackDraftJson, sanitizeHtml, validateLocked } from '../src/index.js';
 
 function mockEnv() {
   const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published"}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
@@ -37,4 +37,14 @@ test('public page serves published only, admin requires auth', async () => {
 test('public media served with immutable cache', async () => {
   const res = await worker.fetch(new Request('https://api.example/media/abc'), mockEnv());
   assert.equal(res.status, 200); assert.match(res.headers.get('Cache-Control'), /immutable/);
+});
+
+test('rollback preserves unpublished draft, follows rollback when draft==published', () => {
+  assert.equal(rollbackDraftJson({ draft_json: '{"wip":1}', published_json: '{"marker":1}' }, '{"clean":1}'), '{"wip":1}');
+  assert.equal(rollbackDraftJson({ draft_json: '{"marker":1}', published_json: '{"marker":1}' }, '{"clean":1}'), '{"clean":1}');
+});
+test('publish conflict only when base draft rev is stale', () => {
+  assert.equal(publishConflict({ draft_rev: 4 }, 3), true);
+  assert.equal(publishConflict({ draft_rev: 4 }, 4), false);
+  assert.equal(publishConflict({ draft_rev: 4 }, undefined), false);
 });

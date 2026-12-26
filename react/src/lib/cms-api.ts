@@ -41,14 +41,30 @@ export async function saveServerDraft(kind: 'page' | 'site', id: string, doc: un
     return { ok: res.ok, draftRev: data.draftRev, conflict: res.status === 409, message: data.message };
   } catch { return { ok: false, message: 'CMS server unreachable; draft kept in this browser.' }; }
 }
-export async function publishServerDoc(kind: 'page' | 'site', id: string, doc: unknown): Promise<{ ok: boolean; publishedRev?: number; message?: string }> {
+export async function publishServerDoc(kind: 'page' | 'site', id: string, doc: unknown, baseDraftRev?: number): Promise<{ ok: boolean; publishedRev?: number; draftRev?: number; conflict?: boolean; message?: string }> {
   try {
     const res = await call(`/api/admin/${kind}${kind === 'page' ? `/${id}` : ''}/publish`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doc }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doc, baseDraftRev }),
     }, true);
-    const data = await res.json().catch(() => ({})) as { publishedRev?: number; message?: string };
-    return { ok: res.ok, publishedRev: data.publishedRev, message: data.message };
+    const data = await res.json().catch(() => ({})) as { publishedRev?: number; draftRev?: number; message?: string };
+    return { ok: res.ok, publishedRev: data.publishedRev, draftRev: data.draftRev, conflict: res.status === 409, message: data.message };
   } catch { return { ok: false, message: 'CMS server unreachable; nothing published.' }; }
+}
+export interface ServerRevision { id: string; rev: number; actor: string; action: string; created_at: string }
+export async function fetchServerHistory(kind: 'page' | 'site', id: string): Promise<ServerRevision[] | null> {
+  try {
+    const res = await call(`/api/admin/${kind}${kind === 'page' ? `/${id}` : ''}/history`, {}, true);
+    return res.ok ? (await res.json() as { history: ServerRevision[] }).history : null;
+  } catch { return null; }
+}
+export async function rollbackServerDoc(kind: 'page' | 'site', id: string, rev: number): Promise<{ ok: boolean; publishedRev?: number; draftRev?: number; doc?: PageContent | SiteDoc; draft?: PageContent | SiteDoc; message?: string }> {
+  try {
+    const res = await call(`/api/admin/${kind}${kind === 'page' ? `/${id}` : ''}/rollback`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev }),
+    }, true);
+    const data = await res.json().catch(() => ({})) as { publishedRev?: number; draftRev?: number; doc?: PageContent | SiteDoc; draft?: PageContent | SiteDoc; message?: string };
+    return { ok: res.ok, ...data };
+  } catch { return { ok: false, message: 'CMS server unreachable; nothing was rolled back.' }; }
 }
 export async function uploadServerMedia(file: File, alt: string): Promise<{ id: string; src: string; name: string; alt: string } | null> {
   try {

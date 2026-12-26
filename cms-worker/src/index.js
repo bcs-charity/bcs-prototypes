@@ -76,6 +76,12 @@ export function validateLocked(kind, doc, locked) {
   return problems;
 }
 
+export function rollbackDraftJson(row, targetJson) {
+  return row.draft_json === row.published_json ? targetJson : row.draft_json;
+}
+export function publishConflict(row, baseDraftRev) {
+  return baseDraftRev !== undefined && Number.isFinite(Number(baseDraftRev)) && Number(baseDraftRev) !== row.draft_rev;
+}
 function cors(req) {
   const origin = req.headers.get("Origin") || "";
   const allow = ALLOWED_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ? origin : "https://bcs-charity.github.io";
@@ -159,6 +165,8 @@ export default {
           return json(req, { ok: true, draftRev: rev, updatedAt: now() });
         }
         if (action === "publish" && req.method === "POST") {
+          if (publishConflict(row, body.baseDraftRev))
+            return json(req, { ok: false, code: "CONFLICT", message: "Someone else saved a newer draft. Reload before publishing.", draftRev: row.draft_rev, updatedBy: row.updated_by, updatedAt: row.updated_at }, 409);
           const doc = sanitizeDoc(body.doc || JSON.parse(row.draft_json));
           const problems = validateLocked(kind, doc, locked);
           if (problems.length) return err(req, 422, "LOCKED", problems.join(" "));
@@ -168,7 +176,7 @@ export default {
             env.DB.prepare("INSERT INTO revisions(id,kind,doc_id,rev,json,actor,action,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), kind, id, rev, JSON.stringify(doc), actor, "published", at),
             auditStmt(env, actor, "published", `${kind}:${id}`, `Published rev ${rev}`),
           ]);
-          return json(req, { ok: true, publishedRev: rev, updatedAt: at });
+          return json(req, { ok: true, publishedRev: rev, draftRev: row.draft_rev + 1, updatedAt: at });
         }
         if (action === "rollback" && req.method === "POST") {
           const target = await env.DB.prepare("SELECT json,rev FROM revisions WHERE kind=? AND doc_id=? AND rev=?").bind(kind, id, Number(body.rev)).first();
@@ -177,12 +185,17 @@ export default {
           const problems = validateLocked(kind, doc, locked);
           if (problems.length) return err(req, 422, "LOCKED", problems.join(" "));
           const rev = row.published_rev + 1, at = now();
+          // Preserve an unpublished draft that differs from what was public:
+          // rollback changes what visitors see, it must not silently erase
+          // work in progress. If draft == old published, draft follows the
+          // rollback so the undone change does not reappear as a diff.
+          const draftJson = rollbackDraftJson(row, target.json);
           await env.DB.batch([
-            env.DB.prepare("UPDATE documents SET draft_json=?,published_json=?,draft_rev=draft_rev+1,published_rev=?,updated_at=?,updated_by=? WHERE kind=? AND id=?").bind(target.json, target.json, rev, at, actor, kind, id),
+            env.DB.prepare("UPDATE documents SET draft_json=?,published_json=?,draft_rev=draft_rev+1,published_rev=?,updated_at=?,updated_by=? WHERE kind=? AND id=?").bind(draftJson, target.json, rev, at, actor, kind, id),
             env.DB.prepare("INSERT INTO revisions(id,kind,doc_id,rev,json,actor,action,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(), kind, id, rev, target.json, actor, `rollback-to-${target.rev}`, at),
             auditStmt(env, actor, "restored", `${kind}:${id}`, `Rolled back to rev ${target.rev} as rev ${rev}`),
           ]);
-          return json(req, { ok: true, publishedRev: rev, doc });
+          return json(req, { ok: true, publishedRev: rev, draftRev: row.draft_rev + 1, doc, draft: JSON.parse(draftJson) });
         }
         return err(req, 405, "METHOD", "Method not allowed.");
       }

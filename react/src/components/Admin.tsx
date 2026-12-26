@@ -1,21 +1,29 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import rawContent from '../content/pages.json';
 import type { SiteContent } from '../content/types';
 const content = rawContent as SiteContent;
 import type { CmsState, FormConfig, LanguageContent, NavItem, PageContent } from '../content/types';
 import { audit, loadCmsState, saveCmsState, snapshot } from '../lib/cms-store';
 import { GOOGLE_CLIENT_ID, recordCmsEvent, signOut, storedToken, verifyCmsUser } from '../lib/auth';
-import { fetchServerState, publishServerDoc, saveServerDraft, uploadServerMedia, type SiteDoc } from '../lib/cms-api';
+import { fetchServerHistory, fetchServerState, publishServerDoc, rollbackServerDoc, saveServerDraft, uploadServerMedia, type ServerRevision, type SiteDoc } from '../lib/cms-api';
 import { PageView, isSimpleRichHtml, plainBlockName } from './Page';
 import { validatePage } from '../lib/schema';
-const RichTextEditor = lazy(() => import('./CmsTools').then((m) => ({ default: m.RichTextEditor })));
-const StructuredSectionEditor = lazy(() => import('./CmsTools').then((m) => ({ default: m.StructuredSectionEditor })));
-const MediaCropper = lazy(() => import('./CmsTools').then((m) => ({ default: m.MediaCropper })));
-const PublishDialog = lazy(() => import('./CmsTools').then((m) => ({ default: m.PublishDialog })));
+// Static import on purpose: Admin itself is already a lazy chunk, and a
+// second lazy hop for the editor meant a stale/failed chunk after a deploy
+// left the phone sheet on "Loading editor…" forever or crashed it blank.
+import { MediaCropper, PublishDialog, RichTextEditor, StructuredSectionEditor } from './CmsTools';
 import { Eye, FileText, Image, Languages, ListTree, ScrollText, ClipboardList, X, History, Search } from 'lucide-react';
 
 type Tab = 'pages' | 'media' | 'navigation' | 'forms' | 'languages' | 'audit';
-type UndoEntry = { state: CmsState; label: string };
+type UndoEntry =
+  | { kind: 'draft'; state: CmsState; label: string; slug: string }
+  | { kind: 'publish'; label: string; slug: string; previousRev: number };
+
+class EditorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 const clone = <T,>(value: T): T => structuredClone(value);
 const textOf = (html: string) => html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const snippet = (value: string, max = 180) => { const text = textOf(value); return text.length > max ? `${text.slice(0, max - 1)}…` : text || '(empty)'; };
@@ -84,6 +92,9 @@ export function Admin() {
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   const lastUndoTransaction = useRef<{ key: string; at: number } | null>(null);
   const serverRevs = useRef<Record<string, number>>({});
+  const publishedRevs = useRef<Record<string, number>>({});
+  const [serverHistory, setServerHistory] = useState<ServerRevision[] | null>(null);
+  const [historyBusy, setHistoryBusy] = useState(false);
   const syncTimer = useRef<number | undefined>(undefined);
   const syncDrafts = (next: CmsState, pageSlug: string) => {
     window.clearTimeout(syncTimer.current);
@@ -150,13 +161,13 @@ export function Admin() {
       return;
     }
     lastUndoTransaction.current = transactionKey ? { key: transactionKey, at: now } : null;
-    setUndoStack((stack) => [{ state: clone(state), label }, ...stack].slice(0, 30));
+    setUndoStack((stack) => [{ kind: 'draft' as const, state: clone(state), label, slug }, ...stack].slice(0, 30));
   };
 
   if (!email) return <Gate onUnlock={(value) => { setEmail(value); const next = clone(state); audit(next, value, 'signed-in', 'cms', 'Approved editor signed in to the CMS'); saveCmsState(next); setState(clone(next));
     void fetchServerState().then((server) => { if (!server) { setNotice('CMS server not reachable yet; working from this browser copy. Drafts will sync once the server is deployed.'); return; }
       const merged = clone(next);
-      for (const doc of server.documents) { serverRevs.current[`${doc.kind}:${doc.id}`] = doc.draftRev;
+      for (const doc of server.documents) { serverRevs.current[`${doc.kind}:${doc.id}`] = doc.draftRev; publishedRevs.current[`${doc.kind}:${doc.id}`] = doc.publishedRev;
         if (doc.kind === 'page') { merged.draftPages[doc.id] = doc.draft as PageContent; merged.publishedPages[doc.id] = doc.published as PageContent; }
         else { const site = doc.draft as SiteDoc, pub = doc.published as SiteDoc;
           merged.navigationDraft = site.navigation; merged.languagesDraft = site.languages; merged.formsDraft = site.forms;
@@ -234,6 +245,30 @@ export function Admin() {
     commit(next, 'Draft saved. It is not visible on the prototype until you publish.', undefined, slug, null);
     void recordCmsEvent('draft', 'pages');
   };
+  const loadServerHistory = (forSlug = slug) => {
+    setHistoryBusy(true);
+    void fetchServerHistory('page', forSlug).then((history) => { setServerHistory(history); setHistoryBusy(false); });
+  };
+  const applyServerRollback = async (targetSlug: string, rev: number, label: string) => {
+    const result = await rollbackServerDoc('page', targetSlug, rev);
+    if (!result.ok || !result.doc) { setNotice(`Not rolled back: ${result.message || 'unknown error'} The published page is unchanged.`); return false; }
+    if (result.draftRev) serverRevs.current[`page:${targetSlug}`] = result.draftRev;
+    if (result.publishedRev) publishedRevs.current[`page:${targetSlug}`] = result.publishedRev;
+    setState((current) => {
+      const next = clone(current);
+      // Page-scoped only: drafts on other pages (for example homepage and
+      // Background) are preserved exactly as they were.
+      next.publishedPages[targetSlug] = clone(result.doc as PageContent);
+      if (result.draft) next.draftPages[targetSlug] = clone(result.draft as PageContent);
+      audit(next, email, 'restored', targetSlug, `${label}: rolled back to server revision ${rev} as revision ${result.publishedRev}`);
+      saveCmsState(next);
+      return next;
+    });
+    setSelectedBlock('');
+    setNotice(`${label} done. The published page now matches server revision ${rev} (published as revision ${result.publishedRev}). Drafts on other pages were not touched.`);
+    loadServerHistory(targetSlug);
+    return true;
+  };
   const publish = () => {
     if (!hasPageChanges && !hasGlobalChanges) { setNotice('No unpublished changes, so there is nothing to publish.'); return; }
     const problems: string[] = validatePage(page);
@@ -248,45 +283,85 @@ export function Admin() {
     if (!navHrefs.includes('safeguarding-policies.html') && !content.navigation.some((item) => item.href === 'safeguarding-policies.html')) problems.push('Safeguarding must remain reachable from navigation or the footer.');
     if (nav.some((item) => !validFiles.has(item.href) || item.groups?.some((group) => group.links.some(([, href]) => !validFiles.has(href))))) problems.push('Navigation contains a destination that is not a prototype page.');
     if (problems.length) { setNotice(`Not published: ${problems.join(' ')}`); return; }
-    const next = clone(state);
-    next.history.unshift({ at: new Date().toISOString(), label: `Before publishing ${page.h1}`, state: snapshot(next) });
-    next.publishedPages[slug] = clone(page);
-    if (next.navigationDraft) next.navigationPublished = clone(next.navigationDraft);
-    if (next.languagesDraft) next.languagesPublished = clone(next.languagesDraft);
-    if (next.formsDraft) next.formsPublished = clone(next.formsDraft);
-    audit(next, email, 'published', slug, `Published prototype snapshot for ${page.h1}; live/twin unchanged`);
-    lastUndoTransaction.current = null;
-    commit(next, 'Publishing to the CMS server…', undefined, slug, 'Undo publish');
-    void publishServerDoc('page', slug, page).then((r) => setNotice(r.ok
-      ? `Published to the improved twin (server revision ${r.publishedRev}). Live 123 Reg site unchanged. Undo/history available.`
-      : `Not published on the server: ${r.message || 'unknown error'} Browser snapshot kept; improved twin unchanged.`));
-    if (hasGlobalChanges) void publishServerDoc('site', 'site', { navigation: nav, languages, forms: state.formsDraft || state.formsPublished || {}, site: content.site } satisfies SiteDoc);
+    const publishSlug = slug;
+    const publishPage = clone(page);
+    const previousRev = publishedRevs.current[`page:${publishSlug}`];
+    const baseDraftRev = serverRevs.current[`page:${publishSlug}`];
+    setNotice('Publishing to the CMS server…');
+    void (async () => {
+      // Server first: local published state only moves once the server has
+      // accepted, so the editor can never claim published while visitors
+      // still see the old page (or the reverse after an undo).
+      const result = await publishServerDoc('page', publishSlug, publishPage, baseDraftRev);
+      if (!result.ok) {
+        setNotice(result.conflict
+          ? 'Not published: someone else saved a newer draft on the server. Reload the CMS, check their draft, then publish again. Nothing changed for visitors.'
+          : `Not published on the server: ${result.message || 'unknown error'} Nothing changed for visitors; your draft is kept.`);
+        return;
+      }
+      if (result.draftRev) serverRevs.current[`page:${publishSlug}`] = result.draftRev;
+      if (result.publishedRev) publishedRevs.current[`page:${publishSlug}`] = result.publishedRev;
+      if (hasGlobalChanges) {
+        const siteResult = await publishServerDoc('site', 'site', { navigation: nav, languages, forms: state.formsDraft || state.formsPublished || {}, site: content.site } satisfies SiteDoc, serverRevs.current['site:site']);
+        if (siteResult.draftRev) serverRevs.current['site:site'] = siteResult.draftRev;
+        if (siteResult.publishedRev) publishedRevs.current['site:site'] = siteResult.publishedRev;
+        if (!siteResult.ok) setNotice(`Page published (server revision ${result.publishedRev}), but menus/languages/forms were not: ${siteResult.message || 'unknown error'}`);
+      }
+      setState((current) => {
+        const next = clone(current);
+        next.history.unshift({ at: new Date().toISOString(), label: `Before publishing ${publishPage.h1}`, state: snapshot(next) });
+        next.publishedPages[publishSlug] = clone(publishPage);
+        next.draftPages[publishSlug] = clone(publishPage);
+        if (next.navigationDraft) next.navigationPublished = clone(next.navigationDraft);
+        if (next.languagesDraft) next.languagesPublished = clone(next.languagesDraft);
+        if (next.formsDraft) next.formsPublished = clone(next.formsDraft);
+        audit(next, email, 'published', publishSlug, `Published improved twin server revision ${result.publishedRev} for ${publishPage.h1}; live/twin unchanged`);
+        saveCmsState(next);
+        return next;
+      });
+      lastUndoTransaction.current = null;
+      if (previousRev) setUndoStack((stack) => [{ kind: 'publish' as const, label: 'Undo publish', slug: publishSlug, previousRev }, ...stack].slice(0, 30));
+      setNotice(`Published to the improved twin (server revision ${result.publishedRev}). Live 123 Reg site unchanged. Undo publish rolls the server back to revision ${previousRev ?? '—'}.`);
+      void recordCmsEvent('publish', 'pages');
+    })();
   };
   const undo = () => {
-    if (undoStack.length) {
-      const [previous, ...rest] = undoStack;
-      const next = clone(previous.state);
-      audit(next, email, 'undone', slug, `Undid: ${previous.label.replace(/^Undo /, '')}`);
-      lastUndoTransaction.current = null;
-      saveCmsState(next); setState(clone(next)); setUndoStack(rest); setSelectedBlock('');
-      setNotice(`${previous.label} done. The preview now shows the state before that whole edit.`);
+    const [previous, ...rest] = undoStack;
+    if (previous?.kind === 'publish') {
+      // Undo publish is a server rollback of that page only, never a local
+      // snapshot restore: local-only undo left the marker public while the
+      // editor claimed it was undone, and snapshot restore would have
+      // clobbered unrelated drafts on other pages.
+      setUndoStack(rest);
+      void applyServerRollback(previous.slug, previous.previousRev, 'Undo publish').then((ok) => {
+        if (!ok) setUndoStack((stack) => [previous, ...stack]);
+      });
       void recordCmsEvent('undo', 'pages');
       return;
     }
-    const [latest, ...rest] = state.history;
-    if (!latest) return;
-    const next: CmsState = { ...clone(latest.state), history: rest, audit: clone(state.audit) };
-    audit(next, email, 'undone', slug, `Undid: ${latest.label}`);
-    lastUndoTransaction.current = null;
-    saveCmsState(next); setState(clone(next)); setSelectedBlock(''); setNotice('Undone. Previous prototype snapshot restored.');
-    void recordCmsEvent('undo', 'pages');
+    if (previous?.kind === 'draft') {
+      const next = clone(state);
+      const restoredDraft = previous.state.draftPages[previous.slug] || previous.state.publishedPages[previous.slug]
+        || content.pages.find((item) => item.slug === previous.slug);
+      if (restoredDraft) next.draftPages[previous.slug] = clone(restoredDraft);
+      audit(next, email, 'undone', previous.slug, `Undid: ${previous.label.replace(/^Undo /, '')}`);
+      lastUndoTransaction.current = null;
+      saveCmsState(next); setState(clone(next)); setUndoStack(rest); setSelectedBlock('');
+      setNotice(`${previous.label} done. The draft on this page was restored and synced; other pages' drafts were not touched.`);
+      syncDrafts(next, previous.slug);
+      void recordCmsEvent('undo', 'pages');
+      return;
+    }
+    setNotice('Nothing to undo. Use History to roll the published page back to an earlier server revision.');
   };
   const restore = (index: number) => {
     const item = state.history[index];
     if (!item) return;
-    const next: CmsState = { ...clone(item.state), history: clone(state.history), audit: clone(state.audit) };
-    audit(next, email, 'restored', slug, `Restored ${item.label}`);
-    commit(next, 'History snapshot restored as the current prototype state.', undefined, slug, 'Undo restore');
+    const next = clone(state);
+    const restoredDraft = item.state.draftPages[slug] || item.state.publishedPages[slug];
+    if (restoredDraft) next.draftPages[slug] = clone(restoredDraft);
+    audit(next, email, 'restored', slug, `Restored ${item.label} as draft`);
+    commit(next, 'Earlier version restored as this page\u2019s draft only. It is not published; publish if you want visitors to see it. Other pages\u2019 drafts were not touched.', undefined, slug, 'Undo restore');
   };
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -343,8 +418,8 @@ export function Admin() {
         </div>
         <div className="cms-top-actions">
           <span className="cms-email">{email}</span>
-          <button type="button" onClick={undo} disabled={!undoStack.length && !state.history.length}>{undoStack[0]?.label || 'Undo publish'}</button>
-          <button type="button" onClick={() => setHistoryOpen((open) => !open)} aria-expanded={historyOpen}><History size={18} /> History</button>
+          <button type="button" onClick={undo} disabled={!undoStack.length}>{undoStack[0]?.label || 'Undo'}</button>
+          <button type="button" onClick={() => { setHistoryOpen((open) => !open); if (!historyOpen) loadServerHistory(); }} aria-expanded={historyOpen}><History size={18} /> History</button>
           <button type="button" onClick={() => { signOut(); setEmail(''); }}>Sign out</button>
         </div>
       </header>
@@ -371,8 +446,14 @@ export function Admin() {
       {historyOpen && (
         <section className="cms-history admin-panel" aria-labelledby="history-title">
           <div className="cms-panel-head"><h2 id="history-title">History</h2><button type="button" aria-label="Close history" onClick={() => setHistoryOpen(false)}><X size={20} /></button></div>
-          <p className="cms-help">Restore brings an earlier version back as the current draft state. Publish afterwards if you want visitors to see it.</p>
-          {state.history.length ? <ul className="history-list">{state.history.map((item, index) => <li key={item.at + index}><span>{new Date(item.at).toLocaleString('en-GB')} — {item.label}</span><button type="button" onClick={() => restore(index)}>Restore</button></li>)}</ul> : <p>No earlier versions yet. History appears after the first publish or restore.</p>}
+          <p className="cms-help">Server revisions are what visitors have actually seen. Rolling back publishes that earlier version again as a new revision, for this page only; drafts on other pages are preserved. Browser snapshots below only restore this page as a draft.</p>
+          {historyBusy ? <p role="status">Loading server history…</p> : serverHistory ? (
+            serverHistory.length ? <ul className="history-list">{serverHistory.map((item) => (
+              <li key={item.id}><span>{new Date(item.created_at).toLocaleString('en-GB')} — revision {item.rev} · {item.action} · {item.actor}</span>
+              <button type="button" disabled={item.rev === publishedRevs.current[`page:${slug}`]} onClick={() => void applyServerRollback(slug, item.rev, `Rollback to revision ${item.rev}`)}>{item.rev === publishedRevs.current[`page:${slug}`] ? 'Published now' : 'Roll back'}</button></li>
+            ))}</ul> : <p>No server revisions yet for this page.</p>
+          ) : <p>Server history could not be loaded. Browser snapshots are still available below.</p>}
+          {state.history.length > 0 && <><h3>Browser snapshots (draft only)</h3><ul className="history-list">{state.history.map((item, index) => <li key={item.at + index}><span>{new Date(item.at).toLocaleString('en-GB')} — {item.label}</span><button type="button" onClick={() => restore(index)}>Restore as draft</button></li>)}</ul></>}
         </section>
       )}
 
@@ -440,11 +521,17 @@ export function Admin() {
                 </div>
               ) : selected ? (
                 <>
-                  <Suspense fallback={<p>Loading editor…</p>}>
+                  <EditorBoundary key={`${slug}-${selected.id}`} fallback={(
+                    <div className="structured-editor">
+                      <p className="cms-help" role="alert">The section editor hit a problem, so here is a plain text box instead. Nothing was lost; your draft is still saved.</p>
+                      <textarea aria-label="Section text editor" rows={8} defaultValue={selected.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()} onBlur={(event) => updatePage((draft) => { draft.blocks[selectedIndex].html = `<p>${event.target.value.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`; }, `Edited section “${plainBlockName(selected)}”`, `block:${selected.id}`, 'Undo section edit')} />
+                      <button type="button" onClick={() => window.location.reload()}>Reload editor</button>
+                    </div>
+                  )}>
                     {isSimpleRichHtml(selected.html)
                       ? <RichTextEditor key={`${slug}-${selected.id}`} html={selected.html} onChange={(html) => updatePage((draft) => { draft.blocks[selectedIndex].html = html; }, `Edited section “${plainBlockName(selected)}”`, `block:${selected.id}`, 'Undo section edit')} />
                       : <StructuredSectionEditor key={`${slug}-${selected.id}`} html={selected.html} onChange={(html) => updatePage((draft) => { draft.blocks[selectedIndex].html = html; }, `Edited section “${plainBlockName(selected)}”`, `block:${selected.id}`, 'Undo section edit')} />}
-                  </Suspense>
+                  </EditorBoundary>
                   <details className="cms-more-actions">
                     <summary>More actions</summary>
                     <div className="cms-more-grid">
@@ -502,7 +589,7 @@ export function Admin() {
           </div>
           {(state.mediaLibrary || []).length > 0 && <div className="media-editor-grid">{(state.mediaLibrary || []).map((media, index) => (
             <article key={media.id}>
-              <Suspense fallback={<p>Loading crop tool…</p>}><MediaCropper src={media.src} crop={media.crop} focalX={media.focalX} focalY={media.focalY} onChange={({ focalX, focalY }) => { const next = clone(state); next.mediaLibrary![index].focalX = focalX; next.mediaLibrary![index].focalY = focalY; commit(next, 'Media focus autosaved.', `Changed media focus for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }} /></Suspense>
+              <MediaCropper src={media.src} crop={media.crop} focalX={media.focalX} focalY={media.focalY} onChange={({ focalX, focalY }) => { const next = clone(state); next.mediaLibrary![index].focalX = focalX; next.mediaLibrary![index].focalY = focalY; commit(next, 'Media focus autosaved.', `Changed media focus for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }} />
               <strong>{media.name}</strong>
               <label>Alt text (required)<input value={media.alt} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].alt = e.target.value; commit(next, 'Media alt text autosaved.', `Changed alt text for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }} /></label>
               <label>Crop<select value={media.crop} onChange={(e) => { const next = clone(state); next.mediaLibrary![index].crop = e.target.value; commit(next, 'Media crop autosaved.', `Changed crop for ${media.name}`, 'media-library', 'Undo media edit', `media:${media.id}`); }}><option>16:9</option><option>4:3</option><option>1:1</option><option>3:4</option></select></label>
@@ -582,7 +669,7 @@ export function Admin() {
           <div className="admin-actions"><button type="button" onClick={exportJson}>Export backup JSON</button><button type="button" onClick={reset}>Reset browser copy</button></div>
         </section>
       )}
-      <Suspense fallback={null}><PublishDialog open={publishOpen} diff={diff} onOpenChange={setPublishOpen} onConfirm={publish} /></Suspense>
+      <PublishDialog open={publishOpen} diff={diff} onOpenChange={setPublishOpen} onConfirm={publish} />
     </main>
   );
 }

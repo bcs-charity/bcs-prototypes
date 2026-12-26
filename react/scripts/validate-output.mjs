@@ -86,12 +86,19 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
     if (!css.includes(required)) regressions.push(`desktop final CSS missing: ${required}`);
   }
   if ((home.match(/Demonstration version:/g) || []).length !== 1) regressions.push('homepage demonstration notice is duplicated or missing');
-  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.bc-languages>p:last-child{grid-template-columns:repeat(2,minmax(0,1fr));width:100%','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid','.bc-christmas-img{aspect-ratio:6/5;object-fit:cover;object-position:left center']) {
+  for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.bc-languages>p:last-child{grid-template-columns:repeat(2,minmax(0,1fr));width:100%','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid','.bc-christmas-img{aspect-ratio:4/5;object-fit:cover;object-position:left center']) {
     if (!css.includes(required)) regressions.push(`phone final CSS missing: ${required}`);
   }
   if (home.includes('<p class="panel-title')) regressions.push('large panel title is not a heading');
   if (!home.includes('<blockquote>When loss touches your life')) regressions.push('homepage quote is not a blockquote');
   if (!home.includes('Improved prototype — not live')) regressions.push('compact utility prototype note missing');
+  for (const required of ['Roll back','Published now','Undo publish rolls the server back','Restore as draft','The section editor hit a problem','Drafts on other pages were not touched']) {
+    if (!adminJs.includes(required)) regressions.push(`CMS rollback/editor regression copy missing: ${required}`);
+  }
+  if (adminJs.includes('Loading editor')) regressions.push('CMS editor still has Loading editor lazy fallback');
+  const donateHtml = fs.readFileSync(path.join(out, 'you-can-donate-here-1.html'), 'utf8');
+  if (!donateHtml.includes('https://www.nowdonate.com/checkout/u12844vs15tb47g9uvxr')) regressions.push('donate NowDonate checkout link missing');
+  if (/TotalGiving|CAF Donate|cafonline/i.test(donateHtml)) regressions.push('donate label/href mismatch returned (TotalGiving/CAF label on NowDonate link)');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

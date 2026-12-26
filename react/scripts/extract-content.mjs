@@ -118,6 +118,15 @@ function cleanMain($, main, slug) {
     node.find('.sr-only').remove();
   });
   main.find('.language-card .fine').text('Opens here in the improved twin.');
+  if (slug === 'you-can-donate-here-1') {
+    // Label must match destination: NowDonate checkout links are labelled
+    // NowDonate, never TotalGiving/CAF.
+    main.find('a[href*="nowdonate.com"]').each((_, el) => {
+      const node = $(el);
+      if (/totalgiving|caf/i.test(node.text())) node.text('NowDonate');
+    });
+    main.find('p').each((_, el) => { const node = $(el); if (node.text().includes('part of') && node.find('a[href*="nowdonate.com"]').length) node.html(node.html().replace(/, part of\s*/, ' through ').replace(/through through/, 'through')); });
+  }
   if (slug === 'resources') restructureResources($, main);
   if (slug === 'video-library-1') {
     const hero = main.find('.video-hero').first();

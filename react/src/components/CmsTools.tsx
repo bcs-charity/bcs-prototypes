@@ -10,12 +10,20 @@ export function RichTextEditor({ html, onChange }: { html: string; onChange: (ht
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] } })],
     content: html,
     onUpdate: ({ editor: current }) => onChange(current.getHTML()),
+    immediatelyRender: true,
     editorProps: { attributes: { class: 'rich-editor-surface', 'aria-label': 'Section text editor' } },
   });
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => { const t = window.setTimeout(() => setTimedOut(true), 1500); return () => window.clearTimeout(t); }, []);
   useEffect(() => {
     if (editor && html !== editor.getHTML() && !editor.isFocused) editor.commands.setContent(html, { emitUpdate: false });
   }, [editor, html]);
-  if (!editor) return <p>Loading editor…</p>;
+  if (!editor) return timedOut ? (
+    <div className="structured-editor">
+      <p className="cms-help">The formatting editor did not start, so here is a plain text box instead. Your words still save to the draft.</p>
+      <textarea aria-label="Section text editor" rows={8} defaultValue={html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()} onBlur={(event) => onChange(`<p>${event.target.value.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`)} />
+    </div>
+  ) : <p role="status">Opening editor…</p>;
   const addLink = () => {
     const href = window.prompt('Link address', 'https://');
     if (href) editor.chain().focus().extendMarkRange('link').setLink({ href }).run();
