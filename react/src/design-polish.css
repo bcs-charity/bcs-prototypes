@@ -748,3 +748,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-stats-track{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:3rem!important;width:max-content!important;min-width:max-content!important;animation:bc-stats-move 12s linear infinite!important}
 .bc-stats-track span{display:inline-block!important;white-space:nowrap!important;font-weight:700!important}
 @keyframes bc-stats-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.bc-stats-banner{width:min(92vw,720px)!important;margin:.6rem auto!important;border-radius:999px!important}

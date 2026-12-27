@@ -254,7 +254,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       reviewStatus: block?.reviewStatus || 'approved',
     };
   });
-  const insertStatsBanner = slug==='index' && !blocks.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved'},...blocks] : blocks;
+  const insertStatsBanner = slug==='index' && !blocks.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...blocks] : blocks;
   return {
     ...doc,
     blocks: orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }),
