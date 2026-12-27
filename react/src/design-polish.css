@@ -803,3 +803,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 @media(max-width:700px){.bc-listen img{aspect-ratio:16/9!important;max-height:190px!important}.bc-listen{gap:.7rem!important}}
 .site-header{background:#fff!important}
 .bc-search-btn{left:50%!important;transform:translateX(-50%)!important}
+@media(max-width:700px){.bc-quote-sec,.bc-bridge-sec,.bc-fund-sec{padding-top:1rem!important;padding-bottom:1rem!important}}
