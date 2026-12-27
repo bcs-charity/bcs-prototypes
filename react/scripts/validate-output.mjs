@@ -119,6 +119,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   for (const stub of ['donate.html','contact.html','get-help.html','children.html','home.html']) { const body=fs.readFileSync(path.join(out,stub),'utf8'); if(!body.includes('http-equiv="refresh"')) regressions.push(`redirect stub missing ${stub}`); }
   const notFound=fs.readFileSync(path.join(out,'404.html'),'utf8'); if(!notFound.includes('var MAP=')) regressions.push('404 clean-path redirect map missing');
   if (!css.includes('.form-intro:empty,.form-closing:empty{display:none}')) regressions.push('empty form intro pill guard missing');
+  if (!/\.bcs-wiz-choice>strong\{[^}]*display:block/.test(css) || !/\.bcs-wiz-choice>span\{[^}]*display:block/.test(css)) regressions.push('wizard choice title/description block layout missing');
   const referralsHtml = fs.readFileSync(path.join(out, 'visits-and-referrals.html'), 'utf8');
   if (!referralsHtml.includes('Referring someone for bereavement support') || !referralsHtml.includes('Professionals, schools and family members')) regressions.push('professionals referral landing heading/intro missing');
   for (const required of ['language-wheel-section','language-globe','Our support is provided in English','src="hands-heart-glass.webp"']) {

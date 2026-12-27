@@ -116,7 +116,9 @@ blockquote{border-left:5px solid var(--gold);margin:1.6rem 0;padding:.4rem 0 .4r
 .bcs-wiz-track{background:var(--sage);border-radius:999px;height:10px;overflow:hidden;margin:.8rem 0 1.4rem}
 .bcs-wiz-bar{background:var(--green-mid);height:100%;transition:width .3s}
 .bcs-wiz-choice{display:block;width:100%;text-align:left;min-height:56px;padding:1rem 1.3rem;margin:.6rem 0;border:2px solid var(--line);
- border-radius:14px;background:var(--paper);font:inherit;font-weight:600;cursor:pointer}
+ border-radius:14px;background:var(--paper);font:inherit;font-weight:400;line-height:1.5;color:var(--ink);cursor:pointer}
+.bcs-wiz-choice>strong{display:block;margin-bottom:.3rem;font-size:1.08rem;font-weight:800;line-height:1.35;color:var(--green)}
+.bcs-wiz-choice>span{display:block;font-weight:400;line-height:1.55;color:var(--ink-soft)}
 .bcs-wiz-choice:hover{border-color:var(--green-mid);background:var(--sage)}
 .bcs-wiz-choice[aria-current="true"]{border-color:var(--green);background:var(--sage)}
 .bcs-wiz-cta{display:inline-flex;min-height:52px;align-items:center;padding:.75rem 1.5rem;border-radius:999px;background:var(--green);color:#fff;font-weight:700;text-decoration:none;margin:.4rem .4rem 0 0}
