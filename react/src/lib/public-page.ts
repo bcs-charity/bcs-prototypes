@@ -198,7 +198,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     if (/Get help in 3 taps/i.test(html)) return 1.4;
     if (/bc-status|We are currently closed|We are currently open/i.test(html)) return 3;
     if (/bc-search-panel|bc-search-img/i.test(html)) return 9.5;
-    if (/bc-listen/i.test(html)) return 5;
+    if (/bc-listen/i.test(html)) return 13.5;
     if (/bc-trust-line/i.test(html)) return 0.6;
     if (/bc-stats-banner/i.test(html)) return 0.5;
     if (/stats-row/i.test(html)) return 6;
