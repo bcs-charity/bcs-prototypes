@@ -451,3 +451,9 @@ footer.site a{min-height:48px;padding:.35rem 0}
 form[data-google-form="feedback"] .google-form-frame{height:1500px}
 form[data-google-form="referral"] .google-form-frame{height:1150px}
 @media(max-width:700px){.google-form-frame{height:950px}form[data-google-form="feedback"] .google-form-frame{height:1450px}form[data-google-form="referral"] .google-form-frame{height:1100px}}
+
+/* Dave: search identical to live, picture covers block, button part of picture. */
+.bc-search-panel{position:relative;padding:0!important;overflow:hidden;background:#e6eedd}
+.bc-search-cover{display:block;position:relative;line-height:0}
+.bc-search-img{display:block;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover;margin:0!important;border-radius:0!important}
+.bc-search-btn{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;justify-content:center;min-width:min(78%,420px);min-height:56px;padding:.85rem 1.8rem;border-radius:999px;background:#35b44a;color:#fff!important;font-weight:800;line-height:1.2;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}

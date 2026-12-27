@@ -1455,7 +1455,7 @@
         {
           "id": "index-block-5",
           "type": "media",
-          "html": "<section class=\"psec bc-band-grey\"><div class=\"panel bc-search-panel centre\"><img loading=\"lazy\" decoding=\"async\" class=\"bc-search-img\" src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-search-words-clean.jpg\" alt=\"Examples of words you can search for: support, drop-in, contact, groups, listening, children, donate, podcast, help, volunteer, grief, search\"><p><a class=\"pbtn bc-search-btn\" href=\"search.html\">🔎 Search our website</a></p></div></section>",
+          "html": "<section class=\"psec bc-band-grey\"><div class=\"panel bc-search-panel centre\"><a class=\"bc-search-cover\" href=\"search.html\" aria-label=\"Search our website\"><img loading=\"lazy\" decoding=\"async\" class=\"bc-search-img\" src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-search-words-clean.jpg\" alt=\"Examples of words you can search for\"><span class=\"bc-search-btn\">🔎 Search our website</span></a></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
@@ -1599,7 +1599,7 @@
         },
         {
           "src": "https://new.bereavementcareandsupport.co.uk/assets/img/live-search-words-clean.jpg",
-          "alt": "Examples of words you can search for: support, drop-in, contact, groups, listening, children, donate, podcast, help, volunteer, grief, search"
+          "alt": "Examples of words you can search for"
         },
         {
           "src": "https://new.bereavementcareandsupport.co.uk/assets/img/live-woodland-woman-listening.jpg",
