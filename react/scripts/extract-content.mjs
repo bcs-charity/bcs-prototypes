@@ -323,9 +323,9 @@ const payload = {
   pages,
   searchIndex,
   navigation: [
-    { label: 'Get help', href: 'how-we-can-help-you.html' },
-    { label: 'Children', href: 'children-and-young-people.html' },
-    { label: 'Groups', href: 'drop-in-support-groups.html' },
+    { label: 'Get help for you', href: 'how-we-can-help-you.html' },
+    { label: 'Children and young people', href: 'children-and-young-people.html' },
+    { label: 'Drop-in groups', href: 'drop-in-support-groups.html' },
     { label: 'About', href: 'about-us-1.html', groups: [
       { label: 'Who we are', links: [['Background','background.html'],['Trustees','trustees.html'],['Our employees','our-employees-1.html'],['Annual report','annual-report.html']] },
       { label: 'Policies', links: [['Safeguarding','safeguarding-policies.html'],['Privacy','privacy-policy.html'],['Policies & GDPR','policies-gdpr-and-api.html'],['Downloads','downloads-gdpr.html']] },
