@@ -31,8 +31,7 @@
   function draft() { return '<p class="ts-draft">' + esc(tr('shared.draft')) + '</p>'; }
   function listen(surface) {
     return '<p><button type="button" class="ts-listen" aria-pressed="false" data-audio="' + surface + '">▶ ' +
-      esc(tr('knowledge_pack.audio_version')) + '</button> <span class="ts-draft">' +
-      esc(tr('shared.draft')) + '</span></p>';
+      esc(tr('knowledge_pack.audio_version')) + '</button></p>';
   }
   function crisisNote() {
     return '<div class="ts-crisis-note"><p><strong>' + esc(tr('shared.crisis_english')) +
@@ -227,7 +226,7 @@
   }
 
   function sharedHtml() {
-    var keys = ['shared.english_service', 'shared.personal_translation', 'shared.personal_choice',
+    var keys = ['shared.personal_translation', 'shared.personal_choice',
       'shared.consent_confidentiality', 'shared.child_translator_no', 'shared.written_only',
       'shared.referral_language', 'shared.onboarding_language', 'shared.visit_translation',
       'shared.call_translation', 'shared.group_language', 'shared.no_interpreter_promise',

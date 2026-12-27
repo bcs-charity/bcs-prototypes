@@ -82,6 +82,9 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   }
   if (languageJs.includes('<header><div class="logo"') || languageJs.includes('bcs-logo.svg?v=native-languages-1')) regressions.push('native languages still renders second logo/call header inside content');
   if (languageJs.includes('assets/img/logo.png')) regressions.push('native languages runtime still references missing assets/img/logo.png');
+  const textSurfacesSrc = fs.readFileSync(new URL('../src/languages/text-surfaces.js', import.meta.url), 'utf8');
+  if (/function listen\(surface\) \{[^}]*shared\.draft/.test(textSurfacesSrc)) regressions.push('languages audio button repeats draft translation notice');
+  if (/var keys = \['shared\.english_service'/.test(textSurfacesSrc)) regressions.push('languages shared heading repeated as first body paragraph');
   if (!fs.existsSync(path.join(out, 'bcs-logo.svg'))) regressions.push('native languages hero logo asset missing from output');
 
   for (const required of ['--page-gutter:max(1.5rem,calc((100% - var(--max))/2))','.content-block>div>section','.site-header{top:-44px}','flex-wrap:nowrap;gap:.15rem .95rem;height:44px','.journey{width:100%','.bc-gap-panel .bc-box-img{aspect-ratio:16/10','.content-block>section.bc-gap-sec,.content-block>div>section.bc-gap-sec,.content-block>section.stats-row,.content-block>div>section.stats-row{padding-inline:1.5rem}']) {
