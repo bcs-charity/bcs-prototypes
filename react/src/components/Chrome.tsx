@@ -68,7 +68,7 @@ export function Header({ slug }: { slug: string }) {
             <button ref={closeButton} type="button" onClick={() => { setMobileOpen(false); menuButton.current?.focus(); }}>Close ×</button>
           </div>
           <ul>
-            <li className="mobile-home-item"><a href="index.html">Home</a></li>
+            <li className="mobile-home-item"><a href="index.html">⌂ Home</a></li>
             {nav.map((item) => (
               <li key={item.label} className={item.groups ? 'has-menu' : ''}>
                 {item.groups ? (
@@ -105,7 +105,7 @@ export function Header({ slug }: { slug: string }) {
       </div>
       <div className="mobile-actions">
         <a className="mobile-get-help" href="what-to-expect-1.html">Get help</a>
-        <a className="mobile-home" href="index.html">Home</a>
+        <a className="mobile-home" href="index.html">⌂ Home</a>
         <a className="mobile-donate" href="you-can-donate-here-1.html">Donate</a>
       </div>
     </header>
