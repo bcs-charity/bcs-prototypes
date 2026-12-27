@@ -143,7 +143,7 @@ export function Footer() {
           <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
           <a href="faqs.html">FAQS</a>
           <a href="feedback.html">BEREAVEMENT FEEDBACK</a>
-          <a href="remembered-podcasts.html">'REMEMBERED' PODCASTS</a>
+          <a href="podcasts.html">'REMEMBERED' PODCASTS</a>
           <a href="safeguarding-policies.html">SAFEGUARDING</a>
         </nav>
         <p className="bc-footer-urgent">Urgent help: <a href="tel:116123">Samaritans 116 123</a> · <a href="sms:85258?&body=SHOUT">Text SHOUT to 85258</a> · <a href="tel:08001111">Childline 0800 1111</a> · <a href="tel:999">999</a></p>
