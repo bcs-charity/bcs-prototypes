@@ -827,3 +827,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-quote-img-1,.bc-listen img{width:100%!important;height:auto!important;aspect-ratio:auto!important;max-height:none!important;object-fit:contain!important;display:block!important}
 .bc-listen{padding:0!important}.bc-listen img{width:100%!important;height:auto!important;object-fit:contain!important;border-radius:18px!important}.bc-listen-body{padding:1rem 1.2rem 1.2rem!important}
 .bc-fund-img{width:min(280px,80vw)!important;height:auto!important;aspect-ratio:auto!important}
+.button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,.bc-pill-btn,button[type="submit"],.hero-actions a,.bc-search-btn{background:#2e7d32!important;border-color:#2e7d32!important;color:#fff!important}
