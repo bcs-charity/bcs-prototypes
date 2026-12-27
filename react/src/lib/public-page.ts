@@ -235,6 +235,7 @@ const BLOCK_TYPES = new Set<BlockType>([
  * the new one. Drafts are untouched — this only shapes the public copy.
  */
 export function removeDuplicateCrisis(html:string,slug:string){if(slug!=='what-to-expect-1')return html;return html.replace(/<div class="crisis crisis-compact" role="region" aria-labelledby="crisis-h">[\s\S]*?<\/div>/,'')}
+export function rewriteOfficeStatus(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="hero-meta">Office open Monday, Wednesday and Thursday, 9am[^<]*<\/p>/,'<p class="hero-meta" data-office-status>We are currently closed. The office is open Monday, Wednesday and Thursday, 9am to 3pm. Call 020 8427 5720. Leave a message and someone will call you back. Email admin@bereavementcareandsupport.co.uk</p>')}
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
@@ -246,7 +247,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug) : '',
+      html: typeof block?.html === 'string' ? rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };

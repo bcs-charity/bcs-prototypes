@@ -4,6 +4,7 @@ import App from './App';
 import type { PageContent } from './content/types';
 import './styles.css';
 import './design-polish.css';
+import { updateOfficeStatus } from './lib/office-status';
 
 const file = window.location.pathname.split('/').pop() || 'index.html';
 const slug = file.replace(/\.html$/, '') || 'index';
@@ -23,4 +24,4 @@ async function start() {
   if (root.hasChildNodes()) hydrateRoot(root, app);
   else createRoot(root).render(app);
 }
-void start();
+void start().then(()=>{updateOfficeStatus();setInterval(updateOfficeStatus,60000)});
