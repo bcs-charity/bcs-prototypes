@@ -337,7 +337,7 @@ const payload = {
     ]},
     { label: 'More', href: 'resources.html', groups: [
       { label: 'Understanding grief', links: [['What to expect','what-to-expect-1.html'],['FAQs','faqs.html'],['Bereavement support','bereavement-support-1.html'],['About bereavement','about-bereavement.html'],['Stages of grief','the-stages-of-grief-1.html'],['Feeling up and down','feeling-so-up-and-down.html'],['Grief is universal','grief-is-universal.html']] },
-      { label: 'Help & resources', links: [['Visits & referrals','visits-and-referrals.html'],['Children’s visitors','childrens-visitors-1.html'],['Resources','resources.html'],['Video library','video-library-1.html'],['Advanced personal info','advanced-personal-info.html'],['Languages','languages.html']] },
+      { label: 'Help & resources', links: [['Visits & referrals','visits-and-referrals.html'],['Children’s visitors','childrens-visitors-1.html'],['Resources','resources.html'],['Download our leaflet','https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945'],['Video library','video-library-1.html'],['Advanced personal info','advanced-personal-info.html'],['Languages','languages.html']] },
       { label: 'Stories & feedback', links: [['Testimonials','testimonials-1.html'],['Feedback','bereavement-feedback-1.html'],['Our book','bereavement-care-book-1.html'],['Dangoor award','dangoor-award-ceremony.html']] },
     ]},
     { label: 'Search', href: 'search.html' },
