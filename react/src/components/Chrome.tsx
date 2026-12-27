@@ -134,7 +134,6 @@ export function Footer() {
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
-          <a href="index.html" aria-label="Bereavement Care and Support — home"><img className="footer-logo" src={LIVE_LOGO_SRC} alt="" width="343" height="150" loading="lazy" /></a>
           <p>Free, confidential bereavement support in Harrow and Hillingdon, with no time limit.</p>
           <p>{content.site.address}</p>
           <p><a href={content.site.phoneHref}>{content.site.phoneDisplay}</a><br /><a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
