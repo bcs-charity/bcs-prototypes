@@ -186,6 +186,7 @@ export function isExpiredHomepageSeasonalBlock(block: ContentBlock): boolean {
 export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
   if (page.slug === 'contact-us-1') return page.blocks.filter(b=>!/Download our leaflet PDF/i.test(b.html||''));
   if (page.slug === 'resources' && !page.blocks.some(b=>(b.html||'').includes('Download our leaflet'))) return [...page.blocks,{id:'resources-leaflet',type:'richText' as const,html:'<section class="band"><div class="wrap"><h2>Download our leaflet</h2><p>Share Bereavement Care information with someone who may need support.</p><p><a class="button" href="https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945" target="_blank" rel="noopener noreferrer">Download our leaflet</a></p></div></section>',locked:false,reviewStatus:'approved' as const}];
+  if (page.slug === 'faqs') return page.blocks.map(b=>({...b,html:openFaqs(b.html||'',page.slug)}));
   if (page.slug !== 'index') return page.blocks;
   // Dave asked for the improved twin homepage in the live site order:
   // hero, languages, open/closed, search, Listen, stats, routes,
@@ -240,6 +241,7 @@ const BLOCK_TYPES = new Set<BlockType>([
  * unique so React keys cannot collide with an existing section and swallow
  * the new one. Drafts are untouched — this only shapes the public copy.
  */
+export function openFaqs(html:string,slug:string){if(slug!=='faqs')return html;return html.replace(/<details(?![^>]*\bopen\b)/g,'<details open')}
 export function removeDuplicateCrisis(html:string,slug:string){if(slug!=='what-to-expect-1')return html;return html.replace(/<div class="crisis crisis-compact" role="region" aria-labelledby="crisis-h">[\s\S]*?<\/div>/,'')}
 export function rewriteOfficeStatus(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="hero-meta">Office open Monday, Wednesday and Thursday, 9am[^<]*<\/p>/,'<p class="hero-meta" data-office-status>We are currently closed. The office is open Monday, Wednesday and Thursday, 9am to 3pm. Call 020 8427 5720. Leave a message and someone will call you back. Email admin@bereavementcareandsupport.co.uk</p>')}
 export function rewriteChildrenPicture(html:string,slug:string){if(slug!=='index')return html;return html.split('https://new.bereavementcareandsupport.co.uk/assets/img/prod-childrenservice1.jpg').join('https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg')} 
@@ -259,7 +261,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteFormLogo(rewriteTrainingPicture(rewriteApiLink(rewriteBookPicture(rewriteChildrenPicture(rewriteStatsBanner(rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug),slug),slug),slug)),slug)) : '',
+      html: typeof block?.html === 'string' ? openFaqs(rewriteFormLogo(rewriteTrainingPicture(rewriteApiLink(rewriteBookPicture(rewriteChildrenPicture(rewriteStatsBanner(rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug),slug),slug),slug)),slug)),slug) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };
