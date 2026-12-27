@@ -816,3 +816,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-bridge-img{object-fit:contain!important;background:#fdfaf3!important}
 @media(max-width:700px){.bc-bridge-img{aspect-ratio:4/3!important;max-height:300px!important}}
 .donate-link,.mobile-actions a[href*="donate"]{background:#f2a900!important;border-color:#f2a900!important;color:#1d1d1b!important}
+.bc-bridge-sec{width:100%!important;max-width:var(--max)!important;margin-inline:auto!important}.bc-bridge-img{width:100%!important;max-width:100%!important;display:block!important}
