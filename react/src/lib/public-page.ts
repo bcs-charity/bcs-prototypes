@@ -214,7 +214,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     return 18;
   };
   return page.blocks
-    .filter((block) => !/Or browse support routes|Start where you are|journey-grid|stats-row/i.test(block.html || '') && !(block.html || '').trim().startsWith('<div class="bc-stats-banner"'))
+    .filter((block) => !/Or browse support routes|Start where you are|journey-grid|stats-row/i.test(block.html || ''))
     .map((block, index) => ({ block, index, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map(({ block }) => block);
@@ -237,7 +237,7 @@ const BLOCK_TYPES = new Set<BlockType>([
  */
 export function removeDuplicateCrisis(html:string,slug:string){if(slug!=='what-to-expect-1')return html;return html.replace(/<div class="crisis crisis-compact" role="region" aria-labelledby="crisis-h">[\s\S]*?<\/div>/,'')}
 export function rewriteOfficeStatus(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="hero-meta">Office open Monday, Wednesday and Thursday, 9am[^<]*<\/p>/,'<p class="hero-meta" data-office-status>We are currently closed. The office is open Monday, Wednesday and Thursday, 9am to 3pm. Call 020 8427 5720. Leave a message and someone will call you back. Email admin@bereavementcareandsupport.co.uk</p>')}
-export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')return html;html=html.replace(/<p class="eyebrow">Free[^<]*Confidential[^<]*No time limit<\/p>/,'');if(html.includes('bc-stats-banner'))return html;return html.replace('</section>',`</section><div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>`)}
+export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="eyebrow">Free[^<]*Confidential[^<]*No time limit<\/p>/,'')}
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
