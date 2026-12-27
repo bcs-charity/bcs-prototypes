@@ -20,8 +20,8 @@ for (const page of content.pages) {
   for (const form of page.forms) {
     const route = GOOGLE_FORM_ROUTES[form.id];
     if (route) {
-      check(form.mode === 'google-form-embed' && form.endpoint === null && form.googleFormUrl === route && form.proofPending === true, `${page.slug}: ${form.id} charity Google Form route/checking state is wrong`);
-      check(/signed-out access and notification arrival have not yet been confirmed/.test(form.lockedNotice), `${page.slug}: ${form.id} checking notice missing`);
+      check(form.mode === 'native' && form.endpoint === null && form.googleFormUrl === route && form.proofPending === true, `${page.slug}: ${form.id} native form route/checking state is wrong`);
+      check(/native Bereavement Care form is not yet proved end to end/.test(form.lockedNotice), `${page.slug}: ${form.id} checking notice missing`);
     } else {
       check(form.mode === 'simulated' && form.endpoint === null && !form.googleFormUrl, `${page.slug}: unrouted form is not simulated`);
     }
@@ -36,4 +36,4 @@ for (const required of ['116 123', '85258', '0800 1111', '020 8427 5720', '11570
   check(allText.includes(required) || JSON.stringify(content.site).includes(required), `missing ${required}`);
 }
 if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
-console.log(`Content validation passed: ${content.pages.length} pages, ${content.pages.reduce((n,p)=>n+p.blocks.length,0)} blocks, ${content.pages.reduce((n,p)=>n+p.forms.length,0)} forms (4 charity Google Forms checking, rest simulated)`);
+console.log(`Content validation passed: ${content.pages.length} pages, ${content.pages.reduce((n,p)=>n+p.blocks.length,0)} blocks, ${content.pages.reduce((n,p)=>n+p.forms.length,0)} forms (4 native forms checking with Google fallback links, rest simulated)`);

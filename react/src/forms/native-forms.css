@@ -1,0 +1,102 @@
+/* Native Bereavement Care forms: isolated from Dave's homepage styling. */
+.native-form {
+  background: #fff;
+  border: 1px solid var(--line, #d8e0d2);
+  border-radius: 24px;
+  box-shadow: var(--shadow-sm, 0 8px 28px rgb(31 61 43 / 0.08));
+  margin: 1.5rem auto;
+  max-width: 860px;
+  padding: clamp(1.15rem, 3vw, 2.2rem);
+}
+.native-form-note { margin-top: 0; }
+.native-form-field { margin-block: 1.25rem; }
+.native-form input:not([type='checkbox']):not([type='radio']),
+.native-form textarea,
+.native-form select {
+  background: #fff;
+  border: 2px solid #7d927f;
+  border-radius: 13px;
+  color: var(--ink, #213528);
+  font: inherit;
+  min-height: 54px;
+  padding: 0.78rem 0.95rem;
+  width: 100%;
+}
+.native-form textarea { min-height: 130px; resize: vertical; }
+.native-form input:focus,
+.native-form textarea:focus,
+.native-form select:focus,
+.native-form button:focus-visible,
+.native-form a:focus-visible {
+  outline: 3px solid #b7791f;
+  outline-offset: 2px;
+}
+.native-choice-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.native-choice {
+  align-items: flex-start;
+  border: 2px solid #c9d6c7;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  gap: 0.7rem;
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+}
+.native-choice input {
+  flex: 0 0 auto;
+  height: 24px;
+  margin-top: 0.1rem;
+  width: 24px;
+}
+.native-choice:has(input:checked) {
+  background: #eef5ea;
+  border-color: #3f6b4f;
+}
+.native-form-honeypot {
+  height: 1px;
+  left: -10000px;
+  overflow: hidden;
+  position: absolute;
+  top: auto;
+  width: 1px;
+}
+.native-form-submit {
+  min-height: 56px;
+  min-width: min(100%, 240px);
+}
+.native-form-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+.native-form-status { min-height: 1.5em; }
+.native-form-failure {
+  background: #fff5f4;
+  border: 3px solid var(--error, #b42318);
+  border-radius: 16px;
+  margin-block: 1rem;
+  padding: 1rem 1.2rem;
+}
+.native-form-failure h3 { color: var(--error, #b42318); margin-top: 0; }
+.native-form-success {
+  background: var(--sage, #eef5ea);
+  border: 2px solid var(--green-mid, #3f6b4f);
+}
+.native-form-fallback { margin-bottom: 0; }
+@media (max-width: 640px) {
+  .native-form {
+    border-radius: 18px;
+    margin-inline: 0;
+    padding: 1rem;
+  }
+  .native-choice-grid { grid-template-columns: minmax(0, 1fr); }
+  .native-form-submit { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .native-form *,
+  .native-form *::before,
+  .native-form *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

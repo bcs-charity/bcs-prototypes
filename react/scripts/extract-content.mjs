@@ -9,7 +9,7 @@ const outFile = path.resolve(root, '../src/content/pages.json');
 
 const decode = (s = '') => s.replace(/\s+/g, ' ').trim();
 const slugOf = (file) => file.replace(/\.html$/, '');
-const GOOGLE_FORM_CHECKING_NOTICE = 'Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.';
+const GOOGLE_FORM_CHECKING_NOTICE = 'Checking version: this native Bereavement Care form is not yet proved end to end. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit and see a confirmation reference.';
 const GOOGLE_FORM_ROUTES = {
   contact: { label: 'Contact form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform' },
   referral: { label: 'Child referral form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform' },
@@ -58,7 +58,7 @@ function formSchema($, form) {
     id,
     fields,
     submitLabel: decode($(form).find('button[type="submit"], button:not([type])').last().text()) || 'Send',
-    mode: route ? 'google-form-embed' : 'simulated',
+    mode: route ? 'native' : 'simulated',
     endpoint: null,
     googleFormUrl: route?.url || null,
     googleFormLabel: route?.label,

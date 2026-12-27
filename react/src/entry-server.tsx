@@ -6,6 +6,7 @@ import { Admin } from './components/Admin';
 import { PageView } from './components/Page';
 
 export { normalizeFormConfig, normalizePublishedPage } from './lib/public-page';
+export * from './lib/native-forms';
 
 const content = rawContent as SiteContent;
 export function render(slug: string) {

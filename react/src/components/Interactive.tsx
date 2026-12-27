@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { content } from '../content';
 import type { FormConfig } from '../content/types';
 import { publishedForm } from '../lib/cms-store';
+import { NativeForm } from '../forms/NativeForm';
+import { isNativeFormId } from '../lib/native-forms';
 
 export function SimulatedForm({ form: sourceForm, homepage = false }: { form: FormConfig; homepage?: boolean }) {
   const [form, setForm] = useState(sourceForm);
@@ -11,24 +13,10 @@ export function SimulatedForm({ form: sourceForm, homepage = false }: { form: Fo
   const summaryRef = useRef<HTMLDivElement>(null);
   useEffect(() => { setForm(publishedForm(sourceForm)); }, [sourceForm]);
 
-  if ((form.mode === 'google-form-embed' || form.mode === 'google-form-link') && form.googleFormUrl) {
-    const label = form.googleFormLabel || `${form.id.charAt(0).toUpperCase()}${form.id.slice(1)} form`;
-    const embedUrl = `${form.googleFormUrl}${form.googleFormUrl.includes('?') ? '&' : '?'}embedded=true`;
+  if (isNativeFormId(form.id)) {
     if (homepage) return (<div className="bc-home-contact-button"><p>You do not need to sign in. Just fill in the short form and press Submit.</p><p><a className="button" href="contact-us-1.html">Send us a message</a></p></div>);
-    return (
-      <div className="simulated-form google-form-embed" data-google-form={form.id} aria-describedby={`${form.id}-demo-note`}>
-        <p className="demo-note" id={`${form.id}-demo-note`}><strong>Demonstration/checking version:</strong> this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>. Your answers are sent only when you press Submit in the Google Form and see its confirmation.</p>
-        {introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: introHtml }} />}
-        {form.mode === 'google-form-embed' && (
-          <iframe className="google-form-frame" title={label} src={embedUrl} loading="lazy" />
-        )}
-        <div className="bc-form-logo"><img src="https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/blob-7461172.png/:/rs=h:134,cg:true,m/qt=q:95" alt="Bereavement Care and Support" /></div>
-        <p className="google-form-fallback">If the form does not load, or you prefer a separate page, <a href={form.googleFormUrl} target="_blank" rel="noopener noreferrer">open the {label.toLowerCase()} in a new tab<span className="sr-only"> (opens in a new tab)</span></a>.</p>
-        {form.closingHtml && <div className="form-closing" dangerouslySetInnerHTML={{ __html: form.closingHtml }} />}
-      </div>
-    );
+    return <NativeForm form={form} />;
   }
-
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);

@@ -160,13 +160,13 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   };
   for (const [file, formId] of Object.entries(formPages)) {
     const body = fs.readFileSync(path.join(out, file), 'utf8');
-    if (!body.includes(`data-google-form="${formId}"`)) regressions.push(`${file}: ${formId} Google Form embed missing`);
-    if (!body.includes(`${googleForms[formId]}?embedded=true`)) regressions.push(`${file}: ${formId} Google Form embed URL wrong`);
-    if (!body.includes(`href="${googleForms[formId]}"`)) regressions.push(`${file}: ${formId} Google Form direct link missing`);
-    if (!body.includes('signed-out access and notification arrival have not yet been confirmed')) regressions.push(`${file}: ${formId} checking caveat missing`);
+    if (!body.includes(`data-native-form="${formId}"`)) regressions.push(`${file}: ${formId} native form missing`);
+    if (body.includes(`${googleForms[formId]}?embedded=true`) || body.includes('docs.google.com/forms') && body.includes('<iframe')) regressions.push(`${file}: ${formId} Google Form embed returned`);
+    if (!body.includes(`href="${googleForms[formId]}"`)) regressions.push(`${file}: ${formId} Google Form fallback link missing`);
+    if (!body.includes('native Bereavement Care form is not yet proved end to end')) regressions.push(`${file}: ${formId} checking caveat missing`);
     if (body.includes('this form does not send anything yet')) regressions.push(`${file}: ${formId} stale simulated wording returned`);
   }
-  if (!adminJs.includes('Signed-out access and notification arrival are not yet proved')) regressions.push('CMS forms checking caveat missing');
+  if (!adminJs.includes('not proved until the charity Apps Script endpoint is deployed')) regressions.push('CMS native forms checking caveat missing');
   if (regressions.length) { console.error(regressions.join('\n')); process.exit(1); }
   console.log('CMS/desktop regression checks passed');
 }

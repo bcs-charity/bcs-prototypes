@@ -120,15 +120,15 @@ console.log('Winston wording test passed: checked merger wording restored');
 const staleContact = structuredClone(home); staleContact.slug='contact-us-1';
 staleContact.forms = staleContact.forms.map((form) => ({ ...form, mode:'simulated', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/WRONG/viewform', proofPending:false, lockedNotice:'Demonstration version: this form does not send anything yet.', introHtml:'<p class="sim-demo-note">Demonstration version: this form does not send anything yet.</p>' }));
 const normalizedContact = normalizePublishedPage(staleContact, 'contact-us-1');
-if (normalizedContact.forms[0].mode !== 'google-form-embed' || normalizedContact.forms[0].googleFormUrl !== 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform' || normalizedContact.forms[0].proofPending !== true) { console.error('stale simulated/wrong-URL contact form not canonicalised'); process.exit(1); }
+if (normalizedContact.forms[0].mode !== 'native' || normalizedContact.forms[0].googleFormUrl !== 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform' || normalizedContact.forms[0].proofPending !== true) { console.error('stale simulated/wrong-URL contact form not canonicalised'); process.exit(1); }
 const contactHtml = renderPage(normalizedContact);
-for (const required of ['data-google-form="contact"', 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform?embedded=true', 'href="https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform"', 'signed-out access and notification arrival have not yet been confirmed']) {
+for (const required of ['data-native-form="contact"', 'href="https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform"', 'native Bereavement Care form is not yet proved end to end', 'name="Message"']) {
   if (!contactHtml.includes(required)) { console.error(`routed contact render missing: ${required}`); process.exit(1); }
 }
-if (contactHtml.includes('this form does not send anything yet')) { console.error('stale simulated contact wording rendered'); process.exit(1); }
+if (contactHtml.includes('this form does not send anything yet') || contactHtml.includes('?embedded=true')) { console.error('stale simulated/Google embed contact wording rendered'); process.exit(1); }
 const volunteer = normalizeFormConfig({ id:'volunteer', fields:[], submitLabel:'Send', mode:'google-form-embed', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform', proofPending:true, lockedNotice:'x' });
 if (volunteer.mode !== 'simulated' || volunteer.googleFormUrl !== null || volunteer.proofPending !== false) { console.error('unrouted volunteer form must stay simulated'); process.exit(1); }
-console.log('Google Forms test passed: stale contact canonicalised to charity embed with checking caveat; volunteer stays simulated');
+console.log('Native forms test passed: stale contact canonicalised to native form with Google fallback link and checking caveat; volunteer stays simulated');
 
 const expectPage = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/what-to-expect-1.json'), 'utf8'));
 const strippedWizard = structuredClone(expectPage);

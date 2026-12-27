@@ -1,6 +1,9 @@
 import type { BlockType, ContentBlock, FormConfig, PageContent } from '../content/types';
+import { NATIVE_FORM_CHECKING_NOTICE } from './native-forms';
 
-export const GOOGLE_FORM_CHECKING_NOTICE = 'Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.';
+export { NATIVE_FORM_CHECKING_NOTICE };
+
+export const GOOGLE_FORM_CHECKING_NOTICE = NATIVE_FORM_CHECKING_NOTICE;
 export const GOOGLE_FORM_ROUTES: Record<string, { label: string; url: string }> = {
   contact: { label: 'Contact form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform' },
   referral: { label: 'Child referral form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform' },
@@ -9,12 +12,13 @@ export const GOOGLE_FORM_ROUTES: Record<string, { label: string; url: string }> 
 };
 
 /**
- * Four charity Workspace Google Forms are routed form-by-form. Signed-out
- * access and notification inbox arrival are not yet proved, so the
- * demonstration/checking wording stays and no form is claimed fully proved.
- * Canonicalise every stale CMS/local copy: an old simulated config, a wrong
- * URL, or a removed checking notice cannot override the charity route.
- * Volunteer/membership have no charity form yet and stay simulated.
+ * Four forms now render natively in the improved twin. The charity Google
+ * Forms remain fallback links only until the native Apps Script endpoint is
+ * deployed by Dave/Beans and admin inbox arrival is proved form by form.
+ * Canonicalise every stale CMS/local copy: an old simulated config, a Google
+ * embed, a wrong fallback URL, or removed checking wording cannot override
+ * the native route. Volunteer/membership have no rendered form config and
+ * stay simulated if a stale copy invents one.
  */
 export function normalizeFormConfig<T extends FormConfig>(form: T): T {
   const route = GOOGLE_FORM_ROUTES[form?.id];
@@ -24,12 +28,12 @@ export function normalizeFormConfig<T extends FormConfig>(form: T): T {
     ...form,
     introHtml: stripStaleDemoNote(form.introHtml),
     closingHtml: stripStaleDemoNote(form.closingHtml),
-    mode: 'google-form-embed',
+    mode: 'native',
     endpoint: null,
     googleFormUrl: route.url,
     googleFormLabel: route.label,
     proofPending: true,
-    lockedNotice: GOOGLE_FORM_CHECKING_NOTICE,
+    lockedNotice: NATIVE_FORM_CHECKING_NOTICE,
   };
 }
 
