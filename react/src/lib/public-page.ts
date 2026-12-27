@@ -234,6 +234,7 @@ const BLOCK_TYPES = new Set<BlockType>([
  * unique so React keys cannot collide with an existing section and swallow
  * the new one. Drafts are untouched — this only shapes the public copy.
  */
+export function removeDuplicateCrisis(html:string,slug:string){if(slug!=='what-to-expect-1')return html;return html.replace(/<div class="crisis crisis-compact" role="region" aria-labelledby="crisis-h">[\s\S]*?<\/div>/,'')}
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
@@ -245,7 +246,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))) : '',
+      html: typeof block?.html === 'string' ? removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };
