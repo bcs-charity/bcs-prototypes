@@ -770,3 +770,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .panel:hover,.panel:active,.card:hover,.card:active,a.card:hover,.button:hover,.btn:hover,.pbtn:hover{transform:none!important}
 
 .bc-form-logo{text-align:center;margin:1rem auto}.bc-form-logo img{max-width:min(320px,80vw);height:auto}
+*:hover,*:active{transform:none!important}
+.bc-stats-track,.language-wheel-pill,.bc-search-btn,.video-play{transform:revert!important}
