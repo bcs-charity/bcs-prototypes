@@ -126,6 +126,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   }
   if (home.indexOf('language-wheel-section') > home.indexOf('Start where you are')) regressions.push('language wheel is not near top of homepage');
   if (!fs.existsSync(path.join(out, 'hands-heart-glass.webp'))) regressions.push('accepted glass-heart image missing from output');
+  if (home.includes('Forms do not send')) regressions.push('homepage still says forms do not send');
   if (fs.existsSync(path.join(out, 'hands-heart-original.jpg'))) regressions.push('wrong solid-heart image still in output');
   if (home.includes('hands-heart-original.jpg')) regressions.push('homepage still references wrong solid-heart image');
   const dropInHtml = fs.readFileSync(path.join(out, 'drop-in-support-groups.html'), 'utf8');

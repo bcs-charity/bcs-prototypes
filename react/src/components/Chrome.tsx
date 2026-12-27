@@ -44,7 +44,7 @@ export function Header({ slug }: { slug: string }) {
     <header className="site-header">
       <div className="utility-bar">
         <div className="shell utility-inner">
-          <span className="prototype-note">Improved prototype — not live · Forms do not send</span>
+          <span className="prototype-note">Improved prototype — not live · Forms checking</span>
           <a href={content.site.phoneHref}>☎ {content.site.phoneDisplay}</a>
           <span className="utility-hours">Mon, Wed &amp; Thu, 9am–3pm</span>
           <span className="utility-spacer" />
@@ -185,7 +185,7 @@ export function CookieNotice() {
   const choose = (choice: string) => { localStorage.setItem('bcs-react-cookie-choice', choice); setVisible(false); };
   return (
     <div className="cookie-notice" role="region" aria-label="Cookie notice">
-      <div><h2>Cookies</h2><p>This prototype only remembers your cookie choice and any CMS drafts on this device. Demonstration forms do not send anything.</p></div>
+      <div><h2>Cookies</h2><p>This prototype only remembers your cookie choice and any CMS drafts on this device. Charity Google Forms are connected for checking; signed-out access and notification arrival are not yet confirmed.</p></div>
       <div className="cookie-actions">
         <button type="button" onClick={() => choose('accept')}>Accept</button>
         <button type="button" onClick={() => choose('essential')}>Essential only</button>
