@@ -770,7 +770,7 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .panel:hover,.panel:active,.card:hover,.card:active,a.card:hover,.button:hover,.btn:hover,.pbtn:hover{transform:none!important}
 
 .bc-form-logo{text-align:center;margin:1rem auto}.bc-form-logo img{max-width:min(320px,80vw);height:auto}
-.bc-stats-track,.language-wheel-pill,.bc-search-btn,.video-play{transform:revert!important}
+.bc-search-btn,.video-play{transform:revert!important}
 @media(max-width:760px){.header-main{padding-block:.25rem!important}.brand img{width:190px!important;height:auto!important}.menu-button{min-height:40px!important;padding:.4rem .8rem!important}.mobile-actions{padding:.35rem .6rem!important}.mobile-actions a{min-height:42px!important;padding:.45rem .8rem!important}}
 @media(max-width:760px){.site-header{top:-132px!important}}
 
@@ -792,3 +792,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-stats-track{display:flex!important;width:max-content!important;min-width:1200px!important}
 .bc-stats-track span{flex:0 0 auto!important}
 @media (prefers-reduced-motion:reduce){.bc-stats-track{animation:bcStatsMove2 18s linear infinite!important}}
+.language-wheel-pill{transform:translate(-50%,-50%)!important}
+@media(max-width:760px){.language-wheel{width:min(92vw,430px)!important;margin-inline:auto!important}.language-wheel-pill{min-width:5.2rem!important;padding:.5rem .6rem!important}}
