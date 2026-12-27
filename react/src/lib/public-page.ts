@@ -206,7 +206,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     
     if (/Grief at Christmas|Other support over/i.test(html)) return 8;
     if (/Future events/i.test(html)) return 9;
-    if (/Children and young people/i.test(html)) return 10;
+    if (/Children and young people/i.test(html)) return 2.5;
     if (/bc-bridge/i.test(html)) return 11;
     if (/About Bereavement Care/i.test(html)) return 12;
     if (/bc-quote|When loss touches your life/i.test(html)) return 13;
