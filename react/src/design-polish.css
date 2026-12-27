@@ -764,3 +764,6 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-fund-img{width:min(209px,42vw)!important;aspect-ratio:209/100!important}
 
 .bc-live-footer{text-align:center!important;padding:1.4rem 0 1.8rem!important}.bc-live-footer p{margin:.45rem auto!important;max-width:760px!important}.bc-live-footer nav{display:flex!important;flex-direction:column!important;gap:.65rem!important;margin:1.2rem 0!important;font-weight:800!important;letter-spacing:.02em!important}.bc-live-footer nav a{text-decoration:none!important}.bc-footer-urgent{font-size:.95rem!important}
+/* Standard button Dave 27 Dec 2026 */
+.button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,.bc-pill-btn,button[type="submit"],.donate-link,.hero-actions a,.bc-search-btn{background:#14532d!important;color:#fff!important;border:2px solid #14532d!important;border-radius:999px!important;font-weight:700!important;text-decoration:none!important}
+.button:hover,.btn:hover,.pbtn:hover,.bcbtn:hover,.bc-gethelp-btn:hover,.wide-btn:hover,.bc-pill-btn:hover,button[type="submit"]:hover,.donate-link:hover,.hero-actions a:hover,.bc-search-btn:hover{background:#0f4023!important;color:#fff!important;border-color:#0f4023!important}
