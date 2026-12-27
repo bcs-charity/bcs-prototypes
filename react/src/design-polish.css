@@ -810,3 +810,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-live-footer .shell>p{margin:.35rem 0!important;line-height:1.4!important}.bc-live-footer nav{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:.35rem .8rem!important;margin:.7rem 0!important;line-height:1.35!important}.bc-live-footer nav a{margin:0!important;padding:0!important}
 @media(max-width:700px){.prod-hero img,.page-hero img{max-height:240px!important;object-fit:cover!important}}
 @media(max-width:700px){.bc-gap-panel .bc-box-img,.bc-help-img{aspect-ratio:16/10!important;max-height:220px!important;object-fit:cover!important}.bc-gap-panel{padding:.9rem!important}}
+.bc-live-footer nav{flex-direction:row!important;row-gap:.25rem!important}.bc-live-footer nav a{line-height:1.25!important;min-height:0!important}
