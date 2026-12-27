@@ -784,3 +784,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-stats-track{animation:bc-stats-move 18s linear infinite!important;animation-play-state:running!important}
 .bc-stats-track:hover,.bc-stats-track:active{transform:translateX(0)}
 @keyframes bc-stats-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bc-stats-banner{max-width:min(92vw,560px)!important;margin-inline:auto!important;padding:.45rem .8rem!important;font-size:.92rem!important}
