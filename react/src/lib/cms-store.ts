@@ -26,7 +26,7 @@ export function publishedPage(page: PageContent): PageContent {
 }
 export function publishedNavigation(): NavItem[] {
   if (typeof window === 'undefined') return content.navigation;
-  return loadCmsState().navigationPublished || content.navigation;
+  const nav=loadCmsState().navigationPublished || content.navigation; const rename:Record<string,string>={'Get help':'Get help for you','Children':'Children and young people','Groups':'Drop-in groups'}; return nav.map((item:any)=>({...item,label:rename[item.label]||item.label}));
 }
 export function publishedLanguages(): LanguageContent[] {
   if (typeof window === 'undefined') return content.languages;
