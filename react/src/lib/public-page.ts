@@ -185,12 +185,36 @@ export function isExpiredHomepageSeasonalBlock(block: ContentBlock): boolean {
 
 export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
   if (page.slug !== 'index') return page.blocks;
-  const languageIndex = page.blocks.findIndex((block) => block.type === 'languageGrid');
-  if (languageIndex <= 1) return page.blocks;
-  const blocks = [...page.blocks];
-  const [language] = blocks.splice(languageIndex, 1);
-  blocks.splice(1, 0, language);
-  return blocks;
+  // Dave asked for the improved twin homepage in the live site order:
+  // hero, languages, open/closed, search, Listen, stats, routes,
+  // Get help/Drop-in/Donate, Christmas/events, Children, bridge, About,
+  // bench quote, Remembered, Join, Contact, funder.
+  const rank = (block: ContentBlock): number => {
+    const html = block.html || '';
+    if (block.type === 'hero') return 0;
+    if (block.type === 'languageGrid') return 1;
+    if (/bc-status|We are currently closed|We are currently open/i.test(html)) return 2;
+    if (/bc-search-panel|bc-search-img/i.test(html)) return 3;
+    if (/bc-listen/i.test(html)) return 4;
+    if (/stats-row|Founded 1981/i.test(html)) return 5;
+    if (/Start where you are|journey-grid/i.test(html)) return 6;
+    if (/Get help in 3 taps/i.test(html)) return 7;
+    if (/Grief at Christmas|Other support over/i.test(html)) return 8;
+    if (/Future events/i.test(html)) return 9;
+    if (/Children and young people/i.test(html)) return 10;
+    if (/bc-bridge/i.test(html)) return 11;
+    if (/About Bereavement Care/i.test(html)) return 12;
+    if (/bc-quote|When loss touches your life/i.test(html)) return 13;
+    if (/Remembered podcasts/i.test(html)) return 14;
+    if (/Join our team/i.test(html)) return 15;
+    if (block.type === 'form' || /Contact us/i.test(html)) return 16;
+    if (/bc-fund|National Lottery Community Fund/i.test(html)) return 17;
+    return 18;
+  };
+  return page.blocks
+    .map((block, index) => ({ block, index, rank: rank(block) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ block }) => block);
 }
 
 const BLOCK_TYPES = new Set<BlockType>([
