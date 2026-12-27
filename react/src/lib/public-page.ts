@@ -214,7 +214,9 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     if (/bc-fund|National Lottery Community Fund/i.test(html)) return 17;
     return 18;
   };
-  return page.blocks
+  const withTrust = page.blocks.some(b=>(b.html||'').includes('bc-trust-line')) ? page.blocks : [{id:'index-trust-line',type:'richText' as const,html:'<p class="bc-trust-line">Free · Confidential · Harrow and Hillingdon · Since 1981</p>',locked:false,reviewStatus:'approved' as const},...page.blocks];
+  const withStats = withTrust.some(b=>(b.html||'').includes('bc-stats-banner')) ? withTrust : [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...withTrust];
+  return withStats
     .filter((block) => !/Or browse support routes|Start where you are|journey-grid|stats-row/i.test(block.html || ''))
     .map((block, index) => ({ block, index, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
