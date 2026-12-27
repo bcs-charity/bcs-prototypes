@@ -197,8 +197,8 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     if (/bc-search-panel|bc-search-img/i.test(html)) return 3;
     if (/bc-listen/i.test(html)) return 4;
     if (/stats-row|Founded 1981/i.test(html)) return 5;
-    if (/Start where you are|journey-grid/i.test(html)) return 6;
-    if (/Get help in 3 taps/i.test(html)) return 7;
+    if (/Start where you are|Or browse support routes|journey-grid/i.test(html)) return 7;
+    if (/Get help in 3 taps/i.test(html)) return 6;
     if (/Grief at Christmas|Other support over/i.test(html)) return 8;
     if (/Future events/i.test(html)) return 9;
     if (/Children and young people/i.test(html)) return 10;
