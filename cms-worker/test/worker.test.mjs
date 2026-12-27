@@ -140,3 +140,18 @@ test('routed form checking notice passes legacy locked registry', () => {
   const doc = { navigation:[{href:'safeguarding-policies.html'}], forms:{contact:{lockedNotice:GOOGLE_FORM_CHECKING_NOTICE,fields:[]}}, languages:[] };
   assert.equal(validateLocked('site', doc, locked).length, 0);
 });
+
+test('safe buttons kept, dangerous button attrs stripped', () => {
+  const out = sanitizeHtml('<button type="submit" class="bcs-wiz-choice" data-wiz-choice="grieving" onclick="x()" formaction="https://evil.example">Me</button>');
+  assert.match(out, /<button type="button" class="bcs-wiz-choice" data-wiz-choice="grieving">Me<\/button>/);
+  assert.doesNotMatch(out, /onclick|formaction|evil/);
+});
+
+test('stripped Get help wizard choices restored', () => {
+  const stripped = '<section><div class="bcs-wiz" data-wizard="get-help"><p>Step 1 of 3</p><section data-wiz-step="1"><h2>Who is this for?</h2></section></div><p class="bcs-wiz-note">note</p></section>';
+  const out = sanitizeDoc({ blocks:[{ html: stripped }] });
+  assert.equal((out.blocks[0].html.match(/data-wiz-choice=/g) || []).length, 6);
+  assert.match(out.blocks[0].html, /data-wiz-back/);
+  assert.match(out.blocks[0].html, /data-wiz-again/);
+  assert.match(out.blocks[0].html, /bcs-wiz-note/);
+});

@@ -129,3 +129,14 @@ if (contactHtml.includes('this form does not send anything yet')) { console.erro
 const volunteer = normalizeFormConfig({ id:'volunteer', fields:[], submitLabel:'Send', mode:'google-form-embed', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform', proofPending:true, lockedNotice:'x' });
 if (volunteer.mode !== 'simulated' || volunteer.googleFormUrl !== null || volunteer.proofPending !== false) { console.error('unrouted volunteer form must stay simulated'); process.exit(1); }
 console.log('Google Forms test passed: stale contact canonicalised to charity embed with checking caveat; volunteer stays simulated');
+
+const expectPage = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/what-to-expect-1.json'), 'utf8'));
+const strippedWizard = structuredClone(expectPage);
+strippedWizard.blocks = strippedWizard.blocks.map((block) => ({ ...block, html: block.html.replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, '') }));
+if (JSON.stringify(strippedWizard).includes('data-wiz-choice')) { console.error('test setup failed: choices not stripped'); process.exit(1); }
+const wizardHtml = renderPage(normalizePublishedPage(strippedWizard, 'what-to-expect-1'));
+for (const required of ['Step 1 of 3', 'data-wiz-choice="grieving"', 'data-wiz-back', 'data-wiz-again']) {
+  if (!wizardHtml.includes(required)) { console.error(`Get help wizard not restored: ${required}`); process.exit(1); }
+}
+if ((wizardHtml.match(/data-wiz-choice=/g) || []).length !== 6) { console.error('Get help wizard choice count not restored to 6'); process.exit(1); }
+console.log('Get help wizard test passed: stripped Step 1 choices restored by normaliser');
