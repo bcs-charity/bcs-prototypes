@@ -139,6 +139,7 @@ export function Footer() {
         <nav aria-label="Footer">
           <a href="index.html">HOME</a>
           <a href="https://bit.ly/bereavement-care" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO</a>
+          <a href="https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945" target="_blank" rel="noopener noreferrer">DOWNLOAD OUR LEAFLET</a>
           <a href="privacy-policy.html">PRIVACY POLICY</a>
           <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
           <a href="faqs.html">FAQS</a>
