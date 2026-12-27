@@ -184,6 +184,8 @@ export function isExpiredHomepageSeasonalBlock(block: ContentBlock): boolean {
 }
 
 export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
+  if (page.slug === 'contact-us-1') return page.blocks.filter(b=>!/Download our leaflet PDF/i.test(b.html||''));
+  if (page.slug === 'resources' && !page.blocks.some(b=>(b.html||'').includes('Download our leaflet'))) return [...page.blocks,{id:'resources-leaflet',type:'richText' as const,html:'<section class="band"><div class="wrap"><h2>Download our leaflet</h2><p>Share Bereavement Care information with someone who may need support.</p><p><a class="button" href="https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945" target="_blank" rel="noopener noreferrer">Download our leaflet</a></p></div></section>',locked:false,reviewStatus:'approved' as const}];
   if (page.slug !== 'index') return page.blocks;
   // Dave asked for the improved twin homepage in the live site order:
   // hero, languages, open/closed, search, Listen, stats, routes,
@@ -249,7 +251,7 @@ export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')re
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
-  const blocks: ContentBlock[] = doc.blocks.filter((block) => slug !== 'index' || (!isExpiredHomepageSeasonalBlock(block as ContentBlock) && !(block.html||'').includes('bc-status'))).map((block, index) => {
+  const blocks: ContentBlock[] = doc.blocks.filter((block) => !(slug==='contact-us-1' && /Download our leaflet PDF/i.test(block.html||'')) && (slug !== 'index' || (!isExpiredHomepageSeasonalBlock(block as ContentBlock) && !(block.html||'').includes('bc-status')))).map((block, index) => {
     let id = typeof block?.id === 'string' && block.id.trim() ? block.id : `${slug}-block-${index + 1}`;
     if (seen.has(id)) id = `${id}-${index + 1}`;
     seen.add(id);
@@ -266,7 +268,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
   const insertStatsBanner = slug==='index' && !insertTrustLine.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...insertTrustLine] : insertTrustLine;
   return {
     ...doc,
-    blocks: orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }),
+    blocks: slug==='resources' && !insertStatsBanner.some(b=>(b.html||'').includes('Download our leaflet')) ? [...orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }), {id:'resources-leaflet',type:'richText' as const,html:'<section class="band"><div class="wrap"><h2>Download our leaflet</h2><p>Share Bereavement Care information with someone who may need support.</p><p><a class="button" href="https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945" target="_blank" rel="noopener noreferrer">Download our leaflet</a></p></div></section>',locked:false,reviewStatus:'approved' as const}] : orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }),
     forms: Array.isArray(doc.forms) ? doc.forms.map((form) => normalizeFormConfig(form)) : [],
     media: Array.isArray(doc.media) ? doc.media.map((m, index) => ({ ...m, src: typeof m?.src === 'string' ? (slug === 'index' && index === 0 ? rewriteHomepageHands(rewriteChristmasAsset(m.src)) : rewriteChristmasAsset(m.src)) : m?.src })) : [],
   };
