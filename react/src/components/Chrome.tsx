@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LIVE_LOGO_SRC } from '../lib/live-logo';
 import { content } from '../content';
-import { publishedLanguages, publishedNavigation } from '../lib/cms-store';
+import { publishedNavigation } from '../lib/cms-store';
 
 const currentFor = (slug: string) => {
   if (['how-we-can-help-you','what-to-expect-1','visits-and-referrals','childrens-visitors-1'].includes(slug)) return 'Get help';
