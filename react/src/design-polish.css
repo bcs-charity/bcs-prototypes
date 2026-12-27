@@ -800,3 +800,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 @media(max-width:760px){.content-block>section,.content-block>.band,.content-block>.psec{padding-block:1.6rem!important}}
 
 .bc-trust-line{text-align:center;font-weight:700;color:#14532d;margin:.35rem auto .1rem;padding:0 1rem;font-size:1rem}
+@media(max-width:700px){.bc-listen img{aspect-ratio:16/9!important;max-height:190px!important}.bc-listen{gap:.7rem!important}}
