@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LIVE_LOGO_SRC } from '../lib/live-logo';
 import { content } from '../content';
 import { publishedLanguages, publishedNavigation } from '../lib/cms-store';
 
@@ -56,7 +57,7 @@ export function Header({ slug }: { slug: string }) {
       </div>
       <div className="shell header-main">
         <a className="brand" href="index.html" aria-label="Bereavement Care and Support — home">
-          <img src="./bcs-logo.svg" alt="Bereavement Care and Support" width="360" height="90" />
+          <img src={LIVE_LOGO_SRC} alt="Bereavement Care and Support" width="343" height="150" />
         </a>
         <button ref={menuButton} className="menu-button" type="button" aria-expanded={mobileOpen} aria-controls="primary-nav" onClick={() => setMobileOpen(true)}>
           Menu <span aria-hidden="true">☰</span>
@@ -133,7 +134,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
-          <a href="index.html" aria-label="Bereavement Care and Support — home"><img className="footer-logo" src="./bcs-logo-cream.svg" alt="" width="360" height="90" loading="lazy" /></a>
+          <a href="index.html" aria-label="Bereavement Care and Support — home"><img className="footer-logo" src={LIVE_LOGO_SRC} alt="" width="343" height="150" loading="lazy" /></a>
           <p>Free, confidential bereavement support in Harrow and Hillingdon, with no time limit.</p>
           <p>{content.site.address}</p>
           <p><a href={content.site.phoneHref}>{content.site.phoneDisplay}</a><br /><a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
