@@ -197,7 +197,8 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     if (/bc-status|We are currently closed|We are currently open/i.test(html)) return 3;
     if (/bc-search-panel|bc-search-img/i.test(html)) return 4;
     if (/bc-listen/i.test(html)) return 5;
-    if (/stats-row|Founded 1981/i.test(html)) return 6;
+    if (/bc-stats-banner/i.test(html)) return 0.5;
+    if (/stats-row/i.test(html)) return 6;
     if (/Start where you are|Or browse support routes|journey-grid/i.test(html)) return 7;
     
     if (/Grief at Christmas|Other support over/i.test(html)) return 8;
@@ -213,7 +214,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     return 18;
   };
   return page.blocks
-    .filter((block) => !/Or browse support routes|Start where you are|journey-grid/i.test(block.html || ''))
+    .filter((block) => !/Or browse support routes|Start where you are|journey-grid|stats-row/i.test(block.html || ''))
     .map((block, index) => ({ block, index, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map(({ block }) => block);
