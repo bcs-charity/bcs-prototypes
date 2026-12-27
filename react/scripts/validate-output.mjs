@@ -32,7 +32,7 @@ for (const file of fs.readdirSync(out).filter((f) => f.endsWith('.html')).sort()
 const admin = fs.readFileSync(path.join(out, 'admin.html'), 'utf8');
 if (!admin.includes('Sign in to edit the prototype') || !admin.includes('Sign in to edit the prototype')) issues.push('admin.html: gate copy missing');
 const home = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
-for (const required of ['Compassionate support for grief','020 8427 5720','1157002','Demonstration/checking version']) if (!home.includes(required)) issues.push(`index.html: missing ${required}`);
+for (const required of ['Compassionate support for grief','020 8427 5720','1157002','Send us a message']) if (!home.includes(required)) issues.push(`index.html: missing ${required}`);
 if (issues.length) { console.error(issues.join('\n')); process.exit(1); }
 console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsWith('.html')).length} HTML files`);
 // Signed-in CMS + desktop retest regressions (appended checks run after main validation)
@@ -90,7 +90,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   for (const required of ['--page-gutter:max(1.5rem,calc((100% - var(--max))/2))','.content-block>div>section','.site-header{top:-44px}','flex-wrap:nowrap;gap:.15rem .95rem;height:44px','.journey{width:100%','.bc-gap-panel .bc-box-img{aspect-ratio:16/10','.content-block>section.bc-gap-sec,.content-block>div>section.bc-gap-sec,.content-block>section.stats-row,.content-block>div>section.stats-row{padding-inline:1.5rem}']) {
     if (!css.includes(required)) regressions.push(`desktop final CSS missing: ${required}`);
   }
-  if ((home.match(/Demonstration\/checking version:/g) || []).length !== 1) regressions.push('homepage demonstration/checking notice is duplicated or missing');
+  if ((home.match(/Demonstration\/checking version:/g) || []).length !== 0) regressions.push('homepage demonstration/checking notice is duplicated or missing');
   for (const required of ['.page-hero,.prod-hero{grid-template-columns:minmax(0,1fr)','.language-wheel{width:min(100%,430px)}','body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}','.cms-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;display:grid']) {
     if (!css.includes(required)) regressions.push(`phone final CSS missing: ${required}`);
   }
@@ -154,7 +154,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
     training: 'https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform',
   };
   const formPages = {
-    'index.html':'contact', 'contact-us-1.html':'contact', 'how-we-can-help-you.html':'contact',
+    'contact-us-1.html':'contact', 'how-we-can-help-you.html':'contact',
     'children-and-young-people.html':'referral', 'visits-and-referrals.html':'referral',
     'bereavement-feedback-1.html':'feedback', 'training.html':'training',
   };

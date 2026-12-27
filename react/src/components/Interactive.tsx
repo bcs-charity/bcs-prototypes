@@ -3,7 +3,7 @@ import { content } from '../content';
 import type { FormConfig } from '../content/types';
 import { publishedForm } from '../lib/cms-store';
 
-export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
+export function SimulatedForm({ form: sourceForm, homepage = false }: { form: FormConfig; homepage?: boolean }) {
   const [form, setForm] = useState(sourceForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
@@ -14,6 +14,7 @@ export function SimulatedForm({ form: sourceForm }: { form: FormConfig }) {
   if ((form.mode === 'google-form-embed' || form.mode === 'google-form-link') && form.googleFormUrl) {
     const label = form.googleFormLabel || `${form.id.charAt(0).toUpperCase()}${form.id.slice(1)} form`;
     const embedUrl = `${form.googleFormUrl}${form.googleFormUrl.includes('?') ? '&' : '?'}embedded=true`;
+    if (homepage) return (<div className="bc-home-contact-button"><p>You do not need to sign in. Just fill in the short form and press Submit.</p><p><a className="button" href="contact-us-1.html">Send us a message</a></p></div>);
     return (
       <div className="simulated-form google-form-embed" data-google-form={form.id} aria-describedby={`${form.id}-demo-note`}>
         <p className="demo-note" id={`${form.id}-demo-note`}><strong>Demonstration/checking version:</strong> this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>. Your answers are sent only when you press Submit in the Google Form and see its confirmation.</p>

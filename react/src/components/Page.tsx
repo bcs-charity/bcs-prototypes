@@ -145,7 +145,7 @@ function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; 
   for (let i = 0; i < parts.length; i += 3) {
     if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: parts[i] }} />);
     const formIndex = Number(parts[i + 2]);
-    if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} />);
+    if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} homepage={page.slug==='index'} />);
   }
   return (
     <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
