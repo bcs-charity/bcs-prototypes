@@ -820,3 +820,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .donate-link,.mobile-actions a[href*="donate"]{background:#14532d!important;border-color:#14532d!important;color:#fff!important}.site-footer{background:#14532d!important;color:#fff!important}.site-footer *{color:#fff!important}.site-footer a{color:#fff!important}
 .site-footer{background:#fdf6e3!important;color:#1d1d1b!important}.site-footer *{color:#1d1d1b!important}.site-footer a{color:#14532d!important}
 .site-footer{background:#fdfaf3!important}.donate-link,.mobile-actions a[href*="donate"]{background:#fdfaf3!important;border-color:#14532d!important;color:#14532d!important}
+.site-footer{background:linear-gradient(145deg,#f8f0dd,#f1e7cf)!important}.donate-link,.mobile-actions a[href*="donate"]{background:linear-gradient(145deg,#f8f0dd,#f1e7cf)!important;border-color:#14532d!important;color:#14532d!important}
