@@ -1,4 +1,38 @@
-import type { BlockType, ContentBlock, PageContent } from '../content/types';
+import type { BlockType, ContentBlock, FormConfig, PageContent } from '../content/types';
+
+export const GOOGLE_FORM_CHECKING_NOTICE = 'Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.';
+export const GOOGLE_FORM_ROUTES: Record<string, { label: string; url: string }> = {
+  contact: { label: 'Contact form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform' },
+  referral: { label: 'Child referral form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform' },
+  feedback: { label: 'Feedback form', url: 'https://docs.google.com/forms/d/e/1FAIpQLScH8hVuu42qz_x9NF01-ByldNnmAaY8ZCmMrkLcm6fNjQV-eg/viewform' },
+  training: { label: 'Training enquiry form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform' },
+};
+
+/**
+ * Four charity Workspace Google Forms are routed form-by-form. Signed-out
+ * access and notification inbox arrival are not yet proved, so the
+ * demonstration/checking wording stays and no form is claimed fully proved.
+ * Canonicalise every stale CMS/local copy: an old simulated config, a wrong
+ * URL, or a removed checking notice cannot override the charity route.
+ * Volunteer/membership have no charity form yet and stay simulated.
+ */
+export function normalizeFormConfig<T extends FormConfig>(form: T): T {
+  const route = GOOGLE_FORM_ROUTES[form?.id];
+  if (!route) return { ...form, mode: 'simulated', endpoint: null, googleFormUrl: null, proofPending: false };
+  const stripStaleDemoNote = (html?: string) => html?.replace(/<p[^>]*class="[^"]*sim-demo-note[^"]*"[^>]*>[\s\S]*?<\/p>/gi, '').trim();
+  return {
+    ...form,
+    introHtml: stripStaleDemoNote(form.introHtml),
+    closingHtml: stripStaleDemoNote(form.closingHtml),
+    mode: 'google-form-embed',
+    endpoint: null,
+    googleFormUrl: route.url,
+    googleFormLabel: route.label,
+    proofPending: true,
+    lockedNotice: GOOGLE_FORM_CHECKING_NOTICE,
+  };
+}
+
 
 /**
  * The old Christmas card asset is 41% baked-in white on the right. It kept
@@ -155,7 +189,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
   return {
     ...doc,
     blocks: orderHomepageBlocks({ ...doc, blocks }),
-    forms: Array.isArray(doc.forms) ? doc.forms : [],
+    forms: Array.isArray(doc.forms) ? doc.forms.map((form) => normalizeFormConfig(form)) : [],
     media: Array.isArray(doc.media) ? doc.media.map((m, index) => ({ ...m, src: typeof m?.src === 'string' ? (slug === 'index' && index === 0 ? rewriteHomepageHands(rewriteChristmasAsset(m.src)) : rewriteChristmasAsset(m.src)) : m?.src })) : [],
   };
 }

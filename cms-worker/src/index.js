@@ -98,6 +98,38 @@ export function rewriteWinstonWording(value) {
     .replace(/Winston[’']s Wish — support for bereaved children and young people/g,
       "Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people");
 }
+
+export const GOOGLE_FORM_CHECKING_NOTICE = "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.";
+export const GOOGLE_FORM_ROUTES = {
+  contact: { label: "Contact form", url: "https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform" },
+  referral: { label: "Child referral form", url: "https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform" },
+  feedback: { label: "Feedback form", url: "https://docs.google.com/forms/d/e/1FAIpQLScH8hVuu42qz_x9NF01-ByldNnmAaY8ZCmMrkLcm6fNjQV-eg/viewform" },
+  training: { label: "Training enquiry form", url: "https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform" },
+};
+/* Four charity Workspace forms routed form-by-form. Signed-out access and
+   notification arrival are unproved, so checking wording stays. Canonicalise
+   stale D1/local/CMS copies at sanitise/public/admin boundaries; drafts in D1
+   are not rewritten by reads. Volunteer/membership stay simulated. */
+export function normalizeFormConfig(form) {
+  if (!form || typeof form !== "object") return form;
+  const route = GOOGLE_FORM_ROUTES[form.id];
+  if (!route) return { ...form, mode: "simulated", endpoint: null, googleFormUrl: null, proofPending: false };
+  const stripStaleDemoNote = html => typeof html === "string"
+    ? html.replace(/<p[^>]*class="[^"]*sim-demo-note[^"]*"[^>]*>[\s\S]*?<\/p>/gi, "").trim() : html;
+  return { ...form, introHtml: stripStaleDemoNote(form.introHtml), closingHtml: stripStaleDemoNote(form.closingHtml),
+    mode: "google-form-embed", endpoint: null, googleFormUrl: route.url,
+    googleFormLabel: route.label, proofPending: true, lockedNotice: GOOGLE_FORM_CHECKING_NOTICE };
+}
+function routeFormsInDoc(doc) {
+  if (!doc || typeof doc !== "object") return doc;
+  if (Array.isArray(doc.forms)) doc.forms = doc.forms.map(normalizeFormConfig);
+  else if (doc.forms && typeof doc.forms === "object") {
+    doc.forms = Object.fromEntries(Object.entries(doc.forms).map(([id, form]) =>
+      [id, normalizeFormConfig({ id, ...(form || {}) })]));
+  }
+  return doc;
+}
+
 export function normalizePublicDoc(doc, id) {
   const clean = sanitizeDoc(doc);
   if (id !== "index" || !clean || !Array.isArray(clean.blocks)) return clean;
@@ -128,7 +160,8 @@ export function sanitizeDoc(value) {
   if (value && typeof value === "object") {
     const out = {};
     for (const [k, v] of Object.entries(value)) out[k] = ["html", "introHtml", "closingHtml"].includes(k) && typeof v === "string" ? rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(rewriteChristmasAsset(sanitizeHtml(v))))) : typeof v === "string" ? rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(rewriteChristmasAsset(v)))) : sanitizeDoc(v);
-    return out;
+    if (GOOGLE_FORM_ROUTES[out.id] && (Array.isArray(out.fields) || "mode" in out || "lockedNotice" in out)) return normalizeFormConfig(out);
+    return routeFormsInDoc(out);
   }
   return value;
 }
@@ -151,7 +184,10 @@ export function validateLocked(kind, doc, locked) {
     for (const [formId, fields] of Object.entries(locked.formFields || {})) {
       const form = (doc.forms || {})[formId];
       if (!form) { problems.push(`Locked form ${formId} cannot be removed.`); continue; }
-      if (form.lockedNotice !== (locked.lockedNotices || {})[formId]) problems.push(`Locked consent/privacy notice on form ${formId} cannot change without approval.`);
+      const noticeOk = GOOGLE_FORM_ROUTES[formId]
+        ? [GOOGLE_FORM_CHECKING_NOTICE, "Demonstration version: this form does not send anything yet."].includes(form.lockedNotice)
+        : form.lockedNotice === (locked.lockedNotices || {})[formId];
+      if (!noticeOk) problems.push(`Locked consent/privacy notice on form ${formId} cannot change without approval.`);
       for (const lf of fields) {
         const cur = (form.fields || []).find(f => f.name === lf.name);
         if (!cur || JSON.stringify(cur) !== JSON.stringify(lf)) problems.push(`Locked field ${lf.name} on form ${formId} cannot change without approval.`);

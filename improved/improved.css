@@ -444,3 +444,8 @@ footer.site a{min-height:48px;padding:.35rem 0}
  .mobile-actions{padding-inline:.7rem}
  .page-hero .hero-img{height:210px}
 }
+
+.google-form-frame{display:block;width:100%;height:1050px;max-width:100%;border:0;border-radius:16px;background:#fff;margin:1rem 0}
+form[data-google-form="feedback"] .google-form-frame{height:1500px}
+form[data-google-form="referral"] .google-form-frame{height:1150px}
+@media(max-width:700px){.google-form-frame{height:950px}form[data-google-form="feedback"] .google-form-frame{height:1450px}form[data-google-form="referral"] .google-form-frame{height:1100px}}

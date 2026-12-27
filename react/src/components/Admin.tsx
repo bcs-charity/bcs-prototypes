@@ -406,7 +406,7 @@ export function Admin() {
     else if (media.src !== old.src || media.alt !== old.alt) diff.push(`Image ${index + 1} changed: alt “${old.alt || '(empty)'}” → “${media.alt || '(empty)'}”`);
   });
   if (state.navigationDraft && JSON.stringify(state.navigationDraft) !== JSON.stringify(state.navigationPublished || content.navigation)) diff.push(`Navigation changed: ${state.navigationDraft.map((item) => item.label).join(', ')}`);
-  if (state.formsDraft) Object.values(state.formsDraft).filter((item) => JSON.stringify(item) !== JSON.stringify(state.formsPublished?.[item.id] || uniqueForms.find((candidate) => candidate.id === item.id))).forEach((item) => diff.push(`Form “${item.id}” changed: submit button “${item.submitLabel}”; fields ${item.fields.map((field) => field.label).join(', ')}`));
+  if (state.formsDraft) Object.values(state.formsDraft).filter((item) => JSON.stringify(item) !== JSON.stringify(state.formsPublished?.[item.id] || uniqueForms.find((candidate) => candidate.id === item.id))).forEach((item) => diff.push(`Form “${item.id}” changed: mode ${item.mode}; Google Form ${item.googleFormUrl || 'none'}; checking proof ${item.proofPending ? 'pending' : 'not pending'}; submit button “${item.submitLabel}”; fields ${item.fields.map((field) => field.label).join(', ')}`));
   if (state.languagesDraft && JSON.stringify(state.languagesDraft) !== JSON.stringify(state.languagesPublished || content.languages)) diff.push(`Languages changed: ${state.languagesDraft.map((item) => `${item.englishName} (${item.nativeName})`).join(', ')}`);
 
   const selectedIndex = page.blocks.findIndex((block) => block.id === selectedBlock);
@@ -639,7 +639,7 @@ export function Admin() {
       {tab === 'forms' && (
         <section className="admin-panel">
           <h2>Forms</h2>
-          <p>All forms remain <strong>simulated</strong>. No endpoint can be added here, and no real responses are collected. Consent and safeguarding fields are locked.</p>
+          <p>Contact, Child referral, Feedback and Training enquiry are connected to charity Workspace Google Forms for checking. Signed-out access and notification arrival are not yet proved, so demonstration/checking wording stays on the public pages. Responses stay in the charity Workspace; Jon has no response access. Volunteer and membership remain simulated. Consent and safeguarding fields are locked.</p>
           <label>Form<select value={formId} onChange={(e) => setFormId(e.target.value)}>{uniqueForms.map((f) => <option key={f.id} value={f.id}>{f.id}</option>)}</select></label>
           <label>Submit button<input value={form.submitLabel} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.submitLabel = e.target.value; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId, 'Undo form edit', `form:${formId}:submit`); }} /></label>
           {form.fields.map((field, index) => (

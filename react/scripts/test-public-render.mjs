@@ -13,7 +13,7 @@ if (!fs.existsSync(bundle)) {
   console.error('test-public-render: dist-server/entry-server.js missing — run npm run build first');
   process.exit(1);
 }
-const { renderPage, normalizePublishedPage } = await import(bundle);
+const { renderPage, normalizeFormConfig, normalizePublishedPage } = await import(bundle);
 const home = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/index.json'), 'utf8'));
 const faqs = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/faqs.json'), 'utf8'));
 
@@ -116,3 +116,16 @@ const winstonHtml = renderPage(normalizePublishedPage(staleWinston, 'resources')
 if (!winstonHtml.includes('Winston’s Wish is now part of Child Bereavement UK')) { console.error('checked Winston merger wording not restored'); process.exit(1); }
 if (winstonHtml.includes('winstonswish.org')) { console.error('stale Winston link not rewritten'); process.exit(1); }
 console.log('Winston wording test passed: checked merger wording restored');
+
+const staleContact = structuredClone(home);
+staleContact.forms = staleContact.forms.map((form) => ({ ...form, mode:'simulated', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/WRONG/viewform', proofPending:false, lockedNotice:'Demonstration version: this form does not send anything yet.', introHtml:'<p class="sim-demo-note">Demonstration version: this form does not send anything yet.</p>' }));
+const normalizedContact = normalizePublishedPage(staleContact, 'index');
+if (normalizedContact.forms[0].mode !== 'google-form-embed' || normalizedContact.forms[0].googleFormUrl !== 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform' || normalizedContact.forms[0].proofPending !== true) { console.error('stale simulated/wrong-URL contact form not canonicalised'); process.exit(1); }
+const contactHtml = renderPage(normalizedContact);
+for (const required of ['data-google-form="contact"', 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform?embedded=true', 'href="https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform"', 'signed-out access and notification arrival have not yet been confirmed']) {
+  if (!contactHtml.includes(required)) { console.error(`routed contact render missing: ${required}`); process.exit(1); }
+}
+if (contactHtml.includes('this form does not send anything yet')) { console.error('stale simulated contact wording rendered'); process.exit(1); }
+const volunteer = normalizeFormConfig({ id:'volunteer', fields:[], submitLabel:'Send', mode:'google-form-embed', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform', proofPending:true, lockedNotice:'x' });
+if (volunteer.mode !== 'simulated' || volunteer.googleFormUrl !== null || volunteer.proofPending !== false) { console.error('unrouted volunteer form must stay simulated'); process.exit(1); }
+console.log('Google Forms test passed: stale contact canonicalised to charity embed with checking caveat; volunteer stays simulated');

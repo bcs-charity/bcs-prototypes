@@ -127,6 +127,11 @@ a[data-external="true"]::after{content:" ↗";font-size:.85em}
 /* Forms/search/wizard/finder */
 .simulated-form{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(1.3rem,3vw,2.2rem);box-shadow:var(--shadow-sm);max-width:860px;margin:1.5rem auto}
 .demo-note{background:#fff7df;border:1px solid #d9a400;border-radius:14px;padding:1rem}
+.google-form-frame{display:block;width:100%;height:1050px;max-width:100%;border:0;border-radius:16px;background:#fff;margin:1rem 0}
+.google-form-embed[data-google-form="feedback"] .google-form-frame{height:1500px}
+.google-form-embed[data-google-form="referral"] .google-form-frame{height:1150px}
+.google-form-fallback{margin:1rem 0}
+@media(max-width:700px){.google-form-frame{height:950px}.google-form-embed[data-google-form="feedback"] .google-form-frame{height:1450px}.google-form-embed[data-google-form="referral"] .google-form-frame{height:1100px}}
 .field{margin:1.15rem 0}.field>label,.fieldset legend{display:block;font-weight:800;margin-bottom:.45rem}
 .field input:not([type="checkbox"]):not([type="radio"]),.field textarea,.field select,.search-row input,.admin-panel input,.admin-panel textarea,.admin-panel select{width:100%;min-height:54px;padding:.78rem .95rem;border:2px solid #8ca08f;border-radius:13px;background:#fff;color:var(--ink)}
 .field textarea{min-height:130px;resize:vertical}

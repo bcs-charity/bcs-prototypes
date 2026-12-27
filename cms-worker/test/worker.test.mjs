@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { normalizePublicDoc, publishConflict, rollbackDraftJson, sanitizeDoc, sanitizeHtml, validateLocked } from '../src/index.js';
+import worker, { GOOGLE_FORM_CHECKING_NOTICE, normalizeFormConfig, normalizePublicDoc, publishConflict, rollbackDraftJson, sanitizeDoc, sanitizeHtml, validateLocked } from '../src/index.js';
 
 function mockEnv() {
   const docs = new Map([['page:index', { kind:'page', id:'index', draft_json:'{"slug":"index","title":"Draft"}', published_json:'{"slug":"index","title":"Published","blocks":[{"id":"index-block-1","type":"richText","html":"<section>Old</section>","locked":false},{"id":"index-block-1735000000000","type":"richText","html":"<h2>New section</h2><p>Added in the CMS.</p>","locked":false,"reviewStatus":"needs-approval"}]}', locked_json:'{"blocks":[]}', draft_rev:1, published_rev:1, updated_at:'2026-12-26T00:00:00Z', updated_by:'seed' }]]);
@@ -118,4 +118,25 @@ test('Winston merger wording checked and stale link rewritten', () => {
   assert.match(out.blocks[0].html, /Winston’s Wish is now part of Child Bereavement UK/);
   assert.match(out.blocks[0].html, /childbereavementuk\.org/);
   assert.doesNotMatch(out.blocks[0].html, /winstonswish\.org/);
+});
+
+test('charity Google Forms canonicalised from stale simulated/wrong copies', () => {
+  const stale = { slug:'index', blocks:[], forms:[{ id:'contact', mode:'simulated', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/WRONG/viewform', proofPending:false, lockedNotice:'Demonstration version: this form does not send anything yet.', introHtml:'<p class="sim-demo-note">Demonstration version: this form does not send anything yet.</p>', fields:[] }] };
+  const out = normalizePublicDoc(stale, 'index');
+  assert.equal(out.forms[0].mode, 'google-form-embed');
+  assert.equal(out.forms[0].googleFormUrl, 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform');
+  assert.equal(out.forms[0].proofPending, true);
+  assert.equal(out.forms[0].lockedNotice, GOOGLE_FORM_CHECKING_NOTICE);
+  assert.doesNotMatch(out.forms[0].introHtml, /does not send anything yet/);
+  const site = sanitizeDoc({ forms:{ referral:{ mode:'simulated', googleFormUrl:null, fields:[] }, volunteer:{ mode:'google-form-embed', googleFormUrl:'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform', fields:[] } } });
+  assert.equal(site.forms.referral.googleFormUrl, 'https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform');
+  assert.equal(site.forms.volunteer.mode, 'simulated');
+  assert.equal(site.forms.volunteer.googleFormUrl, null);
+  assert.equal(normalizeFormConfig({ id:'training', mode:'simulated' }).googleFormUrl, 'https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform');
+  assert.equal(normalizeFormConfig({ id:'feedback', mode:'simulated' }).googleFormUrl, 'https://docs.google.com/forms/d/e/1FAIpQLScH8hVuu42qz_x9NF01-ByldNnmAaY8ZCmMrkLcm6fNjQV-eg/viewform');
+});
+test('routed form checking notice passes legacy locked registry', () => {
+  const locked = { formFields:{contact:[]}, lockedNotices:{contact:'Demonstration version: this form does not send anything yet.'}, languageNotices:{} };
+  const doc = { navigation:[{href:'safeguarding-policies.html'}], forms:{contact:{lockedNotice:GOOGLE_FORM_CHECKING_NOTICE,fields:[]}}, languages:[] };
+  assert.equal(validateLocked('site', doc, locked).length, 0);
 });

@@ -5,7 +5,7 @@ import type { PageContent, SiteContent } from './content/types';
 import { Admin } from './components/Admin';
 import { PageView } from './components/Page';
 
-export { normalizePublishedPage } from './lib/public-page';
+export { normalizeFormConfig, normalizePublishedPage } from './lib/public-page';
 
 const content = rawContent as SiteContent;
 export function render(slug: string) {

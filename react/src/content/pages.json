@@ -492,9 +492,12 @@
             }
           ],
           "submitLabel": "Submit feedback",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLScH8hVuu42qz_x9NF01-ByldNnmAaY8ZCmMrkLcm6fNjQV-eg/viewform",
+          "googleFormLabel": "Feedback form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "<p>This questionnaire is anonymous — you do not need to give your name or contact details. If you need help, call us on <a href=\"tel:02084275720\">020 8427 5720</a>.</p>",
           "closingHtml": "<div class=\"sim-closing\"><h3>Thank you</h3><p>Thank you for helping us make our service even better. Your name will not be disclosed or attributed without your permission.</p></div><div class=\"sim-closing\"><h3>Support our work</h3><p>Bereavement Care is a self-supporting charity and our support is entirely free. If you would like to help others in the way you were helped, you can <a href=\"you-can-donate-here-1.html\">make a donation</a> or <a href=\"join-our-team.html\">join our team</a> as a volunteer or fundraiser.</p></div><div class=\"sim-closing\"><h3>Your privacy</h3><p>This questionnaire is anonymous. We only use feedback to improve our support, and we never share anything that could identify you. Read our <a href=\"privacy-policy.html\">Privacy Policy</a> for how we handle personal information. If you need support now, call us on <a href=\"tel:02084275720\">020 8427 5720</a> (Monday, Wednesday and Thursday, 9am to 3pm), or Samaritans free on <a href=\"tel:116123\">116 123</a> at any time.</p></div>"
         }
@@ -767,9 +770,12 @@
             }
           ],
           "submitLabel": "Send referral",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform",
+          "googleFormLabel": "Child referral form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "",
           "closingHtml": ""
         }
@@ -988,9 +994,12 @@
             }
           ],
           "submitLabel": "SEND MESSAGE",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform",
+          "googleFormLabel": "Contact form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "",
           "closingHtml": ""
         }
@@ -1363,9 +1372,12 @@
             }
           ],
           "submitLabel": "Send",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform",
+          "googleFormLabel": "Contact form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "",
           "closingHtml": ""
         }
@@ -1570,9 +1582,12 @@
             }
           ],
           "submitLabel": "Send message",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform",
+          "googleFormLabel": "Contact form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "",
           "closingHtml": ""
         }
@@ -2634,9 +2649,12 @@
             }
           ],
           "submitLabel": "Send training enquiry",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform",
+          "googleFormLabel": "Training enquiry form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "",
           "closingHtml": ""
         }
@@ -2960,9 +2978,12 @@
             }
           ],
           "submitLabel": "Send referral",
-          "mode": "simulated",
+          "mode": "google-form-embed",
           "endpoint": null,
-          "lockedNotice": "Demonstration version: this form does not send anything yet.",
+          "googleFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform",
+          "googleFormLabel": "Child referral form",
+          "proofPending": true,
+          "lockedNotice": "Demonstration/checking version: this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk. Your answers are sent only when you press Submit in the Google Form and see its confirmation.",
           "introHtml": "",
           "closingHtml": ""
         }

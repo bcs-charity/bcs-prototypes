@@ -26,8 +26,11 @@ export interface FormConfig {
   id: string;
   fields: FormField[];
   submitLabel: string;
-  mode: 'simulated';
-  endpoint: null;
+  mode: 'simulated' | 'google-form-embed' | 'google-form-link';
+  endpoint: string | null;
+  googleFormUrl?: string | null;
+  googleFormLabel?: string;
+  proofPending?: boolean;
   lockedNotice: string;
   introHtml?: string;
   closingHtml?: string;

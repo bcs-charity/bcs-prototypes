@@ -22,21 +22,32 @@ cancellation. Dave decides if and when each stage happens.
   carries the same map for clean paths when the improved twin is served at a
   domain root. Redirects preserve query string and hash.
 
-## Forms — the remaining blocker, stated plainly
+## Forms — routed for checking, not yet fully proved
 
-Forms are deliberately still simulated and do not send. They cannot be made
-live safely until Dave/Beans create charity-owned, restricted Google Forms in
-the charity account. Before any form is linked:
+Dave approved creation of four charity Workspace Google Forms: Contact, Child
+referral, Feedback and Training enquiry. Beans reported anyone with the link
+can respond without sign-in, email collection and response summaries are off,
+new-response notifications are on, test responses arrived and were deleted,
+and Jon has no response access.
 
-1. Named viewers only: Dave plus named office/safeguarding people. Jon must
-   not be able to view real responses.
-2. Notification mailbox proved with a TEST submission.
-3. Retention, spam handling and privacy wording approved by Dave/trustees.
-4. TEST submission deleted from both the form responses and any linked Sheet.
-5. Only then replace the simulated configuration form-by-form and retest.
+Those four forms are now routed form-by-form into the improved twin as
+embedded charity Google Forms with direct-link fallbacks. Stale CMS/local
+copies are canonicalised so an old simulated configuration or wrong URL cannot
+override the charity route. Volunteer and membership remain simulated.
 
-Until those steps are proved, demonstration notices must stay and no real
-personal information should be entered into improved-twin forms.
+Two checks are not yet proved:
+
+1. Signed-out submission: Beans' tests used a browser signed in to the charity
+   account, although the forms are set to anyone with the link.
+2. Notification arrival: notifications are switched on, but arrival in the
+   notification inbox was not inspected.
+
+Until both are confirmed for each form, demonstration/checking wording stays
+on the public pages, visitors are told not to rely on the forms for urgent or
+time-sensitive messages, and no form is treated as fully proved or switch-ready.
+Retention, spam handling, office/safeguarding routing and privacy wording
+remain Dave/charity decisions. Real responses stay in the charity Workspace;
+Jon must not view them.
 
 ## Domain and email protection
 
@@ -103,7 +114,7 @@ edited. Record date, device, page, revisions and any point Dave found unclear.
 
 ## Trial-first sequence
 
-1. Forms blocker cleared and proved.
+1. Signed-out submission and notification arrival proved for each routed form; checking wording removed only then.
 2. Dave/Jon editing test passed.
 3. External-link live pass and phone/desktop journey pass.
 4. Trial host/DNS change with email records untouched and rollback ready.

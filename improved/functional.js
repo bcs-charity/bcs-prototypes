@@ -167,15 +167,17 @@
      Real responses go only to a Dave/charity-owned restricted
      destination, notification admin@bereavementcareandsupport.co.uk,
      with retention/access agreed by Dave/trustees. Never route real
-     responses to Jon. Until charity URLs exist every form stays
-     simulated with googleFormUrl/endpoint null. Volunteer/membership
+     responses to Jon. Contact, Child referral, Feedback and Training
+     enquiry now route to charity Workspace Google Forms for checking;
+     signed-out access and notification arrival are not yet proved, so
+     demonstration/checking wording stays. Volunteer/membership
      are dormant config only: no visitor form exists for them in twin
      parity, so do not invent one here. */
   var FORM_CONFIG = {
-    contact:   { mode: 'simulated', googleFormUrl: null, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
-    referral:  { mode: 'simulated', googleFormUrl: null, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
-    feedback:  { mode: 'simulated', googleFormUrl: null, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
-    training:  { mode: 'simulated', googleFormUrl: null, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
+    contact: { mode: 'google-form-embed', googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdod0bwSTUploYdjPoU8lS1EhBAWvLq2g2bnWCBQDVXt7O9yg/viewform', googleFormLabel: 'Contact form', proofPending: true, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
+    referral: { mode: 'google-form-embed', googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSesDkqRwE9VBMF_xAyiQvjA67Oul6XgcUhjYSJ8p57JiIapEw/viewform', googleFormLabel: 'Child referral form', proofPending: true, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
+    feedback: { mode: 'google-form-embed', googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScH8hVuu42qz_x9NF01-ByldNnmAaY8ZCmMrkLcm6fNjQV-eg/viewform', googleFormLabel: 'Feedback form', proofPending: true, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
+    training: { mode: 'google-form-embed', googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform', googleFormLabel: 'Training enquiry form', proofPending: true, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
     volunteer: { mode: 'simulated', googleFormUrl: null, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true },
     membership:{ mode: 'simulated', googleFormUrl: null, endpoint: null, owner: 'Dave charity account', notification: 'admin@bereavementcareandsupport.co.uk', restricted: true }
   };
@@ -268,24 +270,29 @@
     if (cfg.mode === 'google-form-embed') return 'embed';
     return null;
   }
+  var GOOGLE_FORM_CHECKING_NOTE = '<strong>Demonstration/checking version:</strong> this charity Google Form is connected for checking, but signed-out access and notification arrival have not yet been confirmed. Please do not rely on it for urgent or time-sensitive messages; call <a href="tel:02084275720">020 8427 5720</a> or email <a href="mailto:admin@bereavementcareandsupport.co.uk">admin@bereavementcareandsupport.co.uk</a>. Your answers are sent only when you press Submit in the Google Form and see its confirmation.';
   function renderGoogleForm(form, cfg, mode) {
     var key = form.getAttribute('data-sim-form') || 'form';
-    var label = key.charAt(0).toUpperCase() + key.slice(1) + ' form';
+    var label = cfg.googleFormLabel || (key.charAt(0).toUpperCase() + key.slice(1) + ' form');
     form.setAttribute('data-google-form-mode', mode);
+    form.setAttribute('data-google-form', key);
     form.removeAttribute('novalidate');
+    var box = form.closest('.sim-form-box') || form.parentElement;
+    var demoNote = box && box.querySelector('.sim-demo-note');
+    if (demoNote) demoNote.innerHTML = GOOGLE_FORM_CHECKING_NOTE;
+    var checking = demoNote ? '' : '<p class="sim-demo-note">' + GOOGLE_FORM_CHECKING_NOTE + '</p>';
     if (mode === 'embed' && /^https:/.test(cfg.googleFormUrl)) {
       var src = cfg.googleFormUrl + (cfg.googleFormUrl.indexOf('?') === -1 ? '?' : '&') + 'embedded=true';
-      form.innerHTML = '<p>Please complete the form below. Your answers are sent only when you press Submit in the form.</p>' +
-        '<iframe title="' + label + '" src="' + src.replace(/"/g, '&quot;') + '" ' +
-        'style="width:100%;min-height:900px;border:0" loading="lazy"></iframe>' +
-        '<p>If the form does not load, <a href="' + cfg.googleFormUrl.replace(/"/g, '&quot;') +
-        '" target="_blank" rel="noopener">open the ' + label.toLowerCase() + ' in a new tab</a>.</p>' +
+      form.innerHTML = checking + '<p>Please complete the charity Google Form below.</p>' +
+        '<iframe class="google-form-frame" title="' + label + '" src="' + src.replace(/"/g, '&quot;') + '" loading="lazy"></iframe>' +
+        '<p>If the form does not load, or you prefer a separate page, <a href="' + cfg.googleFormUrl.replace(/"/g, '&quot;') +
+        '" target="_blank" rel="noopener noreferrer">open the ' + label.toLowerCase() + ' in a new tab</a>.</p>' +
         '<p>' + HELPLINES + '</p>';
     } else {
-      form.innerHTML = '<p>Please use our secure form. It opens in a new tab, and your answers are sent only when you press Submit there.</p>' +
+      form.innerHTML = checking + '<p>Please use the charity Google Form. It opens in a new tab.</p>' +
         '<p><a class="sim-submit" style="display:inline-block;text-decoration:none" href="' +
-        cfg.googleFormUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">Open the ' +
-        label.toLowerCase() + '</a></p><p>' + HELPLINES + '</p>';
+        cfg.googleFormUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">Open the ' +
+        label.toLowerCase() + ' in a new tab</a></p><p>' + HELPLINES + '</p>';
     }
   }
   function initForms() {
