@@ -128,8 +128,6 @@ export function CrisisStrip() {
 }
 
 export function Footer() {
-  const [languages, setLanguages] = useState(content.languages);
-  useEffect(() => { setLanguages(publishedLanguages()); }, []);
   return (
     <footer className="site-footer">
       <div className="shell footer-grid">
