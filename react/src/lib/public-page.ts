@@ -241,7 +241,7 @@ export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')re
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
-  const blocks: ContentBlock[] = doc.blocks.filter((block) => slug !== 'index' || !isExpiredHomepageSeasonalBlock(block as ContentBlock)).map((block, index) => {
+  const blocks: ContentBlock[] = doc.blocks.filter((block) => slug !== 'index' || (!isExpiredHomepageSeasonalBlock(block as ContentBlock) && !(block.html||'').includes('bc-status'))).map((block, index) => {
     let id = typeof block?.id === 'string' && block.id.trim() ? block.id : `${slug}-block-${index + 1}`;
     if (seen.has(id)) id = `${id}-${index + 1}`;
     seen.add(id);
