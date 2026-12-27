@@ -145,7 +145,6 @@ export function Footer() {
           <li><a href="drop-in-support-groups.html">Drop-in support groups</a></li>
           <li><a href="visits-and-referrals.html">Visits &amp; referrals</a></li>
           <li><a href="contact-us-1.html">Contact us</a></li>
-          <li><a href="languages.html">Languages</a></li>
         </ul></nav>
         <nav aria-label="About and support us"><h2>About &amp; support us</h2><ul>
           <li><a href="background.html">Background</a></li>
@@ -164,7 +163,6 @@ export function Footer() {
             <li><a href="tel:08001111">Childline: 0800 1111</a></li>
             <li><a href="tel:999">Immediate danger: 999 or A&amp;E</a></li>
           </ul>
-          <p className="footer-languages">{languages.map((language) => <a key={language.code} href={`languages.html#${language.code}`} lang={language.code}>{language.nativeName}</a>)}</p>
         </div>
       </div>
       <div className="shell legal-line">

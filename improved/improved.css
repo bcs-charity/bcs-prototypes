@@ -480,3 +480,5 @@ form[data-google-form="referral"] .google-form-frame{height:1150px}
 .site-footer{background:#f58220!important;color:#1d1d1b!important}.site-footer a{color:#1d1d1b!important}.footer-logo{display:none!important}
 
 .bc-fund-img{width:153px!important;height:auto!important;aspect-ratio:153/66!important;object-fit:contain!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:block!important;margin:0 auto!important}.site-footer{background:#f2a900!important}
+
+.site-footer,.site-footer *{color:#1d1d1b!important}.site-footer h2{margin:0 0 .6rem!important}.site-footer p,.site-footer li{line-height:1.45!important}.footer-grid{gap:1.4rem!important;padding:1.6rem 0!important}.legal-line{border-top:1px solid rgba(0,0,0,.25)!important;padding:1rem 0!important}.footer-languages{display:none!important}
