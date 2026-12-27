@@ -813,3 +813,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-live-footer nav{flex-direction:row!important;row-gap:.25rem!important}.bc-live-footer nav a{line-height:1.25!important;min-height:0!important}
 .bc-live-footer nav{margin-top:1.6rem!important}
 @media(max-width:700px){.bc-bridge-img,.bc-quote-img-1,.bc-join-img,.remembered-banner{aspect-ratio:16/10!important;max-height:220px!important;object-fit:cover!important}}
+.bc-bridge-img{object-fit:contain!important;background:#fdfaf3!important}
+@media(max-width:700px){.bc-bridge-img{aspect-ratio:4/3!important;max-height:300px!important}}
