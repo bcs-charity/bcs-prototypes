@@ -804,3 +804,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .site-header{background:#fff!important}
 .bc-search-btn{left:50%!important;transform:translateX(-50%)!important}
 @media(max-width:700px){.bc-quote-sec,.bc-bridge-sec,.bc-fund-sec{padding-top:1rem!important;padding-bottom:1rem!important}}
+@media(max-width:700px){.bc-children-img{aspect-ratio:16/10!important;max-height:230px!important;object-fit:cover!important}}
