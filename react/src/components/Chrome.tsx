@@ -4,9 +4,9 @@ import { content } from '../content';
 import { publishedNavigation } from '../lib/cms-store';
 
 const currentFor = (slug: string) => {
-  if (['how-we-can-help-you','what-to-expect-1','visits-and-referrals','childrens-visitors-1'].includes(slug)) return 'Get help';
-  if (slug === 'children-and-young-people') return 'Children';
-  if (slug === 'drop-in-support-groups') return 'Groups';
+  if (['how-we-can-help-you','what-to-expect-1','visits-and-referrals','childrens-visitors-1'].includes(slug)) return 'Get help for you';
+  if (slug === 'children-and-young-people') return 'Children and young people';
+  if (slug === 'drop-in-support-groups') return 'Drop-in groups';
   if (slug === 'search') return 'Search';
   if (slug === 'you-can-donate-here-1') return 'Donate';
   return '';
