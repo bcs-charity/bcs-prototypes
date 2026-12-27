@@ -822,3 +822,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .site-footer{background:#fdfaf3!important}.donate-link,.mobile-actions a[href*="donate"]{background:#fdfaf3!important;border-color:#14532d!important;color:#14532d!important}
 .site-footer{background:linear-gradient(145deg,#f8f0dd,#f1e7cf)!important}.donate-link,.mobile-actions a[href*="donate"]{background:linear-gradient(145deg,#f8f0dd,#f1e7cf)!important;border-color:#14532d!important;color:#14532d!important}
 .bc-bridge-sec{max-width:none!important;width:100%!important;padding-inline:0!important}.bc-bridge-img{width:100%!important;aspect-ratio:16/10!important;max-height:320px!important;object-fit:cover!important;object-position:center 35%!important}
+.content-block:has(.bc-bridge-sec){padding-inline:0!important;max-width:none!important}.bc-bridge-sec{margin-inline:0!important}.bc-bridge-img{border-radius:0!important}
