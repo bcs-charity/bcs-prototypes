@@ -68,7 +68,7 @@ const homeHtml = renderPage(normalizedHome);
 for (const required of ['language-wheel-section','language-globe','Our support is provided in English','hands-heart-glass.webp','href="languages.html#ro"','href="languages.html#ar"']) {
   if (!homeHtml.includes(required)) { console.error(`homepage wheel/hands render missing: ${required}`); process.exit(1); }
 }
-if (homeHtml.indexOf('language-wheel-section') > homeHtml.indexOf('Or browse support routes')) { console.error('language wheel renders after help routes'); process.exit(1); }
+if (homeHtml.indexOf('language-wheel-section') > homeHtml.indexOf('Get help in 3 taps')) { console.error('language wheel renders after help routes'); process.exit(1); }
 if (homeHtml.includes('hands-heart-original.jpg') || homeHtml.includes('original-hands-heart.jpg')) { console.error('wrong solid-heart asset not purged from homepage hero'); process.exit(1); }
 console.log('Homepage render test passed: language wheel after hero; accepted glass-heart image used');
 

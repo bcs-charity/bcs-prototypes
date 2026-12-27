@@ -212,6 +212,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     return 18;
   };
   return page.blocks
+    .filter((block) => !/Or browse support routes|Start where you are|journey-grid/i.test(block.html || ''))
     .map((block, index) => ({ block, index, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map(({ block }) => block);

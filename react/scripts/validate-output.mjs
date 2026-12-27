@@ -128,7 +128,7 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   for (const required of ['language-wheel-section','language-globe','Our support is provided in English','src="hands-heart-glass.webp"']) {
     if (!home.includes(required)) regressions.push(`homepage Dave feedback missing: ${required}`);
   }
-  if (home.indexOf('language-wheel-section') > home.indexOf('Or browse support routes')) regressions.push('language wheel is not near top of homepage');
+  if (home.indexOf('language-wheel-section') > home.indexOf('Get help in 3 taps')) regressions.push('language wheel is not near top of homepage');
   if (!fs.existsSync(path.join(out, 'hands-heart-glass.webp'))) regressions.push('accepted glass-heart image missing from output');
   if (home.includes('Forms do not send')) regressions.push('homepage still says forms do not send');
   if (fs.existsSync(path.join(out, 'hands-heart-original.jpg'))) regressions.push('wrong solid-heart image still in output');
