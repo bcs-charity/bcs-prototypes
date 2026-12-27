@@ -126,6 +126,15 @@ export function rewriteWinstonWording(value: string): string {
       'Winston’s Wish is now part of Child Bereavement UK — support for bereaved children and young people');
 }
 
+
+/** Dave asked for the homepage search button below the search picture. */
+export function rewriteSearchButtonOrder(value: string): string {
+  return value.replace(
+    /(<p>\s*<a[^>]*class="[^"]*bc-search-btn[^"]*"[^>]*>[\s\S]*?<\/a>\s*<\/p>)\s*(<img[^>]*class="[^"]*bc-search-img[^"]*"[^>]*>)/gi,
+    '$2$1',
+  );
+}
+
 export function rewriteMistakenHandsAsset(value: string): string {
   // hands-heart-original.jpg only ever named the mistaken homepage copy,
   // so it is safe to purge from a whole stale localStorage snapshot.
@@ -181,7 +190,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))) : '',
+      html: typeof block?.html === 'string' ? rewriteSearchButtonOrder(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html))))) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };

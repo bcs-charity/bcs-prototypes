@@ -1455,7 +1455,7 @@
         {
           "id": "index-block-5",
           "type": "media",
-          "html": "<section class=\"psec bc-band-grey\"><div class=\"panel bc-search-panel centre\"><p><a class=\"pbtn bc-search-btn\" href=\"search.html\">🔎 Search our website</a></p><img loading=\"lazy\" decoding=\"async\" class=\"bc-search-img\" src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-search-words-clean.jpg\" alt=\"Examples of words you can search for: support, drop-in, contact, groups, listening, children, donate, podcast, help, volunteer, grief, search\"></div></section>",
+          "html": "<section class=\"psec bc-band-grey\"><div class=\"panel bc-search-panel centre\"><img loading=\"lazy\" decoding=\"async\" class=\"bc-search-img\" src=\"https://new.bereavementcareandsupport.co.uk/assets/img/live-search-words-clean.jpg\" alt=\"Examples of words you can search for: support, drop-in, contact, groups, listening, children, donate, podcast, help, volunteer, grief, search\"><p><a class=\"pbtn bc-search-btn\" href=\"search.html\">🔎 Search our website</a></p></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
