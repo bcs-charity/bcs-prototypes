@@ -752,3 +752,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-stats-banner{width:min(92vw,720px)!important;margin:.6rem auto!important;border-radius:999px!important}
 
 .bc-stats-track{animation-duration:18s!important}
+
+.bc-listen{padding-top:.35rem!important}.bc-listen-body{padding-top:.35rem!important}.bc-listen-body h2{margin-top:0!important;margin-bottom:.35rem!important}.bc-listen-rule{margin:.25rem 0 .6rem!important}
