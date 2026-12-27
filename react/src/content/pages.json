@@ -1497,7 +1497,7 @@
         {
           "id": "index-block-11",
           "type": "richText",
-          "html": "<section class=\"psec centre bc-band-grey\"><div class=\"bc-big-panel bc-cream\"><h2 class=\"huge\">Children and young people</h2><img loading=\"lazy\" decoding=\"async\" class=\"big-img bc-children-img\" src=\"https://new.bereavementcareandsupport.co.uk/assets/img/prod-childrenservice1.jpg\" alt=\"A woman supporting two children\"><h3 class=\"sub-h\">Expert bereavement support</h3><p><a class=\"pbtn wide-btn bc-gethelp-btn\" href=\"mailto:admin@bereavementcareandsupport.co.uk?subject=Referral%20for%20children%27s%20services\">Children services referral</a></p><p><a class=\"pbtn wide-btn bc-gethelp-btn\" href=\"children-and-young-people.html\">Learn more about our children's services</a></p></div></section>",
+          "html": "<section class=\"psec centre bc-band-grey\"><div class=\"bc-big-panel bc-cream\"><h2 class=\"huge\">Children and young people</h2><img loading=\"lazy\" decoding=\"async\" class=\"big-img bc-children-img\" src=\"https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg\" alt=\"A woman supporting two children\"><h3 class=\"sub-h\">Expert bereavement support</h3><p><a class=\"pbtn wide-btn bc-gethelp-btn\" href=\"mailto:admin@bereavementcareandsupport.co.uk?subject=Referral%20for%20children%27s%20services\">Children services referral</a></p><p><a class=\"pbtn wide-btn bc-gethelp-btn\" href=\"children-and-young-people.html\">Learn more about our children's services</a></p></div></section>",
           "locked": false,
           "reviewStatus": "approved"
         },
@@ -1622,7 +1622,7 @@
           "alt": "A father holding his two young daughters’ hands as they walk together across a bridge"
         },
         {
-          "src": "https://new.bereavementcareandsupport.co.uk/assets/img/prod-childrenservice1.jpg",
+          "src": "https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg",
           "alt": "A woman supporting two children"
         },
         {
