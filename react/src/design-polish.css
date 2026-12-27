@@ -797,3 +797,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 
 .language-wheel-pill-pa,.language-wheel-pill-pl,.language-wheel-pill-gu,.language-wheel-pill-ar{left:var(--wheel-x)!important}
 @media(max-width:760px){.bc-search-panel{max-width:min(92vw,420px)!important;margin-inline:auto!important}}
+@media(max-width:760px){.content-block>section,.content-block>.band,.content-block>.psec{padding-block:1.6rem!important}}
