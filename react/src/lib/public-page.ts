@@ -195,7 +195,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     const html = block.html || '';
     if (block.type === 'hero') return 0;
     if (block.type === 'languageGrid') return 1;
-    if (/Get help in 3 taps/i.test(html)) return 2;
+    if (/Get help in 3 taps/i.test(html)) return 1.4;
     if (/bc-status|We are currently closed|We are currently open/i.test(html)) return 3;
     if (/bc-search-panel|bc-search-img/i.test(html)) return 4;
     if (/bc-listen/i.test(html)) return 5;
