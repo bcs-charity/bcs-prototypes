@@ -129,46 +129,24 @@ export function CrisisStrip() {
 
 export function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="shell footer-grid">
-        <div>
-          <p>Free, confidential bereavement support in Harrow and Hillingdon, with no time limit.</p>
-          <p>{content.site.address}</p>
-          <p><a href={content.site.phoneHref}>{content.site.phoneDisplay}</a><br /><a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
-          <p>Office hours: {content.site.hours}.</p>
-        </div>
-        <nav aria-label="Get support"><h2>Get support</h2><ul>
-          <li><a href="how-we-can-help-you.html">How we can help you</a></li>
-          <li><a href="children-and-young-people.html">Children &amp; young people</a></li>
-          <li><a href="drop-in-support-groups.html">Drop-in support groups</a></li>
-          <li><a href="visits-and-referrals.html">Visits &amp; referrals</a></li>
-          <li><a href="contact-us-1.html">Contact us</a></li>
-        </ul></nav>
-        <nav aria-label="About and support us"><h2>About &amp; support us</h2><ul>
-          <li><a href="background.html">Background</a></li>
-          <li><a href="trustees.html">Trustees</a></li>
-          <li><a href="you-can-donate-here-1.html">Donate</a></li>
-          <li><a href="join-our-team.html">Join our team</a></li>
-          <li><a href="training.html">Training</a></li>
-          <li><a href="news.html">News</a></li>
-        </ul></nav>
-        <div className="footer-urgent">
-          <h2>Urgent help</h2>
-          <p>We are not a crisis service. If you need urgent help now:</p>
-          <ul>
-            <li><a href="tel:116123">Samaritans: 116 123</a><span>Free, 24 hours</span></li>
-            <li><a href="sms:85258?&body=SHOUT">Shout: text SHOUT to 85258</a></li>
-            <li><a href="tel:08001111">Childline: 0800 1111</a></li>
-            <li><a href="tel:999">Immediate danger: 999 or A&amp;E</a></li>
-          </ul>
-        </div>
-      </div>
-      <div className="shell legal-line">
-        <span>Registered charity no. {content.site.charityNumber}</span>
-        <span>Improved React prototype for review — not the live website</span>
-        <a href="https://new.bereavementcareandsupport.co.uk/">Preserved parity twin</a>
-        <a href="privacy-policy.html">Privacy</a>
-        <a href="safeguarding-policies.html">Safeguarding</a>
+    <footer className="site-footer bc-live-footer">
+      <div className="shell">
+        <p><strong>Address:</strong> {content.site.address}</p>
+        <p><strong>Email:</strong><br /><a href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
+        <p><strong>Call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> 📞</strong></p>
+        <p>Bereavement Care is a registered charity (Reg. No. {content.site.charityNumber}) operating in North West London – covering the London Boroughs of Harrow and Hillingdon and the surrounding area.</p>
+        <p>© 2026 Bereavement Care</p>
+        <nav aria-label="Footer">
+          <a href="index.html">HOME</a>
+          <a href="advanced-personal-info.html">ADVANCED PERSONAL INFO</a>
+          <a href="privacy-policy.html">PRIVACY POLICY</a>
+          <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
+          <a href="faqs.html">FAQS</a>
+          <a href="feedback.html">BEREAVEMENT FEEDBACK</a>
+          <a href="remembered-podcasts.html">'REMEMBERED' PODCASTS</a>
+          <a href="safeguarding-policies.html">SAFEGUARDING</a>
+        </nav>
+        <p className="bc-footer-urgent">Urgent help: <a href="tel:116123">Samaritans 116 123</a> · <a href="sms:85258?&body=SHOUT">Text SHOUT to 85258</a> · <a href="tel:08001111">Childline 0800 1111</a> · <a href="tel:999">999</a></p>
       </div>
     </footer>
   );
