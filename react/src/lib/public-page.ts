@@ -240,6 +240,7 @@ export function rewriteOfficeStatus(html:string,slug:string){if(slug!=='index')r
 export function rewriteChildrenPicture(html:string,slug:string){if(slug!=='index')return html;return html.split('https://new.bereavementcareandsupport.co.uk/assets/img/prod-childrenservice1.jpg').join('https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg')} 
 export function rewriteBookPicture(html:string,slug:string){if(slug!=='bereavement-care-book-1')return html;return html.replace(/<img([^>]*class="[^"]*bc-book[^"]*"[^>]*?)src="[^"]*"/,'<img$1src="https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg"')} 
 export function rewriteApiLink(html:string){return html.split('https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link').join('https://bit.ly/bereavement-care')} 
+export function rewriteTrainingPicture(html:string,slug:string){if(slug!=='training')return html;return html.split('https://new.bereavementcareandsupport.co.uk/assets/img/live-childrenservice1.jpg').join('https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg')} 
 export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="eyebrow">Free[^<]*Confidential[^<]*No time limit<\/p>/,'')}
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
@@ -252,7 +253,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteApiLink(rewriteBookPicture(rewriteChildrenPicture(rewriteStatsBanner(rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug),slug),slug),slug)) : '',
+      html: typeof block?.html === 'string' ? rewriteTrainingPicture(rewriteApiLink(rewriteBookPicture(rewriteChildrenPicture(rewriteStatsBanner(rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug),slug),slug),slug)),slug) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };
