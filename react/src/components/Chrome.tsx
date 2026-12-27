@@ -103,7 +103,7 @@ export function Header({ slug }: { slug: string }) {
         </nav>
       </div>
       <div className="mobile-actions">
-        <a className="mobile-get-help" href="how-we-can-help-you.html">Get help</a>
+        <a className="mobile-get-help" href="index.html#get-help-3-taps">Get help</a>
         <a className="mobile-donate" href="you-can-donate-here-1.html">Donate</a>
       </div>
     </header>
