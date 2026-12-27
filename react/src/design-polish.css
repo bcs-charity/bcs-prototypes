@@ -781,3 +781,6 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 @media(min-width:761px){.mobile-home-item{display:none}}
 
 @media(max-width:760px){.mobile-actions{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:.35rem}.mobile-actions a{font-size:.92rem!important;padding:.45rem .25rem!important;white-space:nowrap;text-align:center}}
+.bc-stats-track{animation:bc-stats-move 18s linear infinite!important;animation-play-state:running!important}
+.bc-stats-track:hover,.bc-stats-track:active{transform:translateX(0)}
+@keyframes bc-stats-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
