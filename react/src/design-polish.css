@@ -794,3 +794,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 @media (prefers-reduced-motion:reduce){.bc-stats-track{animation:bcStatsMove2 18s linear infinite!important}}
 .language-wheel-pill{transform:translate(-50%,-50%)!important}
 @media(max-width:760px){.language-wheel{width:min(92vw,430px)!important;margin-inline:auto!important}.language-wheel-pill{min-width:5.2rem!important;padding:.5rem .6rem!important}}
+
+.language-wheel-pill-pa,.language-wheel-pill-pl,.language-wheel-pill-gu,.language-wheel-pill-ar{left:var(--wheel-x)!important}

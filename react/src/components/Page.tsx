@@ -36,13 +36,13 @@ export function blockHtml(html: string) {
 }
 
 const LANGUAGE_WHEEL = [
-  { code: 'ro', label: 'Română', x: 50, y: 6 },
-  { code: 'gu', label: 'ગુજરાતી', x: 82, y: 20 },
-  { code: 'pa', label: 'ਪੰਜਾਬੀ', x: 89, y: 50 },
-  { code: 'ta', label: 'தமிழ்', x: 76, y: 82 },
-  { code: 'ur', label: 'اردو', x: 42, y: 92 },
-  { code: 'pl', label: 'Polski', x: 11, y: 62 },
-  { code: 'ar', label: 'العربية', x: 18, y: 27 },
+  { code: 'ro', label: 'Română', x: 50, y: 8 },
+  { code: 'gu', label: 'ગુજરાતી', x: 82.7, y: 23.8 },
+  { code: 'pa', label: 'ਪੰਜਾਬੀ', x: 90.9, y: 59.3 },
+  { code: 'ta', label: 'தமிழ்', x: 68.2, y: 87.8 },
+  { code: 'ur', label: 'اردو', x: 31.8, y: 87.8 },
+  { code: 'pl', label: 'Polski', x: 9.1, y: 59.3 },
+  { code: 'ar', label: 'العربية', x: 17.3, y: 23.8 },
 ] as const;
 
 function LanguageWheel({ block }: { block: ContentBlock }) {
