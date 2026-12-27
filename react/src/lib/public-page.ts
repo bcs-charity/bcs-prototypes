@@ -197,6 +197,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     if (/bc-status|We are currently closed|We are currently open/i.test(html)) return 3;
     if (/bc-search-panel|bc-search-img/i.test(html)) return 4;
     if (/bc-listen/i.test(html)) return 5;
+    if (/bc-trust-line/i.test(html)) return 0.6;
     if (/bc-stats-banner/i.test(html)) return 0.5;
     if (/stats-row/i.test(html)) return 6;
     if (/Start where you are|Or browse support routes|journey-grid/i.test(html)) return 7;
@@ -259,7 +260,8 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       reviewStatus: block?.reviewStatus || 'approved',
     };
   });
-  const insertStatsBanner = slug==='index' && !blocks.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...blocks] : blocks;
+  const insertTrustLine = slug==='index' && !blocks.some(b=>(b.html||'').includes('bc-trust-line')) ? [{id:'index-trust-line',type:'richText' as const,html:'<p class="bc-trust-line">Free · Confidential · Harrow and Hillingdon · Since 1981</p>',locked:false,reviewStatus:'approved' as const},...blocks] : blocks;
+  const insertStatsBanner = slug==='index' && !insertTrustLine.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...insertTrustLine] : insertTrustLine;
   return {
     ...doc,
     blocks: orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }),

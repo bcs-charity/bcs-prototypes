@@ -63,7 +63,7 @@ homePublished.blocks = homePublished.blocks.filter((block) => block !== language
 homePublished.blocks.splice(2, 0, languageBlock);
 homePublished.blocks[0].html = homePublished.blocks[0].html.replace('hands-heart-glass.webp', 'https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg');
 const normalizedHome = normalizePublishedPage(homePublished, 'index');
-if (!normalizedHome.blocks[1].html.includes('bc-stats-banner') || normalizedHome.blocks[2].type !== 'languageGrid') { console.error('stats banner/language wheel order wrong after homepage hero'); process.exit(1); }
+if (!normalizedHome.blocks[1].html.includes('bc-stats-banner') || !normalizedHome.blocks[2].html.includes('bc-trust-line') || normalizedHome.blocks[3].type !== 'languageGrid') { console.error('stats banner/language wheel order wrong after homepage hero'); process.exit(1); }
 const homeHtml = renderPage(normalizedHome);
 for (const required of ['language-wheel-section','language-globe','Our support is provided in English','hands-heart-glass.webp','href="languages.html#ro"','href="languages.html#ar"']) {
   if (!homeHtml.includes(required)) { console.error(`homepage wheel/hands render missing: ${required}`); process.exit(1); }
