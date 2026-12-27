@@ -825,3 +825,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .content-block:has(.bc-bridge-sec){padding-inline:0!important;max-width:none!important}.bc-bridge-sec{margin-inline:0!important}.bc-bridge-img{border-radius:0!important}
 .content-block:has(.bc-bridge-sec){padding-inline:1.5rem!important;max-width:var(--max)!important;margin-inline:auto!important}.bc-bridge-img{width:100%!important;aspect-ratio:auto!important;height:auto!important;max-height:none!important;object-fit:contain!important;border-radius:18px!important}
 .bc-quote-img-1,.bc-listen img{width:100%!important;height:auto!important;aspect-ratio:auto!important;max-height:none!important;object-fit:contain!important;display:block!important}
+.bc-listen{padding:0!important}.bc-listen img{width:100%!important;height:auto!important;object-fit:contain!important;border-radius:18px!important}.bc-listen-body{padding:1rem 1.2rem 1.2rem!important}
