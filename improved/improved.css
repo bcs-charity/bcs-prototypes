@@ -472,3 +472,5 @@ form[data-google-form="referral"] .google-form-frame{height:1150px}
 @keyframes bc-stats-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 .bc-stats-banner{width:min(92vw,720px)!important;margin:.6rem auto!important;border-radius:999px!important}
+
+.bc-stats-track{animation-duration:18s!important}
