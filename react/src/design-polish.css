@@ -768,3 +768,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,.bc-pill-btn,button[type="submit"],.donate-link,.hero-actions a,.bc-search-btn{background:#14532d!important;color:#fff!important;border:2px solid #14532d!important;border-radius:999px!important;font-weight:700!important;text-decoration:none!important}
 .button:hover,.btn:hover,.pbtn:hover,.bcbtn:hover,.bc-gethelp-btn:hover,.wide-btn:hover,.bc-pill-btn:hover,button[type="submit"]:hover,.donate-link:hover,.hero-actions a:hover,.bc-search-btn:hover{background:#0f4023!important;color:#fff!important;border-color:#0f4023!important}
 .panel:hover,.panel:active,.card:hover,.card:active,a.card:hover,.button:hover,.btn:hover,.pbtn:hover{transform:none!important}
+
+.bc-form-logo{text-align:center;margin:1rem auto}.bc-form-logo img{max-width:min(320px,80vw);height:auto}
