@@ -254,7 +254,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
       ...block,
       id,
       type: BLOCK_TYPES.has(block?.type) ? block.type : 'richText',
-      html: typeof block?.html === 'string' ? rewriteFormLogo(rewriteTrainingPicture(rewriteApiLink(rewriteBookPicture(rewriteChildrenPicture(rewriteStatsBanner(rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug),slug),slug),slug))) : '',
+      html: typeof block?.html === 'string' ? rewriteFormLogo(rewriteTrainingPicture(rewriteApiLink(rewriteBookPicture(rewriteChildrenPicture(rewriteStatsBanner(rewriteOfficeStatus(removeDuplicateCrisis(rewriteSearchButtonOrder(rewriteWizardButtons(rewriteWinstonWording(rewriteBookPrice(rewriteDropInMap(slug === 'index' && block?.type === 'hero' ? rewriteHomepageHands(rewriteChristmasAsset(block.html)) : rewriteChristmasAsset(block.html)))))),slug),slug),slug),slug),slug)),slug)) : '',
       locked: Boolean(block?.locked),
       reviewStatus: block?.reviewStatus || 'approved',
     };
