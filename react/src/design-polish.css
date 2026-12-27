@@ -772,3 +772,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-form-logo{text-align:center;margin:1rem auto}.bc-form-logo img{max-width:min(320px,80vw);height:auto}
 *:hover,*:active{transform:none!important}
 .bc-stats-track,.language-wheel-pill,.bc-search-btn,.video-play{transform:revert!important}
+@media(max-width:760px){.header-main{padding-block:.25rem!important}.brand img{width:190px!important;height:auto!important}.menu-button{min-height:40px!important;padding:.4rem .8rem!important}.mobile-actions{padding:.35rem .6rem!important}.mobile-actions a{min-height:42px!important;padding:.45rem .8rem!important}}
+@media(max-width:760px){.site-header{top:-132px!important}}
