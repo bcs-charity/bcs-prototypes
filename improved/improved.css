@@ -461,7 +461,7 @@ form[data-google-form="referral"] .google-form-frame{height:1150px}
 .home-hero .hero-img{order:-1}
 
 .bc-stats-banner{overflow:hidden;background:#174c2c;color:#fff;padding:.7rem 0}
-.bc-stats-track{display:flex;gap:3rem;width:max-content;animation:bc-stats-move 45s linear infinite}
+.bc-stats-track{display:flex;gap:3rem;width:max-content;animation:bc-stats-move 22s linear infinite !important}
 .bc-stats-track span{white-space:nowrap;font-weight:700}
 @keyframes bc-stats-move{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.bc-stats-track{animation:none;flex-wrap:wrap;width:auto}}
