@@ -214,7 +214,7 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     return 18;
   };
   return page.blocks
-    .filter((block) => !/Or browse support routes|Start where you are|journey-grid|stats-row|bc-stats-banner/i.test(block.html || ''))
+    .filter((block) => !/Or browse support routes|Start where you are|journey-grid|stats-row/i.test(block.html || '') && !(block.html || '').trim().startsWith('<div class="bc-stats-banner"'))
     .map((block, index) => ({ block, index, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map(({ block }) => block);
