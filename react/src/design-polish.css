@@ -776,3 +776,6 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 @media(max-width:760px){.site-header{top:-132px!important}}
 
 .mobile-menu-head button{position:relative;z-index:5;pointer-events:auto!important;cursor:pointer}
+
+.mobile-home{background:#fff;color:var(--green);border:1px solid var(--line)}
+@media(min-width:761px){.mobile-home-item{display:none}}
