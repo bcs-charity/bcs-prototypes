@@ -138,7 +138,7 @@ export function Footer() {
         <p>© 2026 Bereavement Care</p>
         <nav aria-label="Footer">
           <a href="index.html">HOME</a>
-          <a href="advanced-personal-info.html">ADVANCED PERSONAL INFO</a>
+          <a href="https://bit.ly/bereavement-care" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO</a>
           <a href="privacy-policy.html">PRIVACY POLICY</a>
           <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
           <a href="faqs.html">FAQS</a>
