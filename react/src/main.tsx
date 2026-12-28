@@ -4,6 +4,7 @@ import App from './App';
 import type { PageContent } from './content/types';
 import './styles.css';
 import './design-polish.css';
+import './forms/native-forms.css';
 import { updateOfficeStatus } from './lib/office-status';
 
 const file = window.location.pathname.split('/').pop() || 'index.html';

@@ -172,7 +172,7 @@ export function CookieNotice() {
   const choose = (choice: string) => { localStorage.setItem('bcs-react-cookie-choice', choice); setVisible(false); };
   return (
     <div className="cookie-notice" role="region" aria-label="Cookie notice">
-      <div><h2>Cookies</h2><p>This prototype only remembers your cookie choice and any CMS drafts on this device. Charity Google Forms are connected for checking; signed-out access and notification arrival are not yet confirmed.</p></div>
+      <div><h2>Cookies</h2><p>This prototype only remembers your cookie choice and any CMS drafts on this device. Native form answers are sent to the charity admin inbox; Google Form fallback links remain if a form does not work for you.</p></div>
       <div className="cookie-actions">
         <button type="button" onClick={() => choose('accept')}>Accept</button>
         <button type="button" onClick={() => choose('essential')}>Essential only</button>

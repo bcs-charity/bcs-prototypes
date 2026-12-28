@@ -30,7 +30,7 @@
     "extract": "node scripts/extract-content.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node scripts/validate-content.mjs && node scripts/validate-output.mjs && node scripts/validate-links.mjs && node scripts/test-public-render.mjs",
+    "test": "node scripts/validate-content.mjs && node scripts/validate-output.mjs && node scripts/validate-links.mjs && node scripts/test-public-render.mjs && node scripts/test-native-forms.mjs",
     "typecheck": "tsc -b --pretty false"
   },
   "type": "module",

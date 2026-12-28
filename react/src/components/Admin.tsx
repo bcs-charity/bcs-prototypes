@@ -639,7 +639,7 @@ export function Admin() {
       {tab === 'forms' && (
         <section className="admin-panel">
           <h2>Forms</h2>
-          <p>Contact, Child referral, Feedback and Training enquiry are connected to charity Workspace Google Forms for checking. Signed-out access and notification arrival are not yet proved, so demonstration/checking wording stays on the public pages. Responses stay in the charity Workspace; Jon has no response access. Volunteer and membership remain simulated. Consent and safeguarding fields are locked.</p>
+          <p>Contact, Child referral, Feedback and Training enquiry render as native Bereavement Care forms. Delivery to the charity admin inbox has been proved for each form; Google Form fallback links remain on the public pages if a native form does not work for a visitor. Answers are emailed to the charity admin inbox; Jon has no response access. Volunteer and membership have no rendered form config. Consent and safeguarding fields are locked.</p>
           <label>Form<select value={formId} onChange={(e) => setFormId(e.target.value)}>{uniqueForms.map((f) => <option key={f.id} value={f.id}>{f.id}</option>)}</select></label>
           <label>Submit button<input value={form.submitLabel} onChange={(e) => { const next = clone(state); const draft = clone(form); draft.submitLabel = e.target.value; next.formsDraft = { ...(next.formsDraft || {}), [formId]: draft }; commit(next, 'Form draft updated.', `Edited ${formId} form draft`, formId, 'Undo form edit', `form:${formId}:submit`); }} /></label>
           {form.fields.map((field, index) => (
