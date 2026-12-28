@@ -16,6 +16,7 @@ const GOOGLE_FORM_ROUTES = {
   feedback: { label: 'Feedback form', url: 'https://docs.google.com/forms/d/e/1FAIpQLScH8hVuu42qz_x9NF01-ByldNnmAaY8ZCmMrkLcm6fNjQV-eg/viewform' },
   training: { label: 'Training enquiry form', url: 'https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform' },
 };
+const imageManifest = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/image-manifest.json'), 'utf8'));
 const lockedPattern = /safeguard|crisis|urgent help|childline|samaritans|consent|confidential|privacy|gdpr|personal information/i;
 
 function formSchema($, form) {
@@ -100,6 +101,32 @@ function cleanMain($, main, slug) {
       const href = node.attr('href') || '';
       if (href.startsWith('../improved/')) node.attr('href', href.replace('../improved/', ''));
       if (href === 'sms:85258') node.attr('href', 'sms:85258?&body=SHOUT');
+      // Expand short links and self-host the leaflet PDF.
+      if (href === 'https://bit.ly/bereavement-care') node.attr('href', 'https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link');
+      if (/img1\.wsimg\.com.*leaflet\.pdf/i.test(href)) node.attr('href', 'bereavement-care-leaflet.pdf').removeAttr('data-external');
+      // Decorative emoji in UI links: plain text reads better aloud.
+      node.contents().filter((_, n) => n.type === 'text').each((_, n) => {
+        n.data = n.data.replace(/[\u{1F50A}\u{1F508}\u{1F50E}\u{1F4DE}\u{1F3E0}\u{2764}]/gu, '').replace(/\s{2,}/g, ' ');
+      });
+      // Self-hosted short Listen audios: native player via data-audio-local.
+      const localAudio = {
+        '13sIZmN1S9uGaWvSLZpG4P5NFhqfGHpib': 'assets/audio/introduction.mp3',
+        '1nPRh9gEF8RAY1-AK25dQVud2U3eh-ePj': 'assets/audio/what-to-expect.mp3',
+        '1JC3j_YnE4Y4K2YNrdjPH6ops9fycAzk3': 'assets/audio/you-dont-have-to-grieve-alone.mp3',
+        '1fJXCzw3K9i_wq6ebwvgIyUQT88FaKJj1': 'assets/audio/supporting-children.mp3',
+        '1xL6X3Xm0HY2RRYn-UtHpLgikes0yCt9h': 'assets/audio/what-happens-when-you-call.mp3',
+        '1H5FB3heENKcagGvCIF4_DmoRJ5iRinbs': 'assets/audio/getting-through-christmas.mp3',
+      };
+      const driveId = href.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1];
+      if (driveId && localAudio[driveId]) {
+        node.attr('href', localAudio[driveId]).attr('data-audio-local', localAudio[driveId])
+          .removeAttr('target').removeAttr('rel').removeAttr('data-external');
+        node.find('.sr-only').remove();
+      }
+      // Audio links: say it is audio, keep the duration.
+      if (node.attr('data-player') === 'drive' && /listen|introduction|what to expect/i.test(node.text()) && !/\baudio\b/i.test(node.text())) {
+        node.attr('aria-label', `Audio: ${decode(node.clone().children('.sr-only').remove().end().text())} (opens in a new tab)`);
+      }
       node.find('span[aria-hidden="true"]').filter((_, span) => /[↗❤]/.test($(span).text())).remove();
       node.contents().filter((_, n) => n.type === 'text').each((_, n) => { n.data = n.data.replace(/\s*(?:↗|❤|\uFE0F)+\s*/g, ' '); });
       if (/^https?:\/\//.test(href) && !href.includes('new.bereavementcareandsupport.co.uk/assets/')) {
@@ -125,10 +152,24 @@ function cleanMain($, main, slug) {
       if ((node.attr('src') || '').endsWith('christmas-card-robins.jpg')) {
         node.attr('width', '960').attr('height', '800');
       }
+      // Self-host charity images with responsive variants + dimensions.
+      const imgName = (node.attr('src') || '').split('/').pop()?.split('?')[0] || '';
+      const meta = imageManifest[imgName];
+      if (meta && /^https:\/\//.test(node.attr('src') || '')) {
+        node.attr('src', meta.src);
+        if (meta.variants.length) {
+          node.attr('srcset', meta.variants.map(([src, w]) => `${src} ${w}w`).join(', '));
+          node.attr('sizes', '(max-width: 700px) 100vw, (max-width: 1200px) 50vw, 800px');
+        }
+        if (!node.attr('width')) node.attr('width', String(meta.width)).attr('height', String(meta.height));
+      }
       node.attr('loading', node.hasClass('hero-img') ? 'eager' : 'lazy');
       node.attr('decoding', 'async');
       if (node.hasClass('hero-img')) node.attr('fetchpriority', 'high');
       if (!node.attr('alt')) node.attr('alt', '');
+    }
+    if (el.tagName === 'iframe' && /new\.bereavementcareandsupport\.co\.uk\/assets\/docs\//.test(node.attr('src') || '')) {
+      node.attr('src', `assets/docs/${node.attr('src').split('/').pop()}`);
     }
     if (el.tagName === 'iframe') {
       node.attr('loading', 'lazy').attr('title', node.attr('title') || 'Embedded content');
@@ -144,6 +185,7 @@ function cleanMain($, main, slug) {
     node.find('.sr-only').remove();
   });
   main.find('.language-card .fine').text('Opens here in the improved twin.');
+  main.find('.bc-search-btn').each((_, el) => { const n = $(el); n.text(n.text().replace(/\u{1F50E}/gu, '').trim()); });
   if (slug === 'you-can-donate-here-1') {
     // Label must match destination: NowDonate checkout links are labelled
     // NowDonate, never TotalGiving/CAF.
@@ -337,7 +379,7 @@ const payload = {
     ]},
     { label: 'More', href: 'resources.html', groups: [
       { label: 'Understanding grief', links: [['What to expect','what-to-expect-1.html'],['FAQs','faqs.html'],['Bereavement support','bereavement-support-1.html'],['About bereavement','about-bereavement.html'],['Stages of grief','the-stages-of-grief-1.html'],['Feeling up and down','feeling-so-up-and-down.html'],['Grief is universal','grief-is-universal.html']] },
-      { label: 'Help & resources', links: [['Visits & referrals','visits-and-referrals.html'],['Children’s visitors','childrens-visitors-1.html'],['Resources','resources.html'],['Download our leaflet','https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945'],['Video library','video-library-1.html'],['Advanced personal info','advanced-personal-info.html'],['Languages','languages.html']] },
+      { label: 'Help & resources', links: [['Visits & referrals','visits-and-referrals.html'],['Children’s visitors','childrens-visitors-1.html'],['Resources','resources.html'],['Download our leaflet','bereavement-care-leaflet.pdf'],['Video library','video-library-1.html'],['Advanced personal info','advanced-personal-info.html'],['Languages','languages.html']] },
       { label: 'Stories & feedback', links: [['Testimonials','testimonials-1.html'],['Feedback','bereavement-feedback-1.html'],['Our book','bereavement-care-book-1.html'],['Dangoor award','dangoor-award-ceremony.html']] },
     ]},
     { label: 'Search', href: 'search.html' },

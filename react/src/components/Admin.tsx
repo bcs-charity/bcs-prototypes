@@ -1,5 +1,4 @@
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { LIVE_LOGO_SRC } from '../lib/live-logo';
 import rawContent from '../content/pages.json';
 import type { SiteContent } from '../content/types';
 const content = rawContent as SiteContent;
@@ -62,7 +61,7 @@ function Gate({ onUnlock }: { onUnlock: (email: string) => void }) {
   return (
     <main id="main" className="admin-gate">
       <section className="gate-card" aria-labelledby="gate-title">
-        <img src={LIVE_LOGO_SRC} alt="Bereavement Care and Support" width="343" height="150" />
+        <img src="bcs-live-logo.png" alt="Bereavement Care and Support" width="343" height="150" />
         <p className="eyebrow">Private editing area</p>
         <h1 id="gate-title">Sign in to edit the prototype</h1>
         <p>Use an approved Google account to continue. If Google shows an account you already use on this device, check it is the right one before continuing.</p>

@@ -1,0 +1,1295 @@
+{
+  "generatedFrom": "react/src/content/pages.json",
+  "applied": false,
+  "note": "Dormant. Nothing here is served until a build runs with BCS_MIGRATION_SEO=1 at migration. See react/docs/seo-launch-pack.md.",
+  "liveOrigin": "https://bereavementcareandsupport.co.uk",
+  "pages": [
+    {
+      "slug": "about-bereavement",
+      "file": "about-bereavement.html",
+      "title": "About Bereavement | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/about-bereavement.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "About Bereavement | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/about-bereavement.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "About Bereavement | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "about-us-1",
+      "file": "about-us-1.html",
+      "title": "About Us | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/about-us-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "About Us | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/about-us-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "About Us | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "advanced-personal-info",
+      "file": "advanced-personal-info.html",
+      "title": "Advanced Personal Information Pack | Bereavement Care",
+      "description": "Write down your end of life wishes in advance with Bereavement Care's Advance Personal Information Pack, with a death admin checklist, Harrow and Hillingdon.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/advanced-personal-info.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Advanced Personal Information Pack | Bereavement Care",
+        "og:description": "Write down your end of life wishes in advance with Bereavement Care's Advance Personal Information Pack, with a death admin checklist, Harrow and Hillingdon.",
+        "og:url": "https://bereavementcareandsupport.co.uk/advanced-personal-info.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Advanced Personal Information Pack | Bereavement Care",
+        "twitter:description": "Write down your end of life wishes in advance with Bereavement Care's Advance Personal Information Pack, with a death admin checklist, Harrow and Hillingdon.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "annual-report",
+      "file": "annual-report.html",
+      "title": "Annual Report | Bereavement Care",
+      "description": "Annual Report of Bereavement Care: Explore our mission to support those experiencing loss and access past reports.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/annual-report.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Annual Report | Bereavement Care",
+        "og:description": "Annual Report of Bereavement Care: Explore our mission to support those experiencing loss and access past reports.",
+        "og:url": "https://bereavementcareandsupport.co.uk/annual-report.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Annual Report | Bereavement Care",
+        "twitter:description": "Annual Report of Bereavement Care: Explore our mission to support those experiencing loss and access past reports.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "background",
+      "file": "background.html",
+      "title": "Background on Bereavement Care",
+      "description": "Compassionate bereavement care and support for adults and children in Harrow and Hillingdon. Call us for help.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/background.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Background on Bereavement Care",
+        "og:description": "Compassionate bereavement care and support for adults and children in Harrow and Hillingdon. Call us for help.",
+        "og:url": "https://bereavementcareandsupport.co.uk/background.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Background on Bereavement Care",
+        "twitter:description": "Compassionate bereavement care and support for adults and children in Harrow and Hillingdon. Call us for help.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "bereavement-care-book-1",
+      "file": "bereavement-care-book-1.html",
+      "title": "Bereavement Care Book",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/bereavement-care-book-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Care Book",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/bereavement-care-book-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Care Book",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "bereavement-feedback-1",
+      "file": "bereavement-feedback-1.html",
+      "title": "Bereavement Feedback",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/bereavement-feedback-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Feedback",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/bereavement-feedback-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Feedback",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "bereavement-support-1",
+      "file": "bereavement-support-1.html",
+      "title": "Bereavement Support in Harrow & Hillingdon | Bereavement Care",
+      "description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening and group support from trained volunteers.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/bereavement-support-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Support in Harrow & Hillingdon | Bereavement Care",
+        "og:description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening and group support from trained volunteers.",
+        "og:url": "https://bereavementcareandsupport.co.uk/bereavement-support-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Support in Harrow & Hillingdon | Bereavement Care",
+        "twitter:description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening and group support from trained volunteers.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "bereavement-supporters",
+      "file": "bereavement-supporters.html",
+      "title": "Volunteer with Bereavement Care | Harrow & Hillingdon",
+      "description": "Volunteer with Bereavement Care in Harrow and Hillingdon. Full training is provided for bereavement supporters aged 18 and over. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/bereavement-supporters.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Volunteer with Bereavement Care | Harrow & Hillingdon",
+        "og:description": "Volunteer with Bereavement Care in Harrow and Hillingdon. Full training is provided for bereavement supporters aged 18 and over. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/bereavement-supporters.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Volunteer with Bereavement Care | Harrow & Hillingdon",
+        "twitter:description": "Volunteer with Bereavement Care in Harrow and Hillingdon. Full training is provided for bereavement supporters aged 18 and over. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "blog",
+      "file": "blog.html",
+      "title": "Blog | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/blog.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Blog | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/blog.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Blog | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "children-and-young-people",
+      "file": "children-and-young-people.html",
+      "title": "Support for Children & Young People | Bereavement Care",
+      "description": "Sensitive support for bereaved children and young people aged 5 to 18 in Harrow and Hillingdon, at home or school. Free and confidential. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/children-and-young-people.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Support for Children & Young People | Bereavement Care",
+        "og:description": "Sensitive support for bereaved children and young people aged 5 to 18 in Harrow and Hillingdon, at home or school. Free and confidential. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/children-and-young-people.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Support for Children & Young People | Bereavement Care",
+        "twitter:description": "Sensitive support for bereaved children and young people aged 5 to 18 in Harrow and Hillingdon, at home or school. Free and confidential. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "childrens-visitors-1",
+      "file": "childrens-visitors-1.html",
+      "title": "Children's Visitors | Bereavement Care Harrow & Hillingdon",
+      "description": "Our children's visitors support bereaved children and young people aged 5 to 18 in Harrow and Hillingdon, at home or school. Free and confidential.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/childrens-visitors-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Children's Visitors | Bereavement Care Harrow & Hillingdon",
+        "og:description": "Our children's visitors support bereaved children and young people aged 5 to 18 in Harrow and Hillingdon, at home or school. Free and confidential.",
+        "og:url": "https://bereavementcareandsupport.co.uk/childrens-visitors-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Children's Visitors | Bereavement Care Harrow & Hillingdon",
+        "twitter:description": "Our children's visitors support bereaved children and young people aged 5 to 18 in Harrow and Hillingdon, at home or school. Free and confidential.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "conference-2020-2024",
+      "file": "conference-2020-2024.html",
+      "title": "Conference (2020 - 2024)",
+      "description": "Join our bereavement conference for compassionate support, workshops, and insights on grief. Discover how we can help you heal.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/conference-2020-2024.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Conference (2020 - 2024)",
+        "og:description": "Join our bereavement conference for compassionate support, workshops, and insights on grief. Discover how we can help you heal.",
+        "og:url": "https://bereavementcareandsupport.co.uk/conference-2020-2024.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Conference (2020 - 2024)",
+        "twitter:description": "Join our bereavement conference for compassionate support, workshops, and insights on grief. Discover how we can help you heal.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "contact-us-1",
+      "file": "contact-us-1.html",
+      "title": "Contact Us",
+      "description": "Contact Bereavement Care for free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/contact-us-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Contact Us",
+        "og:description": "Contact Bereavement Care for free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/contact-us-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Contact Us",
+        "twitter:description": "Contact Bereavement Care for free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "dangoor-award-ceremony",
+      "file": "dangoor-award-ceremony.html",
+      "title": "Dangoor Award Ceremony | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/dangoor-award-ceremony.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Dangoor Award Ceremony | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/dangoor-award-ceremony.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Dangoor Award Ceremony | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "downloads-gdpr",
+      "file": "downloads-gdpr.html",
+      "title": "Bereavement Care Downloads for Support Resources",
+      "description": "Access essential Bereavement Care Downloads including the Constitution and support resources for GDPR compliance.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/downloads-gdpr.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Care Downloads for Support Resources",
+        "og:description": "Access essential Bereavement Care Downloads including the Constitution and support resources for GDPR compliance.",
+        "og:url": "https://bereavementcareandsupport.co.uk/downloads-gdpr.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Care Downloads for Support Resources",
+        "twitter:description": "Access essential Bereavement Care Downloads including the Constitution and support resources for GDPR compliance.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "drop-in-support-groups",
+      "file": "drop-in-support-groups.html",
+      "title": "Drop-In Support Groups | Bereavement Care Harrow",
+      "description": "Drop-in bereavement support groups in Harrow and Hillingdon. Come along, talk with others who understand grief, and find free, confidential support.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/drop-in-support-groups.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Drop-In Support Groups | Bereavement Care Harrow",
+        "og:description": "Drop-in bereavement support groups in Harrow and Hillingdon. Come along, talk with others who understand grief, and find free, confidential support.",
+        "og:url": "https://bereavementcareandsupport.co.uk/drop-in-support-groups.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Drop-In Support Groups | Bereavement Care Harrow",
+        "twitter:description": "Drop-in bereavement support groups in Harrow and Hillingdon. Come along, talk with others who understand grief, and find free, confidential support.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "faqs",
+      "file": "faqs.html",
+      "title": "FAQs | Bereavement Care Harrow & Hillingdon",
+      "description": "Frequently asked questions about free, confidential bereavement support in Harrow and Hillingdon: who it is for, what to expect, and how to get help.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/faqs.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "FAQs | Bereavement Care Harrow & Hillingdon",
+        "og:description": "Frequently asked questions about free, confidential bereavement support in Harrow and Hillingdon: who it is for, what to expect, and how to get help.",
+        "og:url": "https://bereavementcareandsupport.co.uk/faqs.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "FAQs | Bereavement Care Harrow & Hillingdon",
+        "twitter:description": "Frequently asked questions about free, confidential bereavement support in Harrow and Hillingdon: who it is for, what to expect, and how to get help.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "feeling-so-up-and-down",
+      "file": "feeling-so-up-and-down.html",
+      "title": "Feeling So Up and Down",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/feeling-so-up-and-down.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Feeling So Up and Down",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/feeling-so-up-and-down.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Feeling So Up and Down",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "gdpr",
+      "file": "gdpr.html",
+      "title": "GDPR | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/gdpr.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "GDPR | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/gdpr.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "GDPR | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "grief-is-universal",
+      "file": "grief-is-universal.html",
+      "title": "Grief is Universal",
+      "description": "Grief is universal. Explore our grief support services and find comfort in shared experiences. Call us for bereavement support.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/grief-is-universal.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Grief is Universal",
+        "og:description": "Grief is universal. Explore our grief support services and find comfort in shared experiences. Call us for bereavement support.",
+        "og:url": "https://bereavementcareandsupport.co.uk/grief-is-universal.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Grief is Universal",
+        "twitter:description": "Grief is universal. Explore our grief support services and find comfort in shared experiences. Call us for bereavement support.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "how-we-can-help-you",
+      "file": "how-we-can-help-you.html",
+      "title": "How We Can Help | Bereavement Care Harrow",
+      "description": "Find free, confidential bereavement support in Harrow and Hillingdon. A trained volunteer will phone you, listen, and explain your options. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/how-we-can-help-you.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "How We Can Help | Bereavement Care Harrow",
+        "og:description": "Find free, confidential bereavement support in Harrow and Hillingdon. A trained volunteer will phone you, listen, and explain your options. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/how-we-can-help-you.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "How We Can Help | Bereavement Care Harrow",
+        "twitter:description": "Find free, confidential bereavement support in Harrow and Hillingdon. A trained volunteer will phone you, listen, and explain your options. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "index",
+      "file": "index.html",
+      "title": "Bereavement Care | Free Support in Harrow & Hillingdon",
+      "description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Care | Free Support in Harrow & Hillingdon",
+        "og:description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Care | Free Support in Harrow & Hillingdon",
+        "twitter:description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "join-our-team",
+      "file": "join-our-team.html",
+      "title": "Join Our Team | Bereavement Care Harrow & Hillingdon",
+      "description": "Join the Bereavement Care team in Harrow and Hillingdon. Volunteer roles for visitors, admin, drivers and fundraisers, with full training. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/join-our-team.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Join Our Team | Bereavement Care Harrow & Hillingdon",
+        "og:description": "Join the Bereavement Care team in Harrow and Hillingdon. Volunteer roles for visitors, admin, drivers and fundraisers, with full training. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/join-our-team.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Join Our Team | Bereavement Care Harrow & Hillingdon",
+        "twitter:description": "Join the Bereavement Care team in Harrow and Hillingdon. Volunteer roles for visitors, admin, drivers and fundraisers, with full training. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "languages",
+      "file": "languages.html",
+      "title": "Languages | Bereavement Care",
+      "description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/languages.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Languages | Bereavement Care",
+        "og:description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
+        "og:url": "https://bereavementcareandsupport.co.uk/languages.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Languages | Bereavement Care",
+        "twitter:description": "Free, confidential bereavement support in Harrow and Hillingdon, with no time limit. One-to-one listening, groups and support for children. Call 020 8427 5720.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "membership-1",
+      "file": "membership-1.html",
+      "title": "Bereavement Membership | Bereavement Care",
+      "description": "Join our bereavement membership for compassionate support and resources during your grief journey.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/membership-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Membership | Bereavement Care",
+        "og:description": "Join our bereavement membership for compassionate support and resources during your grief journey.",
+        "og:url": "https://bereavementcareandsupport.co.uk/membership-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Membership | Bereavement Care",
+        "twitter:description": "Join our bereavement membership for compassionate support and resources during your grief journey.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "membership",
+      "file": "membership.html",
+      "title": "Membership | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/membership.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Membership | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/membership.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Membership | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "news",
+      "file": "news.html",
+      "title": "Bereavement Support News | Bereavement Care",
+      "description": "Stay updated with the latest bereavement support news, training, and resources from our Harrow charity.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/news.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Support News | Bereavement Care",
+        "og:description": "Stay updated with the latest bereavement support news, training, and resources from our Harrow charity.",
+        "og:url": "https://bereavementcareandsupport.co.uk/news.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Support News | Bereavement Care",
+        "twitter:description": "Stay updated with the latest bereavement support news, training, and resources from our Harrow charity.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "newsletters",
+      "file": "newsletters.html",
+      "title": "Bereavement Newsletters | Support for Grief and Loss",
+      "description": "Explore our bereavement newsletters for support and resources on grief. Subscribe for updates and compassionate bereavement support.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/newsletters.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Newsletters | Support for Grief and Loss",
+        "og:description": "Explore our bereavement newsletters for support and resources on grief. Subscribe for updates and compassionate bereavement support.",
+        "og:url": "https://bereavementcareandsupport.co.uk/newsletters.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Newsletters | Support for Grief and Loss",
+        "twitter:description": "Explore our bereavement newsletters for support and resources on grief. Subscribe for updates and compassionate bereavement support.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "our-donors",
+      "file": "our-donors.html",
+      "title": "Our Donors | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/our-donors.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Our Donors | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/our-donors.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Our Donors | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "our-employees-1",
+      "file": "our-employees-1.html",
+      "title": "Our Employees",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/our-employees-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Our Employees",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/our-employees-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Our Employees",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "policies-gdpr-and-api",
+      "file": "policies-gdpr-and-api.html",
+      "title": "Bereavement Support Policies | Bereavement Care",
+      "description": "Explore our bereavement support policies, ensuring GDPR compliance and protecting personal information for compassionate care.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/policies-gdpr-and-api.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Support Policies | Bereavement Care",
+        "og:description": "Explore our bereavement support policies, ensuring GDPR compliance and protecting personal information for compassionate care.",
+        "og:url": "https://bereavementcareandsupport.co.uk/policies-gdpr-and-api.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Support Policies | Bereavement Care",
+        "twitter:description": "Explore our bereavement support policies, ensuring GDPR compliance and protecting personal information for compassionate care.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "previous-conferences-1",
+      "file": "previous-conferences-1.html",
+      "title": "Previous Conferences",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/previous-conferences-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Previous Conferences",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/previous-conferences-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Previous Conferences",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "previous-events-1",
+      "file": "previous-events-1.html",
+      "title": "Previous Events",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/previous-events-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Previous Events",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/previous-events-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Previous Events",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "privacy-policy",
+      "file": "privacy-policy.html",
+      "title": "Privacy Policy | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/privacy-policy.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Privacy Policy | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/privacy-policy.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Privacy Policy | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "resources",
+      "file": "resources.html",
+      "title": "Resources | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/resources.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Resources | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/resources.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Resources | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "safeguarding-policies",
+      "file": "safeguarding-policies.html",
+      "title": "Safeguarding Policies | Bereavement Care",
+      "description": "Explore our safeguarding policies for children and adults, ensuring safety in bereavement care. Download our policies today!",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/safeguarding-policies.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Safeguarding Policies | Bereavement Care",
+        "og:description": "Explore our safeguarding policies for children and adults, ensuring safety in bereavement care. Download our policies today!",
+        "og:url": "https://bereavementcareandsupport.co.uk/safeguarding-policies.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Safeguarding Policies | Bereavement Care",
+        "twitter:description": "Explore our safeguarding policies for children and adults, ensuring safety in bereavement care. Download our policies today!",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "testimonials-1",
+      "file": "testimonials-1.html",
+      "title": "Testimonials | Bereavement Care",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/testimonials-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Testimonials | Bereavement Care",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/testimonials-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Testimonials | Bereavement Care",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "the-stages-of-grief-1",
+      "file": "the-stages-of-grief-1.html",
+      "title": "The stages of Grief?",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/the-stages-of-grief-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "The stages of Grief?",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/the-stages-of-grief-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "The stages of Grief?",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "training",
+      "file": "training.html",
+      "title": "Bereavement Training in Harrow | Bereavement Care",
+      "description": "Bereavement training in Harrow from Bereavement Care, including initial bereavement training and courses for people working with bereaved children.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/training.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Bereavement Training in Harrow | Bereavement Care",
+        "og:description": "Bereavement training in Harrow from Bereavement Care, including initial bereavement training and courses for people working with bereaved children.",
+        "og:url": "https://bereavementcareandsupport.co.uk/training.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Bereavement Training in Harrow | Bereavement Care",
+        "twitter:description": "Bereavement training in Harrow from Bereavement Care, including initial bereavement training and courses for people working with bereaved children.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "trustees",
+      "file": "trustees.html",
+      "title": "Trustees",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/trustees.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Trustees",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/trustees.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Trustees",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "understanding-grief",
+      "file": "understanding-grief.html",
+      "title": "Understanding Grief | Bereavement Care Harrow & Hillingdon",
+      "description": "Understanding grief after a death: why feelings change, how long grief can last, and free, confidential bereavement support in Harrow and Hillingdon.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/understanding-grief.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Understanding Grief | Bereavement Care Harrow & Hillingdon",
+        "og:description": "Understanding grief after a death: why feelings change, how long grief can last, and free, confidential bereavement support in Harrow and Hillingdon.",
+        "og:url": "https://bereavementcareandsupport.co.uk/understanding-grief.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Understanding Grief | Bereavement Care Harrow & Hillingdon",
+        "twitter:description": "Understanding grief after a death: why feelings change, how long grief can last, and free, confidential bereavement support in Harrow and Hillingdon.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "video-library-1",
+      "file": "video-library-1.html",
+      "title": "Video Library",
+      "description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+      "descriptionNeedsReview": true,
+      "canonical": "https://bereavementcareandsupport.co.uk/video-library-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Video Library",
+        "og:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "og:url": "https://bereavementcareandsupport.co.uk/video-library-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Video Library",
+        "twitter:description": "Bereavement Care and Support: free, confidential bereavement support in Harrow and Hillingdon. Call 020 8427 5720, Monday, Wednesday and Thursday, 9am to 3pm.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "visits-and-referrals",
+      "file": "visits-and-referrals.html",
+      "title": "Visits & Referrals | Bereavement Care Harrow & Hillingdon",
+      "description": "How to arrange a visit or refer someone for bereavement support in Harrow and Hillingdon. A trained volunteer will phone, listen and explain the next steps.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/visits-and-referrals.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Visits & Referrals | Bereavement Care Harrow & Hillingdon",
+        "og:description": "How to arrange a visit or refer someone for bereavement support in Harrow and Hillingdon. A trained volunteer will phone, listen and explain the next steps.",
+        "og:url": "https://bereavementcareandsupport.co.uk/visits-and-referrals.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Visits & Referrals | Bereavement Care Harrow & Hillingdon",
+        "twitter:description": "How to arrange a visit or refer someone for bereavement support in Harrow and Hillingdon. A trained volunteer will phone, listen and explain the next steps.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "what-to-expect-1",
+      "file": "what-to-expect-1.html",
+      "title": "What to Expect | Bereavement Care Harrow & Hillingdon",
+      "description": "What to expect when you contact Bereavement Care for bereavement support in Harrow and Hillingdon: a friendly phone call, a trained volunteer listener.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/what-to-expect-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "What to Expect | Bereavement Care Harrow & Hillingdon",
+        "og:description": "What to expect when you contact Bereavement Care for bereavement support in Harrow and Hillingdon: a friendly phone call, a trained volunteer listener.",
+        "og:url": "https://bereavementcareandsupport.co.uk/what-to-expect-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "What to Expect | Bereavement Care Harrow & Hillingdon",
+        "twitter:description": "What to expect when you contact Bereavement Care for bereavement support in Harrow and Hillingdon: a friendly phone call, a trained volunteer listener.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    },
+    {
+      "slug": "you-can-donate-here-1",
+      "file": "you-can-donate-here-1.html",
+      "title": "Donate to Bereavement Care | Harrow & Hillingdon",
+      "description": "Donate to Bereavement Care in Harrow and Hillingdon. Your gift helps keep free, confidential bereavement support available for everyone who needs it.",
+      "descriptionNeedsReview": false,
+      "canonical": "https://bereavementcareandsupport.co.uk/you-can-donate-here-1.html",
+      "lang": "en-GB",
+      "dir": "ltr",
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Bereavement Care and Support",
+        "og:title": "Donate to Bereavement Care | Harrow & Hillingdon",
+        "og:description": "Donate to Bereavement Care in Harrow and Hillingdon. Your gift helps keep free, confidential bereavement support available for everyone who needs it.",
+        "og:url": "https://bereavementcareandsupport.co.uk/you-can-donate-here-1.html",
+        "og:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp",
+        "og:locale": "en_GB"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Donate to Bereavement Care | Harrow & Hillingdon",
+        "twitter:description": "Donate to Bereavement Care in Harrow and Hillingdon. Your gift helps keep free, confidential bereavement support available for everyone who needs it.",
+        "twitter:image": "https://bereavementcareandsupport.co.uk/hands-heart-glass.webp"
+      }
+    }
+  ],
+  "languages": [
+    {
+      "code": "en",
+      "label": "English",
+      "lang": "en",
+      "dir": "ltr",
+      "hash": "#en"
+    },
+    {
+      "code": "ro",
+      "label": "Română",
+      "lang": "ro",
+      "dir": "ltr",
+      "hash": "#ro"
+    },
+    {
+      "code": "gu",
+      "label": "ગુજરાતી",
+      "lang": "gu",
+      "dir": "ltr",
+      "hash": "#gu"
+    },
+    {
+      "code": "pa",
+      "label": "ਪੰਜਾਬੀ",
+      "lang": "pa",
+      "dir": "ltr",
+      "hash": "#pa"
+    },
+    {
+      "code": "ta",
+      "label": "தமிழ்",
+      "lang": "ta",
+      "dir": "ltr",
+      "hash": "#ta"
+    },
+    {
+      "code": "ur",
+      "label": "اردو",
+      "lang": "ur",
+      "dir": "rtl",
+      "hash": "#ur"
+    },
+    {
+      "code": "pl",
+      "label": "Polski",
+      "lang": "pl",
+      "dir": "ltr",
+      "hash": "#pl"
+    },
+    {
+      "code": "ar",
+      "label": "العربية",
+      "lang": "ar",
+      "dir": "rtl",
+      "hash": "#ar"
+    }
+  ],
+  "structuredData": {
+    "@context": "https://schema.org",
+    "@type": "NGO",
+    "name": "Bereavement Care and Support",
+    "alternateName": "Bereavement Care",
+    "url": "https://bereavementcareandsupport.co.uk/",
+    "logo": "https://bereavementcareandsupport.co.uk/bcs-live-logo.png",
+    "telephone": "+44 20 8427 5720",
+    "email": "admin@bereavementcareandsupport.co.uk",
+    "foundingDate": "1981",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "The Lodge, 64 Pinner Road",
+      "addressLocality": "Harrow",
+      "postalCode": "HA1 4HZ",
+      "addressCountry": "GB"
+    },
+    "areaServed": [
+      "Harrow",
+      "Hillingdon"
+    ],
+    "openingHoursSpecification": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Wednesday",
+        "Thursday"
+      ],
+      "opens": "09:00",
+      "closes": "15:00"
+    },
+    "identifier": "Registered charity number 1157002"
+  },
+  "redirects": {
+    "about-us.html": "about-us-1.html",
+    "about.html": "about-us-1.html",
+    "bc-44th-conference.html": "conference-2020-2024.html",
+    "bereavement-feedback.html": "bereavement-feedback-1.html",
+    "bereavement-support.html": "bereavement-support-1.html",
+    "children-&-young-people.html": "children-and-young-people.html",
+    "children-and-young-people-1.html": "children-and-young-people.html",
+    "children.html": "children-and-young-people.html",
+    "childrens-visitors.html": "childrens-visitors-1.html",
+    "conferences.html": "previous-conferences-1.html",
+    "contact-us.html": "contact-us-1.html",
+    "contact.html": "contact-us-1.html",
+    "donate.html": "you-can-donate-here-1.html",
+    "donors.html": "our-donors.html",
+    "downloads.html": "downloads-gdpr.html",
+    "drop-in-groups.html": "drop-in-support-groups.html",
+    "employees.html": "our-employees-1.html",
+    "events.html": "previous-events-1.html",
+    "feedback.html": "bereavement-feedback-1.html",
+    "get-help.html": "what-to-expect-1.html",
+    "groups.html": "drop-in-support-groups.html",
+    "help.html": "how-we-can-help-you.html",
+    "home.html": "index.html",
+    "how-we-can-help-you-1.html": "how-we-can-help-you.html",
+    "how-we-can-help.html": "how-we-can-help-you.html",
+    "membership-form.html": "membership.html",
+    "our-donors-1.html": "our-donors.html",
+    "our-employees.html": "our-employees-1.html",
+    "please-support-us.html": "you-can-donate-here-1.html",
+    "podcast.html": "resources.html",
+    "podcasts.html": "resources.html",
+    "policies,-gdpr-&-api.html": "policies-gdpr-and-api.html",
+    "policies.html": "policies-gdpr-and-api.html",
+    "previous-conferences.html": "previous-conferences-1.html",
+    "previous-events.html": "previous-events-1.html",
+    "search-results.html": "search.html",
+    "stages-of-grief.html": "the-stages-of-grief-1.html",
+    "testimonials.html": "testimonials-1.html",
+    "the-stages-of-grief.html": "the-stages-of-grief-1.html",
+    "training-registration.html": "training.html",
+    "video-library.html": "video-library-1.html",
+    "volunteer.html": "join-our-team.html",
+    "what-to-expect.html": "what-to-expect-1.html",
+    "you-can-donate-here.html": "you-can-donate-here-1.html"
+  }
+}

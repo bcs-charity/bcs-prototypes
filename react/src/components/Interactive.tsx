@@ -22,7 +22,7 @@ export function SimulatedForm({ form: sourceForm, homepage = false }: { form: Fo
         {form.mode === 'google-form-embed' && (
           <iframe className="google-form-frame" title={label} src={embedUrl} loading="lazy" />
         )}
-        <div className="bc-form-logo"><img src="https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/blob-7461172.png/:/rs=h:134,cg:true,m/qt=q:95" alt="Bereavement Care and Support" /></div>
+        <div className="bc-form-logo"><img src="bcs-live-logo.png" alt="Bereavement Care and Support" width="343" height="150" loading="lazy" decoding="async" /></div>
         <p className="google-form-fallback">If the form does not load, or you prefer a separate page, <a href={form.googleFormUrl} target="_blank" rel="noopener noreferrer">open the {label.toLowerCase()} in a new tab<span className="sr-only"> (opens in a new tab)</span></a>.</p>
         {form.closingHtml && <div className="form-closing" dangerouslySetInnerHTML={{ __html: form.closingHtml }} />}
       </div>
@@ -120,7 +120,17 @@ export function SearchExperience() {
   const [index, setIndex] = useState<typeof content.searchIndex>([]);
   useEffect(() => { setQuery(new URLSearchParams(window.location.search).get('q') || ''); import('../content/search.json').then((m) => setIndex(m.default as typeof content.searchIndex)); }, []);
   const results = useMemo(() => {
-    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const synonyms: Record<string, string[]> = {
+      lonely: ['loneliness', 'alone', 'support'], alone: ['loneliness', 'support'],
+      cremation: ['funeral'], funeral: ['cremation', 'practical'],
+      child: ['children', 'young'], children: ['child', 'young'], kid: ['children'], kids: ['children'],
+      group: ['groups', 'drop-in'], groups: ['group', 'drop-in'],
+      bereavement: ['grief', 'grieving'], grief: ['bereavement', 'grieving'], grieving: ['grief', 'bereavement'],
+      donate: ['donation', 'support us'], donation: ['donate'], volunteer: ['volunteering', 'join'],
+      training: ['course', 'professionals'], christmas: ['seasonal', 'holiday'],
+    };
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+      .flatMap((term) => [term, ...(synonyms[term] || [])]);
     if (!terms.length) return [];
     return index
       .map((item) => ({ item, score: terms.reduce((score, term) => score + (item.title.toLowerCase().includes(term) ? 5 : 0) + (item.text.toLowerCase().includes(term) ? 1 : 0), 0) }))
@@ -151,7 +161,7 @@ export function SearchExperience() {
             </article>
           ))}
         </div>
-        {query && !results.length && <p>Try a shorter word, or call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> and we will help you find the right page.</p>}
+        {query && !results.length && <p>Try a shorter word, use <a href="what-to-expect-1.html">Get help in 3 taps</a>, <a href="contact-us-1.html">contact us</a>, or call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> and we will help you find the right page.</p>}
       </div>
     </section>
   );
@@ -194,9 +204,30 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
         }
         if (step === 3) {
           const outcomes = [...wizard.querySelectorAll<HTMLElement>('[data-wiz-outcome]')];
-          const keys = [chosen.join('|'), chosen[1], chosen[0], 'default'];
+          const keys = [chosen.join('|'), chosen.join('-'), chosen[1], chosen[0], 'default'];
           const picked = keys.map((key) => outcomes.find((el) => el.dataset.wizOutcome === key)).find(Boolean) || outcomes[0];
           outcomes.forEach((el) => { el.hidden = el !== picked; });
+          // Cross-links to the other two routes + consistent call line,
+          // added once per outcome. Only for the help wizard's route keys.
+          const routes: Record<string, [string, string]> = {
+            talk: ['Talk to someone, one to one', 'contact-us-1.html'],
+            group: ['Come to a drop-in group', 'drop-in-support-groups.html'],
+            child: ['Help for a child or young person', 'children-and-young-people.html'],
+          };
+          if (picked && routes[chosen[1]] && !picked.querySelector('.wizard-crosslinks')) {
+            const nav = document.createElement('nav');
+            nav.className = 'wizard-crosslinks';
+            nav.setAttribute('aria-label', 'Other ways to get help');
+            const others = Object.entries(routes).filter(([key]) => key !== chosen[1]);
+            nav.innerHTML = `<p>Or, if this is not quite right:</p><ul>${others.map(([, [label, href]]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul><p>You can also just call us on <a href="tel:02084275720">020 8427 5720</a>, Monday, Wednesday and Thursday, 9am to 3pm. Outside those hours, leave a message and someone will call you back.</p>`;
+            picked.append(nav);
+          }
+          if (routes[chosen[1]] && chosen[0]) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('for', chosen[0]);
+            url.searchParams.set('need', chosen[1]);
+            window.history.replaceState(null, '', url);
+          }
         }
         if (focus) steps[step - 1]?.querySelector<HTMLElement>('h2,h3,button')?.focus();
       };
@@ -212,7 +243,19 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
       if (back) on(back, 'click', () => show(Math.max(current - 1, 1), true));
       const again = wizard.querySelector('[data-wiz-again]');
       if (again) on(again, 'click', () => { chosen.length = 0; show(1, true); });
-      show(1);
+      // Deep link: ?for=grieving&need=talk opens straight at the result.
+      const params = new URLSearchParams(window.location.search);
+      const deepFor = params.get('for') || '';
+      const deepNeed = params.get('need') || '';
+      const validFor = ['grieving', 'supporting', 'professional'];
+      const validNeed = ['talk', 'group', 'child'];
+      if (validFor.includes(deepFor) && validNeed.includes(deepNeed)
+        && wizard.querySelector(`[data-wiz-outcome="${deepFor}-${deepNeed}"]`)) {
+        chosen[0] = deepFor; chosen[1] = deepNeed;
+        show(3);
+      } else {
+        show(1);
+      }
     });
 
     const finder = root.querySelector<HTMLElement>('[data-finder]');
@@ -275,6 +318,23 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
 
     root.querySelectorAll<HTMLAnchorElement>('a[data-player]').forEach((link) => on(link, 'click', (event) => {
       event.preventDefault();
+      const localAudio = link.dataset.audioLocal;
+      if (localAudio) {
+        const holder = document.createElement('div');
+        holder.className = 'player-embed audio-player';
+        const title = link.dataset.title || link.textContent?.trim() || 'Audio';
+        const label = document.createElement('p');
+        label.textContent = title;
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = localAudio;
+        audio.setAttribute('aria-label', title);
+        holder.append(label, audio);
+        link.replaceWith(holder);
+        audio.focus();
+        return;
+      }
       const holder = document.createElement('div');
       holder.className = 'player-embed';
       const title = link.dataset.title || link.textContent?.trim() || 'Media player';
@@ -396,7 +456,7 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
     const track = root.querySelector<HTMLElement>('#bc45-track');
     if (track && !track.children.length) {
       const script = document.createElement('script');
-      script.src = 'https://new.bereavementcareandsupport.co.uk/assets/conf45-images.js';
+      script.src = 'assets/conf45-images.js';
       script.onload = () => {
         const images = (window as unknown as { BC45_IMAGES?: string[] }).BC45_IMAGES || [];
         images.forEach((src, index) => {

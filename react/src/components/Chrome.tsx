@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { LIVE_LOGO_SRC } from '../lib/live-logo';
 import { content } from '../content';
 import { publishedNavigation } from '../lib/cms-store';
 
@@ -57,7 +56,7 @@ export function Header({ slug }: { slug: string }) {
       </div>
       <div className="shell header-main">
         <a className="brand" href="index.html" aria-label="Bereavement Care and Support — home">
-          <img src={LIVE_LOGO_SRC} alt="Bereavement Care and Support" width="343" height="150" />
+          <img src="bcs-live-logo.png" alt="Bereavement Care and Support" width="343" height="150" />
         </a>
         <button ref={menuButton} className="menu-button" type="button" aria-expanded={mobileOpen} aria-controls="primary-nav" onClick={() => setMobileOpen(true)}>
           Menu <span aria-hidden="true">☰</span>
@@ -68,9 +67,20 @@ export function Header({ slug }: { slug: string }) {
             <button ref={closeButton} type="button" onClick={() => { setMobileOpen(false); menuButton.current?.focus(); }}>Close ×</button>
           </div>
           <ul>
-            <li className="mobile-home-item"><a href="index.html">🏠 Home</a></li>
+            <li className="mobile-home-item"><a href="index.html">Home</a></li>
             {nav.map((item) => (
-              <li key={item.label} className={item.groups ? 'has-menu' : ''}>
+              <li key={item.label} className={item.groups ? 'has-menu' : ''}
+                onBlur={(event) => { if (item.groups && !event.currentTarget.contains(event.relatedTarget as Node)) setOpenMenu((current) => current === item.label ? null : current); }}
+                onKeyDown={(event) => {
+                  if (!item.groups) return;
+                  const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('.mega-menu a'));
+                  const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+                  if (event.key === 'ArrowDown' && index === -1) { event.preventDefault(); setOpenMenu(item.label); requestAnimationFrame(() => links[0]?.focus()); }
+                  else if (event.key === 'ArrowDown' && index >= 0) { event.preventDefault(); links[(index + 1) % links.length]?.focus(); }
+                  else if (event.key === 'ArrowUp' && index >= 0) { event.preventDefault(); links[(index - 1 + links.length) % links.length]?.focus(); }
+                  else if (event.key === 'Home' && index >= 0) { event.preventDefault(); links[0]?.focus(); }
+                  else if (event.key === 'End' && index >= 0) { event.preventDefault(); links[links.length - 1]?.focus(); }
+                }}>
                 {item.groups ? (
                   <>
                     <button
@@ -105,7 +115,7 @@ export function Header({ slug }: { slug: string }) {
       </div>
       <div className="mobile-actions">
         <a className="mobile-get-help" href="what-to-expect-1.html">Get help</a>
-        <a className="mobile-home" href="index.html">🏠 Home</a>
+        <a className="mobile-home" href="index.html">Home</a>
         <a className="mobile-donate" href="you-can-donate-here-1.html">Donate</a>
       </div>
     </header>
@@ -135,21 +145,21 @@ export function Footer() {
       <div className="shell">
         <p><strong>Address:</strong> {content.site.address}</p>
         <p><strong>Email:</strong><br /><a href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
-        <p><strong>Call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> 📞</strong></p>
+        <p><strong>Call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a></strong></p>
         <p>Bereavement Care is a registered charity (Reg. No. {content.site.charityNumber}) operating in North West London – covering the London Boroughs of Harrow and Hillingdon and the surrounding area.</p>
         <p>© 2026 Bereavement Care</p>
         <nav aria-label="Footer">
-          <a href="index.html">HOME</a>
-          <a href="https://bit.ly/bereavement-care" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO</a>
-          <a href="https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945" target="_blank" rel="noopener noreferrer">DOWNLOAD OUR LEAFLET</a>
-          <a href="privacy-policy.html">PRIVACY POLICY</a>
-          <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
-          <a href="faqs.html">FAQS</a>
-          <a href="feedback.html">BEREAVEMENT FEEDBACK</a>
-          <a href="podcasts.html">'REMEMBERED' PODCASTS</a>
-          <a href="safeguarding-policies.html">SAFEGUARDING</a>
+          <a href="index.html">Home</a>
+          <a href="https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link" target="_blank" rel="noopener noreferrer">Advanced personal info<span className="sr-only"> (opens in a new tab)</span></a>
+          <a href="bereavement-care-leaflet.pdf" target="_blank" rel="noopener noreferrer">Download our leaflet (PDF)<span className="sr-only"> (opens in a new tab)</span></a>
+          <a href="privacy-policy.html">Privacy policy</a>
+          <a href="you-can-donate-here-1.html">Please support us</a>
+          <a href="faqs.html">FAQs</a>
+          <a href="feedback.html">Bereavement feedback</a>
+          <a href="podcasts.html">'Remembered' podcasts</a>
+          <a href="safeguarding-policies.html">Safeguarding</a>
         </nav>
-        <p className="bc-footer-urgent">Urgent help: <a href="tel:116123">Samaritans 116 123</a> · <a href="sms:85258?&body=SHOUT">Text SHOUT to 85258</a> · <a href="tel:08001111">Childline 0800 1111</a> · <a href="tel:999">999</a></p>
+        <p className="bc-footer-urgent">Need urgent help now? <a href="tel:999">999 — immediate danger or A&amp;E</a> · <a href="tel:116123">Samaritans 116 123 — free, 24 hours</a> · <a href="sms:85258?&body=SHOUT">Text SHOUT to 85258</a> · <a href="tel:08001111">Childline 0800 1111 — for children and young people</a></p>
       </div>
     </footer>
   );

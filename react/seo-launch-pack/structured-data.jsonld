@@ -1,0 +1,33 @@
+{
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  "name": "Bereavement Care and Support",
+  "alternateName": "Bereavement Care",
+  "url": "https://bereavementcareandsupport.co.uk/",
+  "logo": "https://bereavementcareandsupport.co.uk/bcs-live-logo.png",
+  "telephone": "+44 20 8427 5720",
+  "email": "admin@bereavementcareandsupport.co.uk",
+  "foundingDate": "1981",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "The Lodge, 64 Pinner Road",
+    "addressLocality": "Harrow",
+    "postalCode": "HA1 4HZ",
+    "addressCountry": "GB"
+  },
+  "areaServed": [
+    "Harrow",
+    "Hillingdon"
+  ],
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": [
+      "Monday",
+      "Wednesday",
+      "Thursday"
+    ],
+    "opens": "09:00",
+    "closes": "15:00"
+  },
+  "identifier": "Registered charity number 1157002"
+}

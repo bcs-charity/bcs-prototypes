@@ -9,11 +9,36 @@ const content = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/pa
 const { render } = await import(path.resolve(root, '../dist-server/entry-server.js'));
 
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+
+// Dormant SEO launch pack: applied ONLY when BCS_MIGRATION_SEO=1 is set for
+// a migration build. Default (flag off) output is unchanged: noindex,
+// prototype title suffix/bar, no live canonical, no sitemap/robots served.
+const MIGRATION_SEO = process.env.BCS_MIGRATION_SEO === '1';
+let seoPack = null;
+if (MIGRATION_SEO) {
+  seoPack = await import('./seo-launch-pack.mjs');
+}
 for (const page of content.pages) {
-  const html = template
+  let html = template
     .replace('<title>Bereavement Care — Improved React prototype</title>', `<title>${escape(page.title)} — Improved React prototype</title>\n    <meta name="description" content="${escape(page.description)}" />`)
     .replace('<div id="root"></div>', `<div id="root">${render(page.slug)}</div>`);
+  if (MIGRATION_SEO) {
+    const seo = seoPack.seoForPage(page);
+    const og = Object.entries(seo.openGraph).map(([k, v]) => `    <meta property="${k}" content="${escape(v)}" />`).join('\n');
+    const tw = Object.entries(seo.twitter).map(([k, v]) => `    <meta name="${k}" content="${escape(v)}" />`).join('\n');
+    html = html
+      .replace('<meta name="robots" content="noindex, nofollow" />\n', '')
+      .replace(`<title>${escape(page.title)} — Improved React prototype</title>`, `<title>${escape(seo.title)}</title>`)
+      .replace(`<meta name="description" content="${escape(page.description)}" />`,
+        `<meta name="description" content="${escape(seo.description)}" />\n    <link rel="canonical" href="${seo.canonical}" />\n${og}\n${tw}\n    <script type="application/ld+json">${JSON.stringify(seoPack.STRUCTURED_DATA)}</script>`);
+  }
   fs.writeFileSync(path.join(outDir, page.file), html);
+}
+if (MIGRATION_SEO) {
+  const packDir = path.resolve(root, '../seo-launch-pack');
+  fs.copyFileSync(path.join(packDir, 'sitemap.xml'), path.join(outDir, 'sitemap.xml'));
+  fs.copyFileSync(path.join(packDir, 'robots.txt'), path.join(outDir, 'robots.txt'));
+  console.log('BCS_MIGRATION_SEO=1: SEO launch pack APPLIED (titles, canonical, OG/Twitter, JSON-LD, sitemap, robots)');
 }
 const admin = template
   .replace('<title>Bereavement Care — Improved React prototype</title>', '<title>Content studio — BCS React CMS prototype</title>\n    <meta name="description" content="Approved-editor gated React CMS prototype for Bereavement Care." />')
