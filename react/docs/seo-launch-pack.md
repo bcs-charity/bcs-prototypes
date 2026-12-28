@@ -12,9 +12,19 @@ the prototype, or what search engines see today.
 - `react/seo-launch-pack/seo-data.json` — per-page title, description,
   canonical URL, Open Graph and Twitter tags, `lang`/`dir` metadata
   (including Urdu/Arabic `rtl`), language metadata, Organization/NGO
-  structured data and the old-URL redirect map. Pages whose description is
-  a generated fallback are flagged `descriptionNeedsReview: true`
-  (19 pages at first generation) for Dave to approve or rewrite.
+  structured data and the old-URL redirect map. The 19 pages that had no
+  description of their own originally shared one generic fallback text.
+  Page-specific proposed replacements were drafted against page content
+  on 28 Dec 2026 (`PROPOSED_DESCRIPTIONS` in the generator, marked
+  `descriptionSource: "proposed-dave-review"` in the data), together with
+  proposed charity-named titles for the nine of those pages whose title
+  had none. They are proposals only: `descriptionNeedsReview` stays
+  `true` until Dave approves or rewrites them, and the generic fallback
+  remains in the generator for any future page without a description.
+  The proposals avoid prices, staff/trustee names and founding-year
+  claims so they do not go stale or pre-empt Dave's accuracy checks.
+  One pre-existing duplicate was left untouched for Dave: the Languages
+  page reuses the homepage description word for word.
 - `react/seo-launch-pack/sitemap.xml`, `robots.txt`,
   `structured-data.jsonld`, `redirects.json` — ready-made files, held in
   the repo only. No sitemap has been submitted anywhere; no robots file
@@ -34,8 +44,8 @@ push.
 
 ## Switch-on (only at Dave's migration decision)
 
-1. Dave approves migration and the fallback descriptions flagged
-   `descriptionNeedsReview`.
+1. Dave approves migration and the proposed descriptions/titles flagged
+   `descriptionNeedsReview` / `titleNeedsReview`.
 2. Build with the explicit flag: `BCS_MIGRATION_SEO=1 npm run build`.
    This removes `noindex`, drops the prototype title suffix, and adds
    per-page canonical, Open Graph/Twitter and NGO JSON-LD, and copies
