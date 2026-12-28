@@ -132,10 +132,10 @@ export function SearchExperience() {
       <h1 id="search-title">Search our website</h1>
       <p className="lede">Type a word or phrase to find support, groups, training and more.</p>
       <form role="search" onSubmit={(event) => event.preventDefault()}>
-        <label htmlFor="site-search">Search our website</label>
+        <label htmlFor="site-search">🔎 Search our website</label>
         <div className="search-row">
           <input id="site-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="For example: children, groups, training" />
-          <button className="button button-primary" type="submit">Search</button>
+          <button className="button button-primary" type="submit">🔎 Search</button>
         </div>
       </form>
       <p className="popular-searches">Popular: {['Children','Christmas','Training','Volunteer','Donate','Drop in groups'].map((term) => <button key={term} type="button" onClick={() => setQuery(term)}>{term}</button>)}</p>

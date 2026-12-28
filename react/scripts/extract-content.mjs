@@ -378,7 +378,7 @@ const payload = {
       { label: 'Help & resources', links: [['Visits & referrals','visits-and-referrals.html'],['Children’s visitors','childrens-visitors-1.html'],['Resources','resources.html'],['Download our leaflet','bereavement-care-leaflet.pdf'],['Video library','video-library-1.html'],['Advanced personal info','advanced-personal-info.html'],['Languages','languages.html']] },
       { label: 'Stories & feedback', links: [['Testimonials','testimonials-1.html'],['Feedback','bereavement-feedback-1.html'],['Our book','bereavement-care-book-1.html'],['Dangoor award','dangoor-award-ceremony.html']] },
     ]},
-    { label: 'Search', href: 'search.html' },
+    { label: '🔎 Search', href: 'search.html' },
     { label: 'Donate', href: 'you-can-donate-here-1.html', emphasis: true },
   ],
   languages: [
