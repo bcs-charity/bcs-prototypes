@@ -116,7 +116,7 @@ export function NativeForm({ form }: { form: FormConfig }) {
       <div className="native-form native-form-success" role="status" tabIndex={-1} ref={statusRef} lang={language} dir={dir}>
         <h3>{tx('successTitle')}</h3>
         <p>
-          {tx('reference')}: <strong dir="ltr">{reference}</strong>. {tx('office')} {tx('successBody')}
+          {tx('reference')}: <strong className="native-form-reference" dir="ltr">{reference}</strong></p><p>{tx('office')} {tx('successBody')}
         </p>
         <p>
           {tx('urgent')} <a href="tel:116123" dir="ltr">116 123</a>. {tx('fallback')}  <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a>{' '}
@@ -322,6 +322,7 @@ export function NativeForm({ form }: { form: FormConfig }) {
 
       {closingHtml && <div className="form-closing" dangerouslySetInnerHTML={{ __html: closingHtml }} />}
 
+      <p className="native-form-what-next">{tx('office')} {tx('successBody')}</p>
       <button
         className="button button-primary form-submit native-form-submit"
         type="submit"
@@ -338,7 +339,7 @@ export function NativeForm({ form }: { form: FormConfig }) {
         <p className="native-form-fallback">
           {tx('fallback')} 
           <a href={form.googleFormUrl} target="_blank" rel="noopener noreferrer">
-            {tx('fallbackLink')} ({label})<span className="sr-only"> ({tx('newTab')})</span>
+            {tx('fallbackLink')}{language === 'en' ? ` (${label})` : ''}<span className="sr-only"> ({tx('newTab')})</span>
           </a>
           .
         </p>

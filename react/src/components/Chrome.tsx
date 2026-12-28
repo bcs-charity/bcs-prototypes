@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { content } from '../content';
 import { publishedNavigation } from '../lib/cms-store';
+import { resolveLanguage } from '../lib/language-shell';
+
+const withLang = (href: string) => {
+  if (typeof window === 'undefined') return href;
+  const lang = resolveLanguage();
+  if (lang === 'en' || !/^[a-z0-9-]+\.html(#.*)?$/i.test(href) || href.startsWith('languages.html') || href.startsWith('admin.html')) return href;
+  const [path, hash] = href.split('#');
+  return `${path}?lang=${lang}${hash ? `#${hash}` : ''}`;
+};
 
 const currentFor = (slug: string) => {
   if (['how-we-can-help-you','what-to-expect-1','visits-and-referrals','childrens-visitors-1'].includes(slug)) return 'Get help for you';
@@ -42,6 +51,7 @@ export function Header({ slug }: { slug: string }) {
 
   return (
     <header className="site-header">
+      <a className="skip-link" href="#main">Skip to main content</a>
       <div className="utility-bar">
         <div className="shell utility-inner">
           <span className="prototype-note">Improved prototype — not live · Forms go to admin</span>
@@ -49,13 +59,13 @@ export function Header({ slug }: { slug: string }) {
           <span className="utility-hours">Mon, Wed &amp; Thu, 9am–3pm</span>
           <span className="utility-spacer" />
           <a href="languages.html">Languages</a>
-          <a href="contact-us-1.html">Contact</a>
+          <a href={withLang('contact-us-1.html')}>Contact</a>
           <a className="utility-compare" href="https://new.bereavementcareandsupport.co.uk/">Compare twin</a>
           <a className="utility-cms" href="admin.html">CMS</a>
         </div>
       </div>
       <div className="shell header-main">
-        <a className="brand" href="index.html" aria-label="Bereavement Care and Support — home">
+        <a className="brand" href={withLang('index.html')} aria-label="Bereavement Care and Support — home">
           <img src="bcs-live-logo.png" alt="Bereavement Care and Support" width="343" height="150" />
         </a>
         <button ref={menuButton} className="menu-button" type="button" aria-expanded={mobileOpen} aria-controls="primary-nav" onClick={() => setMobileOpen(true)}>
@@ -67,7 +77,7 @@ export function Header({ slug }: { slug: string }) {
             <button ref={closeButton} type="button" onClick={() => { setMobileOpen(false); menuButton.current?.focus(); }}>Close ×</button>
           </div>
           <ul>
-            <li className="mobile-home-item"><a href="index.html">🏠 Home</a></li>
+            <li className="mobile-home-item"><a href={withLang('index.html')}>🏠 Home</a></li>
             {nav.map((item) => (
               <li key={item.label} className={item.groups ? 'has-menu' : ''}
                 onBlur={(event) => { if (item.groups && !event.currentTarget.contains(event.relatedTarget as Node)) setOpenMenu((current) => current === item.label ? null : current); }}
@@ -95,13 +105,13 @@ export function Header({ slug }: { slug: string }) {
                       {item.groups.map((group) => (
                         <div className="mega-group" key={group.label}>
                           <h2>{group.label}</h2>
-                          <ul>{group.links.map(([label, href]) => <li key={href + label}><a href={href} aria-current={href === `${slug}.html` ? 'page' : undefined}>{label}</a></li>)}</ul>
+                          <ul>{group.links.map(([label, href]) => <li key={href + label}><a href={withLang(href)} aria-current={href === `${slug}.html` ? 'page' : undefined}>{label}</a></li>)}</ul>
                         </div>
                       ))}
                     </div>
                   </>
                 ) : (
-                  <a className={item.emphasis ? 'donate-link' : ''} href={item.href} aria-current={currentFor(slug) === item.label ? 'page' : undefined}>{item.label}</a>
+                  <a className={item.emphasis ? 'donate-link' : ''} href={withLang(item.href || 'index.html')} aria-current={currentFor(slug) === item.label ? 'page' : undefined}>{item.label}</a>
                 )}
               </li>
             ))}
@@ -109,14 +119,14 @@ export function Header({ slug }: { slug: string }) {
           <div className="mobile-menu-foot">
             <a href={content.site.phoneHref}>Call {content.site.phoneDisplay}</a>
             <a href="languages.html">Languages</a>
-            <a href="contact-us-1.html">Contact</a>
+            <a href={withLang('contact-us-1.html')}>Contact</a>
           </div>
         </nav>
       </div>
       <div className="mobile-actions">
-        <a className="mobile-get-help" href="what-to-expect-1.html">Get help</a>
-        <a className="mobile-home" href="index.html">🏠 Home</a>
-        <a className="mobile-donate" href="you-can-donate-here-1.html">Donate</a>
+        <a className="mobile-get-help" href={withLang('what-to-expect-1.html')}>Get help</a>
+        <a className="mobile-home" href={withLang('index.html')}>🏠 Home</a>
+        <a className="mobile-donate" href={withLang('you-can-donate-here-1.html')}>Donate</a>
       </div>
     </header>
   );
@@ -150,8 +160,8 @@ export function Footer() {
         <p>© 2026 Bereavement Care</p>
         <nav aria-label="Footer">
           <a href="index.html">HOME</a>
-          <a href="https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO</a>
-          <a href="bereavement-care-leaflet.pdf" target="_blank" rel="noopener noreferrer">DOWNLOAD OUR LEAFLET</a>
+          <a href="https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO<span className="sr-only"> (opens in a new tab)</span></a>
+          <a href="bereavement-care-leaflet.pdf" target="_blank" rel="noopener noreferrer">DOWNLOAD OUR LEAFLET<span className="sr-only"> (opens in a new tab)</span></a>
           <a href="privacy-policy.html">PRIVACY POLICY</a>
           <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
           <a href="faqs.html">FAQS</a>

@@ -837,3 +837,13 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .bc-stats-banner:hover .bc-stats-track,.bc-stats-banner:focus-within .bc-stats-track{animation-play-state:paused!important}
 @media (max-width:760px){.bc-stats-banner{-webkit-mask-image:none;mask-image:none;border-radius:24px!important;width:min(94vw,560px)!important;max-width:min(94vw,560px)!important}.bc-stats-track{text-align:center;flex-wrap:wrap!important;justify-content:center!important;gap:.35rem 1rem!important;width:auto!important;min-width:0!important;animation:none!important}.bc-stats-track span:nth-child(n+4){display:none!important}}
 @media (prefers-reduced-motion:reduce){.bc-stats-banner{-webkit-mask-image:none;mask-image:none}.bc-stats-track{text-align:center;flex-wrap:wrap!important;justify-content:center!important;gap:.35rem 1rem!important;width:auto!important;min-width:0!important;animation:none!important}.bc-stats-track span:nth-child(n+4){display:none!important}}
+
+/* Safe additive accessibility polish — no layout/identity change */
+.skip-link{position:absolute;left:1rem;top:-4rem;z-index:1000;background:#fff;color:#173f31;padding:.7rem 1rem;border:3px solid #b7791f;border-radius:0 0 12px 12px;font-weight:800}
+.skip-link:focus{top:0}
+:focus-visible{outline:3px solid #b7791f;outline-offset:3px}
+.popular-searches button{min-height:44px}
+.native-form-what-next{background:#f4f8f5;border:1px solid #cbbd9d;border-radius:12px;padding:.8rem 1rem}
+.native-form-reference{font-size:1.15em;letter-spacing:.02em;background:#fdf6e3;padding:.1em .35em;border-radius:6px}
+.search-zero{background:#fdf6e3;border:1px solid #e5d8bd;border-radius:14px;padding:1rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

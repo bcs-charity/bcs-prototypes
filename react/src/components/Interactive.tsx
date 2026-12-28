@@ -135,10 +135,11 @@ export function SearchExperience() {
       <form role="search" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="site-search">🔎 Search our website</label>
         <div className="search-row">
-          <input id="site-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="For example: children, groups, training" />
+          <input id="site-search" type="search" autoComplete="off" aria-describedby="search-hint" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="For example: children, groups, training" />
           <button className="button button-primary" type="submit">🔎 Search</button>
         </div>
       </form>
+      <p className="search-hint" id="search-hint">Try a short word like children, groups, grief or training.</p>
       <p className="popular-searches">Popular: {['Children','Christmas','Training','Volunteer','Donate','Drop in groups'].map((term) => <button key={term} type="button" onClick={() => setQuery(term)}>{term}</button>)}</p>
       <div aria-live="polite">
         {query && <h2>{results.length ? `${results.length} result${results.length === 1 ? '' : 's'} for “${query}”` : `No results for “${query}”`}</h2>}
@@ -150,7 +151,7 @@ export function SearchExperience() {
             </article>
           ))}
         </div>
-        {query && !results.length && <p>Try a shorter word, or call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> and we will help you find the right page.</p>}
+        {query && !results.length && <div className="search-zero"><p>Try a shorter word, or choose a popular search above.</p><p>Still stuck? Call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email <a href={`mailto:${content.site.email}`}>{content.site.email}</a> and we will help you find the right page. <a href="contact-us-1.html">Contact us</a>.</p></div>}
       </div>
     </section>
   );
@@ -169,6 +170,7 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
+    root.querySelectorAll<HTMLImageElement>('img:not([loading])').forEach((img)=>{img.loading='lazy'; img.decoding='async';});
     const cleanups: Array<() => void> = [];
     const on = (el: Element, event: string, handler: EventListener) => {
       el.addEventListener(event, handler);
@@ -316,7 +318,7 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
         audio.preload = 'none';
         audio.src = localAudio;
         audio.setAttribute('aria-label', title);
-        holder.append(label, audio);
+        const status=document.createElement('p'); status.className='player-status'; status.setAttribute('role','status'); status.textContent=title; audio.addEventListener('play',()=>{status.textContent=`Playing: ${title}`;}); audio.addEventListener('pause',()=>{status.textContent=`Paused: ${title}`;}); audio.addEventListener('ended',()=>{status.textContent=`Finished: ${title}`;}); holder.append(label, audio, status);
         link.replaceWith(holder);
         audio.focus();
         return;
