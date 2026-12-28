@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { content } from '../content';
 import type { FormConfig } from '../content/types';
 import { publishedForm } from '../lib/cms-store';
+import { SEARCH_GLOSSARY, resolveLanguage, shellText } from '../lib/language-shell';
 import { NativeForm } from '../forms/NativeForm';
 import { isNativeFormId } from '../lib/native-forms';
 
@@ -118,7 +119,7 @@ export function SearchExperience() {
       training: ['course', 'professionals'], christmas: ['seasonal', 'holiday'],
     };
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-      .flatMap((term) => [term, ...(synonyms[term] || [])]);
+      .flatMap((term) => [term, ...(synonyms[term] || []), ...(SEARCH_GLOSSARY[term] || [])]);
     if (!terms.length) return [];
     return index
       .map((item) => ({ item, score: terms.reduce((score, term) => score + (item.title.toLowerCase().includes(term) ? 5 : 0) + (item.text.toLowerCase().includes(term) ? 1 : 0), 0) }))
@@ -175,6 +176,17 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
     };
 
     root.querySelectorAll<HTMLElement>('[data-wizard]').forEach((wizard) => {
+      const lang = resolveLanguage();
+      if (lang !== 'en') {
+        wizard.setAttribute('lang', lang);
+        const note = document.createElement('p');
+        note.className = 'demo-note';
+        note.textContent = shellText(lang, 'boundary');
+        wizard.prepend(note);
+        wizard.querySelectorAll<HTMLAnchorElement>('a[href*="contact"],a[href*="children"],a[href*="what-to-expect"]').forEach((a) => {
+          try { const u = new URL(a.getAttribute('href') || '', window.location.href); u.searchParams.set('lang', lang); a.href = u.pathname.split('/').pop() + u.search; } catch { /* ignore */ }
+        });
+      }
       const steps = [1,2,3].map((n) => wizard.querySelector<HTMLElement>(`[data-wiz-step="${n}"]`));
       const chosen: string[] = [];
       let current = 1;

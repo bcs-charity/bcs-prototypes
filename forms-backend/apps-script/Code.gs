@@ -108,6 +108,16 @@ var BCS_FORMS = {
   }
 };
 
+var BCS_LANGUAGE_FIELDS = [
+  { name: 'LanguageUsedForForm', label: 'Language you are using for this form', required: false, maxLength: 10, options: ['en','ro','gu','pa','ta','ur','pl','ar'] },
+  { name: 'BilingualAdult', label: 'Bilingual adult can help with a call', required: false, maxLength: 20, options: ['yes','no','not-sure'] },
+  { name: 'SafeContact', label: 'Safest contact method', required: false, maxLength: 20, options: ['phone','text','email','any'] },
+  { name: 'SafeTimes', label: 'Safe times to contact', required: false, maxLength: 500 },
+  { name: 'VoicemailSafe', label: 'Safe to leave voicemail', required: false, maxLength: 20, options: ['voicemail-yes','voicemail-no'] },
+  { name: 'NameEnglishLetters', label: 'Name in English letters', required: false, maxLength: 500 }
+];
+var BCS_LANGUAGE_NAMES = { en:'English', ro:'Romanian', gu:'Gujarati', pa:'Punjabi', ta:'Tamil', ur:'Urdu', pl:'Polish', ar:'Arabic' };
+
 function doGet() {
   return bcsJson_({ ok: true, service: 'Bereavement Care native forms' });
 }
@@ -167,7 +177,7 @@ function bcsValidatePayload_(payload) {
 
   var metadata = payload.metadata;
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return fail('This form submission was incomplete.');
-  var metadataKeys = ['startedAt', 'elapsedMs', 'honeypot'];
+  var metadataKeys = ['startedAt', 'elapsedMs', 'honeypot', 'language', 'answerScripts'];
   for (var metadataKey in metadata) {
     if (metadataKeys.indexOf(metadataKey) === -1) return fail('This form submission contained unexpected metadata.');
   }
@@ -181,6 +191,8 @@ function bcsValidatePayload_(payload) {
     return fail('This form submission contained an invalid start time.');
   }
 
+  var language = typeof metadata.language === 'string' && BCS_LANGUAGE_NAMES[metadata.language] ? metadata.language : 'en';
+  var answerScripts = metadata.answerScripts && typeof metadata.answerScripts === 'object' && !Array.isArray(metadata.answerScripts) ? metadata.answerScripts : {};
   var byName = {};
   for (var i = 0; i < payload.answers.length; i++) {
     var answer = payload.answers[i];
@@ -216,6 +228,15 @@ function bcsValidatePayload_(payload) {
     }
     canonicalAnswers.push({ name: field.name, label: field.label, value: value, displayValue: value });
   }
+  if (Object.prototype.hasOwnProperty.call(byName, 'PreferredLanguage')) { if (!Object.prototype.hasOwnProperty.call(byName, 'LanguageUsedForForm')) byName.LanguageUsedForForm = byName.PreferredLanguage; delete byName.PreferredLanguage; }
+  for (var lf = 0; lf < BCS_LANGUAGE_FIELDS.length; lf++) {
+    var lfield = BCS_LANGUAGE_FIELDS[lf];
+    if (!Object.prototype.hasOwnProperty.call(byName, lfield.name)) continue;
+    var lvalue = byName[lfield.name]; delete byName[lfield.name];
+    if (lvalue.length > lfield.maxLength) return fail(lfield.label + ' is too long.');
+    if (lfield.options && lvalue && lfield.options.indexOf(lvalue) === -1) return fail('Choose an option for ' + lfield.label + '.');
+    canonicalAnswers.push({ name: lfield.name, label: lfield.label, value: lvalue, displayValue: lfield.name === 'LanguageUsedForForm' && BCS_LANGUAGE_NAMES[lvalue] ? BCS_LANGUAGE_NAMES[lvalue] + ' (' + lvalue + ')' : lvalue });
+  }
   for (var unknown in byName) return fail('This form submission contained an unknown answer.');
 
   var replyTo = typeof payload.replyTo === 'string' ? payload.replyTo.trim() : '';
@@ -232,6 +253,8 @@ function bcsValidatePayload_(payload) {
       page: payload.page,
       submittedAt: payload.submittedAt,
       replyTo: replyTo,
+      language: language,
+      answerScripts: answerScripts,
       answers: canonicalAnswers
     }
   };
@@ -252,6 +275,12 @@ function bcsComposeEmail_(submission, reference, testMode) {
   lines.push('Page: ' + (submission.page || 'Not recorded'));
   lines.push('Submitted: ' + submission.submittedAt);
   if (submission.replyTo) lines.push('Reply to: ' + submission.replyTo);
+  if (submission.language) lines.push('Language used for form: ' + (BCS_LANGUAGE_NAMES[submission.language] || submission.language) + ' (' + submission.language + '). Support is in English; no translators provided; visitor may bring a bilingual adult.');
+  if (submission.answerScripts) {
+    var scriptLines = [];
+    for (var scriptName in submission.answerScripts) scriptLines.push(scriptName + '=' + String(submission.answerScripts[scriptName]).slice(0, 40));
+    if (scriptLines.length) lines.push('Answer scripts: ' + scriptLines.join(', '));
+  }
   lines.push('');
   lines.push('Answers');
   lines.push('-------');

@@ -33,6 +33,7 @@ export function seoForPage(page) {
     canonical,
     lang: 'en-GB',
     dir: 'ltr',
+    hreflang: page.file === 'languages.html' ? ['en','ro','gu','pa','ta','ur','pl','ar'].map((c) => ({ hreflang: c, href: `${LIVE_ORIGIN}/languages.html?lang=${c}#${c}` })) : [],
     openGraph: {
       'og:type': 'website',
       'og:site_name': 'Bereavement Care and Support',

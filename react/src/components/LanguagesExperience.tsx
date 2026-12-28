@@ -9,7 +9,8 @@ type LanguageCode = (typeof CODES)[number];
 
 const codeFromHash = (): LanguageCode => {
   if (typeof window === 'undefined') return 'en';
-  const code = window.location.hash.slice(1).toLowerCase();
+  const q = new URLSearchParams(window.location.search).get('lang')?.toLowerCase() || '';
+  const code = q || window.location.hash.slice(1).toLowerCase();
   return (CODES as readonly string[]).includes(code) ? (code as LanguageCode) : 'en';
 };
 
@@ -31,6 +32,7 @@ export function LanguagesExperience() {
   const [code, setCode] = useState<LanguageCode>(() => codeFromHash());
   const hostRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { try { window.localStorage.setItem('bcs-language', code); } catch { /* ignore */ } }, [code]);
   useEffect(() => {
     const onHashChange = () => setCode(codeFromHash());
     window.addEventListener('hashchange', onHashChange);

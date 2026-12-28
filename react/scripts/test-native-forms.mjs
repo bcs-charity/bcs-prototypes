@@ -94,7 +94,7 @@ for (const id of NATIVE_FORM_IDS) {
     honeypot: '',
   });
   assert.equal(payloads[id].formId, id);
-  assert.equal(payloads[id].answers.length, forms[id].fields.length);
+  assert.equal(payloads[id].answers.length, forms[id].fields.length + (id === 'feedback' ? 0 : id === 'training' ? 5 : 6));
   assert.equal(payloads[id].metadata.elapsedMs, 10000);
 }
 assert.equal(payloads.contact.replyTo, 'test@example.org');
@@ -142,6 +142,11 @@ assert.ok(!nativeSource.includes('localStorage'), 'native form must not store an
 assert.ok(!nativeSource.includes('.reset()'), 'native form must preserve answers on failure');
 assert.ok(nativeSource.includes('data-native-form'), 'native form marker missing');
 
+const urduPayload = buildNativeFormPayload({ form: forms.contact, values: { ...validValues.contact, Name: 'ٹیسٹ', LanguageUsedForForm: 'ur', BilingualAdult: 'yes', SafeContact: 'text', VoicemailSafe: 'voicemail-no' }, page: '/contact-us-1.html', startedAt, submittedAt, honeypot: '', language: 'ur' });
+assert.equal(urduPayload.metadata.language, 'ur');
+assert.equal(urduPayload.metadata.answerScripts.Name, 'Arabic');
+assert.ok(validateNativeFormValues(forms.contact, {}, 'ur').Name.includes('ضروری'));
+
 // Backend pure logic, loaded without sending email.
 const backendPath = path.resolve(root, '../../forms-backend/apps-script/Code.gs');
 const backendSource = fs.readFileSync(backendPath, 'utf8');
@@ -162,7 +167,7 @@ const backend = backendModule.exports;
 for (const id of NATIVE_FORM_IDS) {
   const checked = backend.bcsValidatePayload_(structuredClone(payloads[id]));
   assert.equal(checked.ok, true, `${id} backend rejected valid payload: ${checked.error || ''}`);
-  assert.equal(checked.value.answers.length, forms[id].fields.length);
+  assert.equal(checked.value.answers.length, payloads[id].answers.length);
 }
 
 const unknown = structuredClone(payloads.contact);
@@ -224,3 +229,14 @@ assert.ok(testEmail.body.includes('Do not use test mode for real bereaved submis
 assert.ok(!backendSource.includes('jon-test@example.org'), 'test email must not be hard-coded in backend');
 
 console.log('Native forms tests passed: frontend logic, endpoint guard, payloads, backend validation and email composition');
+
+const urduChecked = backend.bcsValidatePayload_(structuredClone(urduPayload));
+assert.equal(urduChecked.ok, true, urduChecked.error || '');
+const urduEmail = backend.bcsComposeEmail_(urduChecked.value, 'BCS-TEST', false);
+assert.ok(urduEmail.body.includes('Language used for form: Urdu (ur)'));
+assert.ok(urduEmail.body.includes('Language you are using for this form:\nUrdu (ur)'));
+assert.ok(!urduEmail.body.toLowerCase().includes('preferred language'));
+const legacyPayload = structuredClone(urduPayload); legacyPayload.answers = legacyPayload.answers.map((a) => a.name === 'LanguageUsedForForm' ? { ...a, name: 'PreferredLanguage', label: 'Preferred language' } : a); const legacyChecked = backend.bcsValidatePayload_(legacyPayload); assert.equal(legacyChecked.ok, true, legacyChecked.error || ''); assert.ok(legacyChecked.value.answers.some((a) => a.name === 'LanguageUsedForForm' && a.label === 'Language you are using for this form')); assert.ok(!legacyChecked.value.answers.some((a) => a.name === 'PreferredLanguage'));
+const legacyFrontendPayload = buildNativeFormPayload({ form: forms.contact, values: { ...validValues.contact, PreferredLanguage: 'pl' }, page: '/contact-us-1.html', startedAt, submittedAt, honeypot: '', language: 'pl' }); assert.equal(legacyFrontendPayload.answers.find((a) => a.name === 'LanguageUsedForForm')?.value, 'pl');
+assert.ok(urduEmail.body.includes('Answer scripts:'));
+console.log('Language shell test passed: Urdu payload, script detection, localized validation, office annotation');

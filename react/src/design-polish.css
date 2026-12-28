@@ -831,3 +831,9 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,.bc-pill-btn,button[type="submit"],.hero-actions a,.bc-search-btn{background:#14532d!important;border-color:#14532d!important;color:#fff!important}
 
 .audio-player audio{width:100%;margin-top:.5rem}
+
+/* Ticker clipping fix preserved from main 11ef792 */
+.bc-stats-banner{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4rem calc(100% - 4rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 4rem calc(100% - 4rem),transparent);border-radius:999px!important;width:min(96vw,1120px)!important;max-width:min(96vw,1120px)!important;margin:.6rem auto!important;padding:.55rem 1rem!important}
+.bc-stats-banner:hover .bc-stats-track,.bc-stats-banner:focus-within .bc-stats-track{animation-play-state:paused!important}
+@media (max-width:760px){.bc-stats-banner{-webkit-mask-image:none;mask-image:none;border-radius:24px!important;width:min(94vw,560px)!important;max-width:min(94vw,560px)!important}.bc-stats-track{text-align:center;flex-wrap:wrap!important;justify-content:center!important;gap:.35rem 1rem!important;width:auto!important;min-width:0!important;animation:none!important}.bc-stats-track span:nth-child(n+4){display:none!important}}
+@media (prefers-reduced-motion:reduce){.bc-stats-banner{-webkit-mask-image:none;mask-image:none}.bc-stats-track{text-align:center;flex-wrap:wrap!important;justify-content:center!important;gap:.35rem 1rem!important;width:auto!important;min-width:0!important;animation:none!important}.bc-stats-track span:nth-child(n+4){display:none!important}}

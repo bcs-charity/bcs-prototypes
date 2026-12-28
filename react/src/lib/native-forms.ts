@@ -1,4 +1,5 @@
 import type { FormConfig, FormField } from '../content/types';
+import { detectScript, shellText, FIELD_LABEL_KEYS, type LanguageCode } from './language-shell';
 
 export const NATIVE_FORM_IDS = ['contact', 'referral', 'feedback', 'training'] as const;
 export type NativeFormId = (typeof NATIVE_FORM_IDS)[number];
@@ -38,6 +39,8 @@ export interface NativeFormPayload {
     startedAt: string;
     elapsedMs: number;
     honeypot: string;
+    language: LanguageCode;
+    answerScripts: Record<string, string>;
   };
 }
 
@@ -100,34 +103,50 @@ function cleanLabel(label: string): string {
   return label.replace(/\*$/, '').trim();
 }
 
+export function languageShellFields(formId: string): FormField[] {
+  if (formId === 'feedback') return [];
+  const base: FormField[] = [
+    { name: 'LanguageUsedForForm', label: 'Language you are using for this form', type: 'select', required: false, locked: false, options: ['en','ro','gu','pa','ta','ur','pl','ar'].map((v) => ({ value: v, label: v })) },
+    { name: 'BilingualAdult', label: 'Do you have a bilingual adult who can help with a call?', type: 'radio', required: false, locked: false, options: [{value:'yes',label:'Yes'},{value:'no',label:'No'},{value:'not-sure',label:'Not sure'}] },
+    { name: 'SafeContact', label: 'What is the safest way to contact you?', type: 'radio', required: false, locked: false, options: [{value:'phone',label:'Phone call'},{value:'text',label:'Text message'},{value:'email',label:'Email'},{value:'any',label:'Any of these'}] },
+    { name: 'SafeTimes', label: 'Safe times to contact you', type: 'text', required: false, locked: false },
+    { name: 'VoicemailSafe', label: 'Is it safe to leave a voicemail?', type: 'radio', required: false, locked: false, options: [{value:'voicemail-yes',label:'Yes, safe'},{value:'voicemail-no',label:'No, not safe'}] },
+  ];
+  if (formId === 'contact' || formId === 'referral') base.push({ name: 'NameEnglishLetters', label: 'Name in English letters, if you know it', type: 'text', required: false, locked: false });
+  return base;
+}
+
+function valueForField(values: Record<string,string>, name:string):string { return String(values[name] ?? (name==='LanguageUsedForForm' ? values.PreferredLanguage ?? '' : '')).trim(); }
+
 export function validateNativeFormValues(
   form: FormConfig,
   values: Record<string, string>,
+  language: LanguageCode = 'en',
 ): Record<string, string> {
   const errors: Record<string, string> = {};
-  for (const field of form.fields) {
-    const value = String(values[field.name] ?? '').trim();
-    const label = cleanLabel(field.label);
+  for (const field of [...form.fields, ...languageShellFields(form.id)]) {
+    const value = valueForField(values, field.name);
+    const label = FIELD_LABEL_KEYS[field.name] ? shellText(language, FIELD_LABEL_KEYS[field.name]) : cleanLabel(field.label);
     if (field.required && !value) {
       errors[field.name] = field.type === 'checkbox'
-        ? `Please confirm: ${label}`
-        : `${label} is required.`;
+        ? shellText(language, 'confirmError', label)
+        : shellText(language, 'requiredError', label);
       continue;
     }
     if (!value) continue;
     if (value.length > nativeFieldMaxLength(field)) {
-      errors[field.name] = `${label} is too long. Please shorten it and try again.`;
+      errors[field.name] = shellText(language, 'tooLong', label);
       continue;
     }
     if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      errors[field.name] = 'Enter an email address in the format name@example.org.';
+      errors[field.name] = shellText(language, 'emailError');
       continue;
     }
     if ((field.type === 'radio' || field.type === 'select' || field.type === 'checkbox') && field.options?.length) {
       const allowed = field.options
         .map((option) => option.value)
         .filter((optionValue) => !/^please choose/i.test(optionValue));
-      if (!allowed.includes(value)) errors[field.name] = `Choose an option for ${label}.`;
+      if (!allowed.includes(value)) errors[field.name] = shellText(language, 'chooseError', label);
     }
   }
   return errors;
@@ -140,12 +159,13 @@ export function buildNativeFormPayload(args: {
   startedAt: Date;
   submittedAt?: Date;
   honeypot?: string;
+  language?: LanguageCode;
 }): NativeFormPayload {
   const { form, values, page, startedAt } = args;
   if (!isNativeFormId(form.id)) throw new Error(`Unsupported native form: ${form.id}`);
   const submittedAt = args.submittedAt ?? new Date();
-  const answers = form.fields.map((field) => {
-    const value = String(values[field.name] ?? '').trim();
+  const answers = [...form.fields, ...languageShellFields(form.id)].map((field) => {
+    const value = valueForField(values, field.name);
     const option = field.options?.find((candidate) => candidate.value === value);
     return {
       name: field.name,
@@ -168,6 +188,8 @@ export function buildNativeFormPayload(args: {
       startedAt: startedAt.toISOString(),
       elapsedMs: Math.max(0, submittedAt.getTime() - startedAt.getTime()),
       honeypot: String(args.honeypot ?? '').slice(0, 200),
+      language: args.language ?? 'en',
+      answerScripts: Object.fromEntries(answers.filter((a) => a.value).map((a) => [a.name, detectScript(a.value)])),
     },
   };
 }

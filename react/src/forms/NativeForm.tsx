@@ -8,8 +8,10 @@ import {
   nativeFormLabel,
   nativeOptionLabel,
   submitNativeForm,
+  languageShellFields,
   validateNativeFormValues,
 } from '../lib/native-forms';
+import { FIELD_LABEL_KEYS, LANGUAGE_CODES, LANGUAGE_NAMES, OPTION_LABEL_KEYS, languageDir, rememberLanguage, resolveLanguage, shellText, type LanguageCode } from '../lib/language-shell';
 
 type Status = 'idle' | 'submitting' | 'success' | 'failure';
 
@@ -41,6 +43,10 @@ export function NativeForm({ form }: { form: FormConfig }) {
   const [status, setStatus] = useState<Status>('idle');
   const [failure, setFailure] = useState('');
   const [reference, setReference] = useState('');
+  const [language, setLanguage] = useState<LanguageCode>('en');
+  const dir = languageDir(language);
+  const tx = (key: Parameters<typeof shellText>[1], label = '') => shellText(language, key, label);
+  useEffect(() => { const c = resolveLanguage(); setLanguage(c); setValues((v) => ({ LanguageUsedForForm: c, ...v })); }, []);
   const startedAt = useRef(new Date());
   const summaryRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -69,14 +75,13 @@ export function NativeForm({ form }: { form: FormConfig }) {
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (status === 'submitting') return;
-    const nextErrors = validateNativeFormValues(form, values);
+    const nextErrors = validateNativeFormValues(form, values, language);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
     if (!endpoint) {
       setFailure(
-        'This native form is still being checked and is not connected yet, so nothing has been sent. ' +
-        'Your answers are still here. Please use the fallback form link below, or contact us by phone or email.',
+        tx('failureBody')
       );
       setStatus('failure');
       return;
@@ -91,6 +96,7 @@ export function NativeForm({ form }: { form: FormConfig }) {
         page: typeof window === 'undefined' ? '' : window.location.pathname,
         startedAt: startedAt.current,
         honeypot,
+        language,
       });
       const result = await submitNativeForm({ endpoint, payload });
       setReference(result.reference);
@@ -98,8 +104,8 @@ export function NativeForm({ form }: { form: FormConfig }) {
     } catch (error) {
       setFailure(
         error instanceof Error && error.message
-          ? `${error.message} Your answers are still here, so you can try again.`
-          : 'We could not confirm that your message was received. Your answers are still here, so you can try again.',
+          ? `${error.message} ${tx('failureBody')}`
+          : tx('failureBody'),
       );
       setStatus('failure');
     }
@@ -107,15 +113,13 @@ export function NativeForm({ form }: { form: FormConfig }) {
 
   if (status === 'success') {
     return (
-      <div className="native-form native-form-success" role="status" tabIndex={-1} ref={statusRef}>
-        <h3>Thank you. Your message has been received.</h3>
+      <div className="native-form native-form-success" role="status" tabIndex={-1} ref={statusRef} lang={language} dir={dir}>
+        <h3>{tx('successTitle')}</h3>
         <p>
-          Reference: <strong>{reference}</strong>. Our office is open Monday, Wednesday and Thursday,
-          9am to 3pm. We will read your message during office hours.
+          {tx('reference')}: <strong dir="ltr">{reference}</strong>. {tx('office')} {tx('successBody')}
         </p>
         <p>
-          If you need someone now, call Samaritans free on <a href="tel:116123">116 123</a> at any time.
-          To contact Bereavement Care, call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a>{' '}
+          {tx('urgent')} <a href="tel:116123" dir="ltr">116 123</a>. {tx('fallback')}  <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a>{' '}
           or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>.
         </p>
       </div>
@@ -129,17 +133,23 @@ export function NativeForm({ form }: { form: FormConfig }) {
       noValidate
       onSubmit={submit}
       aria-describedby={`${form.id}-native-note`}
+      lang={language}
+      dir={dir}
     >
+      <div className="field native-form-language">
+        <label htmlFor={`${form.id}-language`}>{tx('languageLabel')}</label>
+        <select id={`${form.id}-language`} value={language} onChange={(e) => { const c = e.target.value as LanguageCode; setLanguage(c); rememberLanguage(c); setValue('LanguageUsedForForm', c); }}>
+          {LANGUAGE_CODES.map((c) => <option key={c} value={c} lang={c}>{LANGUAGE_NAMES[c]}</option>)}
+        </select>
+      </div>
       <p className="demo-note native-form-note" id={`${form.id}-native-note`}>
-        Your answers are sent to Bereavement Care only when you press Submit and see a confirmation reference.
-        For urgent or time-sensitive messages, call{' '}
-        <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> or email{' '}
-        <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>.
+        {tx('draftWarning')} {tx('boundary')} {tx('notice')}{' '}
+        <a href={content.site.phoneHref} dir="ltr">{content.site.phoneDisplay}</a>.
       </p>
 
       {Object.keys(errors).length > 0 && (
         <div className="error-summary" role="alert" tabIndex={-1} ref={summaryRef}>
-          <h3>There is a problem</h3>
+          <h3>{tx('problem')}</h3>
           <ul>
             {Object.entries(errors).map(([name, message]) => (
               <li key={name}><a href={`#${form.id}-${name}`}>{message}</a></li>
@@ -150,10 +160,10 @@ export function NativeForm({ form }: { form: FormConfig }) {
 
       {status === 'failure' && (
         <div className="native-form-failure" role="alert" tabIndex={-1} ref={statusRef}>
-          <h3>Your message has not been confirmed</h3>
+          <h3>{tx('failureTitle')}</h3>
           <p>{failure}</p>
           <p>
-            You can try again below, call <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a>,
+            {tx('fallback')} <a href={content.site.phoneHref} dir="ltr">{content.site.phoneDisplay}</a>,
             or email <a className="email-link" href={`mailto:${content.site.email}`}>{content.site.email}</a>.
           </p>
         </div>
@@ -161,23 +171,25 @@ export function NativeForm({ form }: { form: FormConfig }) {
 
       {introHtml && <div className="form-intro" dangerouslySetInnerHTML={{ __html: introHtml }} />}
 
-      {form.fields.map((field) => {
+      {[...form.fields, ...languageShellFields(form.id)].map((field) => {
         const id = `${form.id}-${field.name}`;
         const error = errors[field.name];
         const describedBy = [
-          field.placeholder ? `${id}-hint` : '',
+          (field.placeholder || field.name === 'LanguageUsedForForm') ? `${id}-hint` : '',
           error ? `${id}-error` : '',
         ].filter(Boolean).join(' ') || undefined;
         const value = values[field.name] ?? '';
+        const fieldLabel = FIELD_LABEL_KEYS[field.name] ? tx(FIELD_LABEL_KEYS[field.name]) : field.label;
+        const ltrField = field.type === 'email' || field.type === 'tel' || /postcode|age/i.test(field.name);
 
         if (field.type === 'radio') {
           return (
             <fieldset className="field fieldset native-form-field" key={field.name} aria-describedby={describedBy}>
               <legend>
-                {field.label}
-                {field.required ? <><span aria-hidden="true"> *</span><span className="sr-only"> (required)</span></> : null}
+                {fieldLabel}
+                {field.required ? <><span aria-hidden="true"> *</span><span className="sr-only"> ({tx('required')})</span></> : null}
               </legend>
-              {field.placeholder && <p className="field-hint" id={`${id}-hint`}>{field.placeholder}</p>}
+              
               <div className="choice-grid native-choice-grid">
                 {field.options?.map((option, index) => (
                   <label className="choice native-choice" key={option.value}>
@@ -191,7 +203,7 @@ export function NativeForm({ form }: { form: FormConfig }) {
                       aria-invalid={!!error}
                       onChange={() => setValue(field.name, option.value)}
                     />
-                    <span>{nativeOptionLabel(field, option)}</span>
+                    <span>{OPTION_LABEL_KEYS[option.value] ? tx(OPTION_LABEL_KEYS[option.value]) : field.name === 'LanguageUsedForForm' ? LANGUAGE_NAMES[option.value as LanguageCode] : nativeOptionLabel(field, option)}</span>
                   </label>
                 ))}
               </div>
@@ -217,8 +229,8 @@ export function NativeForm({ form }: { form: FormConfig }) {
                   onChange={(event) => setValue(field.name, event.target.checked ? checkedValue : '')}
                 />
                 <span>
-                  {field.label}
-                  {field.required ? <><span aria-hidden="true"> *</span><span className="sr-only"> (required)</span></> : null}
+                  {fieldLabel}
+                  {field.required ? <><span aria-hidden="true"> *</span><span className="sr-only"> ({tx('required')})</span></> : null}
                 </span>
               </label>
               {field.placeholder && <p className="field-hint" id={`${id}-hint`}>{field.placeholder}</p>}
@@ -230,10 +242,10 @@ export function NativeForm({ form }: { form: FormConfig }) {
         return (
           <div className="field native-form-field" key={field.name}>
             <label htmlFor={id}>
-              {field.label}
-              {field.required ? <><span aria-hidden="true"> *</span><span className="sr-only"> (required)</span></> : null}
+              {fieldLabel}
+              {field.required ? <><span aria-hidden="true"> *</span><span className="sr-only"> ({tx('required')})</span></> : null}
             </label>
-            {field.placeholder && <p className="field-hint" id={`${id}-hint`}>{field.placeholder}</p>}
+            {field.placeholder && <p className="field-hint" id={`${id}-hint`}>{field.placeholder}</p>}{field.name === 'LanguageUsedForForm' && <p className="field-hint" id={`${id}-hint`}>{tx('languageUsedForFormHelp')}</p>}
             {field.type === 'textarea' ? (
               <textarea
                 id={id}
@@ -245,6 +257,7 @@ export function NativeForm({ form }: { form: FormConfig }) {
                 autoComplete={autocompleteFor(field)}
                 aria-invalid={!!error}
                 aria-describedby={describedBy}
+                dir={ltrField ? 'ltr' : 'auto'}
                 onChange={(event) => setValue(field.name, event.target.value)}
               />
             ) : field.type === 'select' ? (
@@ -257,12 +270,12 @@ export function NativeForm({ form }: { form: FormConfig }) {
                 aria-describedby={describedBy}
                 onChange={(event) => setValue(field.name, event.target.value)}
               >
-                <option value="">Choose an option</option>
+                <option value="">{tx('choose')}</option>
                 {field.options
                   ?.filter((option) => !/^please choose/i.test(option.value))
                   .map((option) => (
                     <option key={option.value} value={option.value}>
-                      {nativeOptionLabel(field, option)}
+                      {OPTION_LABEL_KEYS[option.value] ? tx(OPTION_LABEL_KEYS[option.value]) : field.name === 'LanguageUsedForForm' ? LANGUAGE_NAMES[option.value as LanguageCode] : nativeOptionLabel(field, option)}
                     </option>
                   ))}
               </select>
@@ -278,9 +291,12 @@ export function NativeForm({ form }: { form: FormConfig }) {
                 inputMode={field.type === 'tel' ? 'tel' : field.name.toLowerCase().includes('age') ? 'numeric' : undefined}
                 aria-invalid={!!error}
                 aria-describedby={describedBy}
+                dir={ltrField ? 'ltr' : 'auto'}
                 onChange={(event) => setValue(field.name, event.target.value)}
               />
             )}
+            {field.type === 'email' && value && [...value].some((ch) => ch.charCodeAt(0) > 127) && <p className="field-hint">{tx('emailScriptWarning')}</p>}
+            {field.name === 'NameEnglishLetters' && <p className="field-hint">{tx('nameEnglishHelp')}</p>}
             {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
           </div>
         );
@@ -312,20 +328,17 @@ export function NativeForm({ form }: { form: FormConfig }) {
         disabled={status === 'submitting'}
         aria-disabled={status === 'submitting'}
       >
-        {status === 'submitting' ? 'Sending…' : displaySubmitLabel(form.submitLabel)}
+        {status === 'submitting' ? tx('sending') : language === 'en' ? displaySubmitLabel(form.submitLabel) : tx('submit')}
       </button>
       <p className="native-form-status" aria-live="polite">
-        {status === 'submitting' ? 'Sending your message. Please wait for the confirmation reference.' : ''}
+        {status === 'submitting' ? tx('sendingWait') : ''}
       </p>
 
       {form.googleFormUrl && (
         <p className="native-form-fallback">
-          {endpoint
-            ? 'If this form does not work for you, '
-            : 'While this native form is being checked, you can '}
+          {tx('fallback')} 
           <a href={form.googleFormUrl} target="_blank" rel="noopener noreferrer">
-            open the fallback {label.toLowerCase()} in a new tab
-            <span className="sr-only"> (opens in a new tab)</span>
+            {tx('fallbackLink')} ({label})<span className="sr-only"> ({tx('newTab')})</span>
           </a>
           .
         </p>

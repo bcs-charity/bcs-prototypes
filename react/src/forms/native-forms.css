@@ -100,3 +100,6 @@
     transition: none !important;
   }
 }
+.native-form[dir="rtl"] { text-align: right; }
+.native-form[dir="rtl"] input[dir="ltr"], .native-form[dir="rtl"] a[dir="ltr"] { direction: ltr; unicode-bidi: embed; }
+.native-form-language select { max-width: 16rem; }
