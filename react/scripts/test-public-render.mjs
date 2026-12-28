@@ -13,7 +13,7 @@ if (!fs.existsSync(bundle)) {
   console.error('test-public-render: dist-server/entry-server.js missing — run npm run build first');
   process.exit(1);
 }
-const { renderPage, normalizeFormConfig, normalizePublishedPage } = await import(bundle);
+const { renderPage, normalizeFormConfig, normalizePublishedPage, balanceHtmlFragment } = await import(bundle);
 const home = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/index.json'), 'utf8'));
 const faqs = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/faqs.json'), 'utf8'));
 
@@ -140,3 +140,24 @@ for (const required of ['Step 1 of 3', 'data-wiz-choice="grieving"', 'data-wiz-b
 }
 if ((wizardHtml.match(/data-wiz-choice=/g) || []).length !== 6) { console.error('Get help wizard choice count not restored to 6'); process.exit(1); }
 console.log('Get help wizard test passed: stripped Step 1 choices restored by normaliser');
+
+// Regression (React hydration #418): form blocks split stored HTML around
+// the data-react-form placeholder, leaving unclosed ancestors in the first
+// fragment and stray closers in the next. The browser parser rearranged
+// those tags in the prerendered page, so hydration failed and the whole
+// tree regenerated on every form page. Fragments must be balanced the way
+// the parser already treated them, preserving the rendered DOM/visuals.
+const balanceCases = [
+  ['<section class="psec"><div class="grid"><div class="col">', '<section class="psec"><div class="grid"><div class="col"></div></div></section>'],
+  ['</div><div class="side"><p>Hours</p></div></div></section>', '<div class="side"><p>Hours</p></div>'],
+  ['<div><p>Text<br>more</p><img src="x.jpg" alt=""></div>', '<div><p>Text<br>more</p><img src="x.jpg" alt=""></div>'],
+  ['<div><span>open</div>after', '<div><span>open</span></div>after'],
+];
+for (const [input, expected] of balanceCases) {
+  const actual = balanceHtmlFragment(input);
+  if (actual !== expected) { console.error(`balanceHtmlFragment mismatch:\n  in:       ${input}\n  expected: ${expected}\n  actual:   ${actual}`); process.exit(1); }
+}
+if (!homeHtml.includes('<div class="contact-col"></div></div></section></div><div class="bc-home-contact-button">')) {
+  console.error('homepage contact fragment not balanced before the contact button'); process.exit(1);
+}
+console.log('Hydration fragment test passed: form-block HTML fragments balanced, rendered DOM unchanged');

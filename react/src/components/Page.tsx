@@ -35,6 +35,48 @@ export function blockHtml(html: string) {
   return /^\s*<(section|div)\b/i.test(html) ? html : `<section class="band"><div class="wrap">${html}</div></section>`;
 }
 
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+
+/**
+ * A form block's stored HTML is split around its data-react-form
+ * placeholder, so each fragment is unbalanced: the first leaves ancestor
+ * tags (section/div) unclosed and the next starts with their stray
+ * closing tags. Rendered as-is, the browser's HTML parser rearranges
+ * those tags when it parses the prerendered page, so the parsed DOM no
+ * longer matches React's tree and hydration fails (React error #418,
+ * whole tree regenerated on the client).
+ *
+ * Balance each fragment the same way the parser already treats it inside
+ * its wrapper div: drop closing tags with no matching open tag in the
+ * fragment, and append closing tags for anything left open. The DOM —
+ * and therefore Dave's visual layout — is exactly what the client
+ * already renders today; only the emitted HTML becomes valid.
+ */
+export function balanceHtmlFragment(html: string): string {
+  const stack: string[] = [];
+  let out = '';
+  let last = 0;
+  const tagPattern = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+(?:"[^"]*"|'[^']*'|[^<>"'])*)?)(\/?)>/g;
+  for (let match = tagPattern.exec(html); match; match = tagPattern.exec(html)) {
+    out += html.slice(last, match.index);
+    last = match.index + match[0].length;
+    const [, closing, rawTag, , selfClosing] = match;
+    if (!rawTag) { out += match[0]; continue; } // comment
+    const tag = rawTag.toLowerCase();
+    if (VOID_TAGS.has(tag) || selfClosing) { out += match[0]; continue; }
+    if (!closing) { stack.push(tag); out += match[0]; continue; }
+    const openIndex = stack.lastIndexOf(tag);
+    if (openIndex === -1) continue; // stray closer: parser drops it too
+    // Close anything opened inside this tag first, as the parser does.
+    for (let i = stack.length - 1; i > openIndex; i--) out += `</${stack[i]}>`;
+    stack.length = openIndex;
+    out += match[0];
+  }
+  out += html.slice(last);
+  for (let i = stack.length - 1; i >= 0; i--) out += `</${stack[i]}>`;
+  return out;
+}
+
 const LANGUAGE_WHEEL = [
   { code: 'ro', label: 'Română', x: 50, y: 8 },
   { code: 'gu', label: 'ગુજરાતી', x: 82.7, y: 23.8 },
@@ -143,7 +185,7 @@ function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; 
   );
   const rendered: React.ReactNode[] = [];
   for (let i = 0; i < parts.length; i += 3) {
-    if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: parts[i] }} />);
+    if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: balanceHtmlFragment(parts[i]) }} />);
     const formIndex = Number(parts[i + 2]);
     if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} homepage={page.slug==='index'} />);
   }

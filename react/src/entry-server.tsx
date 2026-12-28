@@ -5,6 +5,8 @@ import type { PageContent, SiteContent } from './content/types';
 import { Admin } from './components/Admin';
 import { PageView } from './components/Page';
 
+export { balanceHtmlFragment } from './components/Page';
+
 export { normalizeFormConfig, normalizePublishedPage } from './lib/public-page';
 export * from './lib/native-forms';
 
