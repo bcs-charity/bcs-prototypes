@@ -24,17 +24,16 @@ or pages would be a Dave decision, not a forms migration.
 - `forms-backend/apps-script/README.md` is the Dave/Beans deployment and
   proof runbook.
 
-The endpoint is supplied at build time:
-
-```text
-VITE_BCS_FORMS_ENDPOINT=https://script.google.com/macros/s/DEPLOYMENT_ID/exec
-```
+The public charity endpoint is committed in `react/.env.production` as
+`VITE_BCS_FORMS_ENDPOINT`, so a normal production build cannot silently omit
+it. It is not a secret: Vite bakes it into the browser bundle by design.
+Output validation fails if the main bundle does not contain the endpoint.
 
 It is not CMS-editable. A stale CMS document therefore cannot redirect
-answers to another destination. If the endpoint is absent or invalid, the
-native form renders in honest checking mode, preserves typed answers on a
-failed submit attempt, and offers the existing charity Google Form as a
-fallback link rather than an embed.
+answers to another destination. If the endpoint is absent or invalid in a
+non-production build, the native form preserves typed answers on a failed
+submit attempt and offers the existing charity Google Form as a fallback link
+rather than an embed.
 
 ## Charity Workspace proof with Jon's email first
 

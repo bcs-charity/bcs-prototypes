@@ -105,6 +105,11 @@ console.log(`Output validation passed: ${fs.readdirSync(out).filter((f)=>f.endsW
   if (!donateHtml.includes('https://www.nowdonate.com/checkout/u12844vs15tb47g9uvxr')) regressions.push('donate NowDonate checkout link missing');
   if (/TotalGiving|CAF Donate|cafonline/i.test(donateHtml)) regressions.push('donate label/href mismatch returned (TotalGiving/CAF label on NowDonate link)');
   const mainJs = fs.readdirSync(path.join(out, 'assets')).filter((f) => f.startsWith('index-') && f.endsWith('.js')).map((f) => fs.readFileSync(path.join(out, 'assets', f), 'utf8')).join('\n');
+  // Native forms must never ship without their public charity endpoint.
+  // A build that omits VITE_BCS_FORMS_ENDPOINT renders forms that cannot
+  // send, so fail output validation instead of silently publishing them.
+  const formsEndpoint = 'https://script.google.com/macros/s/AKfycbyVU4YurLYodXVhSRYNK45nYvHcTnsnKS3zYQOo4JdHso3LwSQ2PQg-iamP3MVA33pK/exec';
+  if (!mainJs.includes(formsEndpoint)) regressions.push('native forms endpoint missing from main bundle (VITE_BCS_FORMS_ENDPOINT not baked in)');
   // Published CMS content must bypass HTTP cache, or a newly added section
   // publishes on the server but the public page renders the old copy.
   if (!mainJs.includes('no-store')) regressions.push('public CMS fetch does not bypass HTTP cache (no-store missing)');

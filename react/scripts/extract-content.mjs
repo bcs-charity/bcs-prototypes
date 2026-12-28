@@ -7,6 +7,15 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const sourceDir = path.resolve(root, '../../improved');
 const outFile = path.resolve(root, '../src/content/pages.json');
 
+// The old HTML prototype was deleted on 28 Dec 2026. Committed
+// src/content/pages.json and src/content/page-data/*.json are now the
+// content source for normal builds, so `npm run build` no longer runs this
+// extractor. It remains only as an explicit archive-recovery tool.
+if (!fs.existsSync(sourceDir)) {
+  console.error('extract-content: ../../improved is absent (deleted prototype). Normal builds use committed src/content JSON; do not re-extract.');
+  process.exit(1);
+}
+
 const decode = (s = '') => s.replace(/\s+/g, ' ').trim();
 const slugOf = (file) => file.replace(/\.html$/, '');
 const NATIVE_FORM_NOTICE = 'Your answers are sent to Bereavement Care only when you press Submit and see a confirmation reference. For urgent or time-sensitive messages, call 020 8427 5720 or email admin@bereavementcareandsupport.co.uk.';

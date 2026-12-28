@@ -25,7 +25,7 @@
   "name": "bcs-improved-react-prototype",
   "private": true,
   "scripts": {
-    "build": "npm run extract && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
     "dev": "vite",
     "extract": "node scripts/extract-content.mjs",
     "lint": "eslint .",
