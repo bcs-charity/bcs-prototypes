@@ -67,7 +67,7 @@ export function Header({ slug }: { slug: string }) {
             <button ref={closeButton} type="button" onClick={() => { setMobileOpen(false); menuButton.current?.focus(); }}>Close ×</button>
           </div>
           <ul>
-            <li className="mobile-home-item"><a href="index.html">Home</a></li>
+            <li className="mobile-home-item"><a href="index.html">🏠 Home</a></li>
             {nav.map((item) => (
               <li key={item.label} className={item.groups ? 'has-menu' : ''}
                 onBlur={(event) => { if (item.groups && !event.currentTarget.contains(event.relatedTarget as Node)) setOpenMenu((current) => current === item.label ? null : current); }}
@@ -115,7 +115,7 @@ export function Header({ slug }: { slug: string }) {
       </div>
       <div className="mobile-actions">
         <a className="mobile-get-help" href="what-to-expect-1.html">Get help</a>
-        <a className="mobile-home" href="index.html">Home</a>
+        <a className="mobile-home" href="index.html">🏠 Home</a>
         <a className="mobile-donate" href="you-can-donate-here-1.html">Donate</a>
       </div>
     </header>
@@ -145,21 +145,21 @@ export function Footer() {
       <div className="shell">
         <p><strong>Address:</strong> {content.site.address}</p>
         <p><strong>Email:</strong><br /><a href={`mailto:${content.site.email}`}>{content.site.email}</a></p>
-        <p><strong>Call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a></strong></p>
+        <p><strong>Call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> 📞</strong></p>
         <p>Bereavement Care is a registered charity (Reg. No. {content.site.charityNumber}) operating in North West London – covering the London Boroughs of Harrow and Hillingdon and the surrounding area.</p>
         <p>© 2026 Bereavement Care</p>
         <nav aria-label="Footer">
-          <a href="index.html">Home</a>
-          <a href="https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link" target="_blank" rel="noopener noreferrer">Advanced personal info<span className="sr-only"> (opens in a new tab)</span></a>
-          <a href="bereavement-care-leaflet.pdf" target="_blank" rel="noopener noreferrer">Download our leaflet (PDF)<span className="sr-only"> (opens in a new tab)</span></a>
-          <a href="privacy-policy.html">Privacy policy</a>
-          <a href="you-can-donate-here-1.html">Please support us</a>
-          <a href="faqs.html">FAQs</a>
-          <a href="feedback.html">Bereavement feedback</a>
-          <a href="podcasts.html">'Remembered' podcasts</a>
-          <a href="safeguarding-policies.html">Safeguarding</a>
+          <a href="index.html">HOME</a>
+          <a href="https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO</a>
+          <a href="bereavement-care-leaflet.pdf" target="_blank" rel="noopener noreferrer">DOWNLOAD OUR LEAFLET</a>
+          <a href="privacy-policy.html">PRIVACY POLICY</a>
+          <a href="you-can-donate-here-1.html">PLEASE SUPPORT US ❤️</a>
+          <a href="faqs.html">FAQS</a>
+          <a href="feedback.html">BEREAVEMENT FEEDBACK</a>
+          <a href="podcasts.html">'REMEMBERED' PODCASTS</a>
+          <a href="safeguarding-policies.html">SAFEGUARDING</a>
         </nav>
-        <p className="bc-footer-urgent">Need urgent help now? <a href="tel:999">999 — immediate danger or A&amp;E</a> · <a href="tel:116123">Samaritans 116 123 — free, 24 hours</a> · <a href="sms:85258?&body=SHOUT">Text SHOUT to 85258</a> · <a href="tel:08001111">Childline 0800 1111 — for children and young people</a></p>
+        <p className="bc-footer-urgent">Urgent help: <a href="tel:116123">Samaritans 116 123</a> · <a href="sms:85258?&body=SHOUT">Text SHOUT to 85258</a> · <a href="tel:08001111">Childline 0800 1111</a> · <a href="tel:999">999</a></p>
       </div>
     </footer>
   );

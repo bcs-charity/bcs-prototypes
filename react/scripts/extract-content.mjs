@@ -104,10 +104,7 @@ function cleanMain($, main, slug) {
       // Expand short links and self-host the leaflet PDF.
       if (href === 'https://bit.ly/bereavement-care') node.attr('href', 'https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link');
       if (/img1\.wsimg\.com.*leaflet\.pdf/i.test(href)) node.attr('href', 'bereavement-care-leaflet.pdf').removeAttr('data-external');
-      // Decorative emoji in UI links: plain text reads better aloud.
-      node.contents().filter((_, n) => n.type === 'text').each((_, n) => {
-        n.data = n.data.replace(/[\u{1F50A}\u{1F508}\u{1F50E}\u{1F4DE}\u{1F3E0}\u{2764}]/gu, '').replace(/\s{2,}/g, ' ');
-      });
+      node.find('.bc-search-btn').each((_, span) => { const s=$(span); if (!s.text().includes('🔎')) s.text('🔎 ' + s.text().trim()); });
       // Self-hosted short Listen audios: native player via data-audio-local.
       const localAudio = {
         '13sIZmN1S9uGaWvSLZpG4P5NFhqfGHpib': 'assets/audio/introduction.mp3',
@@ -127,7 +124,6 @@ function cleanMain($, main, slug) {
       if (node.attr('data-player') === 'drive' && /listen|introduction|what to expect/i.test(node.text()) && !/\baudio\b/i.test(node.text())) {
         node.attr('aria-label', `Audio: ${decode(node.clone().children('.sr-only').remove().end().text())} (opens in a new tab)`);
       }
-      node.find('span[aria-hidden="true"]').filter((_, span) => /[↗❤]/.test($(span).text())).remove();
       node.contents().filter((_, n) => n.type === 'text').each((_, n) => { n.data = n.data.replace(/\s*(?:↗|❤|\uFE0F)+\s*/g, ' '); });
       if (/^https?:\/\//.test(href) && !href.includes('new.bereavementcareandsupport.co.uk/assets/')) {
         node.attr('target', '_blank').attr('rel', 'noopener noreferrer');

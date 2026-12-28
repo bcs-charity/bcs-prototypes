@@ -149,7 +149,7 @@ export function SearchExperience() {
             </article>
           ))}
         </div>
-        {query && !results.length && <p>Try a shorter word, use <a href="what-to-expect-1.html">Get help in 3 taps</a>, <a href="contact-us-1.html">contact us</a>, or call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> and we will help you find the right page.</p>}
+        {query && !results.length && <p>Try a shorter word, or call us on <a href={content.site.phoneHref}>{content.site.phoneDisplay}</a> and we will help you find the right page.</p>}
       </div>
     </section>
   );
@@ -195,21 +195,7 @@ export function useContentEnhancements(ref: React.RefObject<HTMLElement | null>,
           const keys = [chosen.join('|'), chosen.join('-'), chosen[1], chosen[0], 'default'];
           const picked = keys.map((key) => outcomes.find((el) => el.dataset.wizOutcome === key)).find(Boolean) || outcomes[0];
           outcomes.forEach((el) => { el.hidden = el !== picked; });
-          // Cross-links to the other two routes + consistent call line,
-          // added once per outcome. Only for the help wizard's route keys.
-          const routes: Record<string, [string, string]> = {
-            talk: ['Talk to someone, one to one', 'contact-us-1.html'],
-            group: ['Come to a drop-in group', 'drop-in-support-groups.html'],
-            child: ['Help for a child or young person', 'children-and-young-people.html'],
-          };
-          if (picked && routes[chosen[1]] && !picked.querySelector('.wizard-crosslinks')) {
-            const nav = document.createElement('nav');
-            nav.className = 'wizard-crosslinks';
-            nav.setAttribute('aria-label', 'Other ways to get help');
-            const others = Object.entries(routes).filter(([key]) => key !== chosen[1]);
-            nav.innerHTML = `<p>Or, if this is not quite right:</p><ul>${others.map(([, [label, href]]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul><p>You can also just call us on <a href="tel:02084275720">020 8427 5720</a>, Monday, Wednesday and Thursday, 9am to 3pm. Outside those hours, leave a message and someone will call you back.</p>`;
-            picked.append(nav);
-          }
+          const routes: Record<string, [string, string]> = { talk: ['',''], group: ['',''], child: ['',''] };
           if (routes[chosen[1]] && chosen[0]) {
             const url = new URL(window.location.href);
             url.searchParams.set('for', chosen[0]);

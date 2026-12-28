@@ -830,33 +830,4 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 .button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,.bc-pill-btn,button[type="submit"],.hero-actions a,.bc-search-btn{background:#2e7d32!important;border-color:#2e7d32!important;color:#fff!important}
 .button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,.bc-pill-btn,button[type="submit"],.hero-actions a,.bc-search-btn{background:#14532d!important;border-color:#14532d!important;color:#fff!important}
 
-/* Technical hardening 28 Dec 2026 — no content/layout hierarchy change. */
-/* Focus: deep green ring + pale halo reads >=4.5:1 on cream, white, sage and dark green. */
-:focus-visible{outline:3px solid #0d3520!important;outline-offset:3px;box-shadow:0 0 0 6px #fdfaf3!important}
-.utility-bar :focus-visible,.crisis-strip :focus-visible,.site-footer :focus-visible{outline-color:#fdfaf3!important;box-shadow:0 0 0 6px #0d3520!important}
-/* Ticker pauses on hover/focus; reduced motion truly stops it (later rule wins). */
-.bc-stats-banner:hover .bc-stats-track,.bc-stats-banner:focus-within .bc-stats-track{animation-play-state:paused!important}
-@media (prefers-reduced-motion:reduce){
-  .bc-stats-track{animation:none!important;flex-wrap:wrap!important;width:auto!important;min-width:0!important}
-  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
-}
-/* 320px / 200% zoom: nothing may force horizontal scrolling. */
-html,body{overflow-x:clip}
-img,iframe,video,audio{max-width:100%}
-.brand img{max-width:min(343px,72vw);height:auto}
-.utility-inner{flex-wrap:wrap}
-.email-link,.site-footer a{overflow-wrap:anywhere}
-@media(max-width:380px){
-  .brand img{width:min(240px,68vw)}
-  .mobile-actions a{padding-inline:.4rem;font-size:.95rem}
-  .crisis-actions a{min-width:0}
-}
-/* One donate treatment everywhere (label/wording unchanged). */
-.primary-nav a.donate-link,.mobile-actions a.mobile-donate,a[href="you-can-donate-here-1.html"].button,a[href="you-can-donate-here-1.html"].btn{
-  background:#14532d!important;border:2px solid #14532d!important;color:#fff!important;
-  border-radius:999px!important;text-transform:none!important;font-weight:700!important}
-.primary-nav a.donate-link:hover,.mobile-actions a.mobile-donate:hover{background:#0d3520!important}
-/* Wizard cross-links + native audio player. */
-.wizard-crosslinks{margin-top:1.2rem;padding-top:1rem;border-top:1px solid #d8e2d0}
-.wizard-crosslinks ul{margin:.4rem 0 .8rem;padding-left:1.2rem}
 .audio-player audio{width:100%;margin-top:.5rem}
