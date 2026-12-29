@@ -1,0 +1,60 @@
+# BCS volunteer/training portal — Jon-side proof
+
+Real authenticated portal, dummy data only. Jon authorised dummy data that
+looks real on 29 Dec 2026. No real personal, client or safeguarding-case
+data belongs here.
+
+## Where it runs (for now)
+
+- Worker: `bcs-volunteer-portal-api` on Jon's Cloudflare account
+  (`jlscott.uk@gmail.com`), https://bcs-volunteer-portal-api.jlscott-uk.workers.dev
+- D1: `bcs-volunteer-portal` (`7b999464-2750-4be0-93e7-e056257a7e8c`) —
+  sessions, courses, resources, policies, updates, contacts, dummy
+  availability submissions, audit log. Every seeded row has `is_dummy=1`.
+- R2: `bcs-volunteer-portal-files` — dummy route cards/checklists/guides,
+  served only through authenticated `/api/files/<key>`.
+- Frontend: mockup prototype `volunteers.html`. The static page holds no
+  portal content; it fetches dummy content from the Worker after sign-in.
+  If the Worker is unreachable the portal stays closed (honest fallback,
+  no local copy). Frontend must stay on an origin authorised for the
+  existing Google client ID (github.io is; workers.dev is not assumed).
+
+## Auth
+
+Google ID token verified server-side in the Worker: RS256 signature
+against Google JWKS, audience = existing BCS client ID, issuer, expiry,
+`email_verified`, and Jon/Dave allowlist (`jlscott.uk@gmail.com`,
+`davescott121@gmail.com`, `davescott@bereavementcareandsupport.co.uk`).
+Unauthenticated `/api/*` (except `/api/health`) returns 401. Role preview
+(listener/children/groups/office/trainer/admin) is a Jon/Dave preview
+selector, not a real permission — real roles are Dave's to confirm.
+
+API: `GET /api/health`, `GET /api/me`, `GET /api/portal?role=`,
+`GET /api/resources?role=&tag=&q=`, `POST /api/availability`,
+`GET /api/audit`, `GET /api/files/<key>.txt`. Views, downloads and
+availability submissions are audit-logged in D1.
+
+## Costs
+
+Workers/D1/R2 free tiers cover this proof by orders of magnitude
+(100k Worker requests/day, 5 GB D1, 10 GB R2 storage on free plans;
+Jon's account already has R2 enabled for the CMS placeholder). Expected
+cost £0 at prototype volume. Confirm current Cloudflare pricing before
+any real-data use.
+
+## Migration to charity later
+
+Recreate Worker + D1 + R2 on the charity Cloudflare account (Dave
+authorises R2 billing there, as with CMS), export/import D1
+(`wrangler d1 export`), copy R2 objects, point the frontend `API`
+constant at the charity workers.dev/custom domain, add that origin to
+the Google client ID and Worker CORS allowlist, replace dummy seed with
+Dave-confirmed content/roles/escalation routes, and only then consider
+real volunteer data with Dave-confirmed data rules. Jon-side copy is
+deleted after charity proof, like the CMS placeholder.
+
+## Proof still owed
+
+Real Jon and Dave Google sign-in in their own browsers (headless tests
+mock the API; no real credential was used). Dave to shape pathways,
+supervision rhythm, designated-lead route and real content.

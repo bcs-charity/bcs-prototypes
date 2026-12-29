@@ -1,0 +1,2 @@
+DUMMY DRAFT v0.1 — not a real policy.
+Lone working (dummy): visit confirmation, check-in/out, leave if unsafe, tell office.

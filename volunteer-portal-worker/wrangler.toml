@@ -1,0 +1,13 @@
+name = "bcs-volunteer-portal-api"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+# Jon-side proof only. No secrets: Google ID tokens verified against Google
+# JWKS + Jon/Dave allowlist in code. Dummy data only (is_dummy=1).
+[[d1_databases]]
+binding = "DB"
+database_name = "bcs-volunteer-portal"
+database_id = "7b999464-2750-4be0-93e7-e056257a7e8c"
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "bcs-volunteer-portal-files"
