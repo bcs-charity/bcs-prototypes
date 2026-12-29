@@ -9,3 +9,7 @@ async function doSearch(q){const box=document.getElementById('searchResults');if
 sf?.addEventListener('submit',e=>{e.preventDefault();doSearch(document.getElementById('searchInput').value)});
 document.querySelectorAll('.popular button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('searchInput').value=b.textContent;doSearch(b.textContent)}));
 const q=new URLSearchParams(location.search).get('q');if(q&&sf){document.getElementById('searchInput').value=q;doSearch(q)}
+/* Lean npm polish loader (Lucide/Fuse/Leaflet/FullCalendar/Motion lazy bundles). */
+(() => { const src=document.currentScript?.src||''; const base=src.replace(/app\.js(?:\?.*)?$/,'');
+ const css=document.createElement('link'); css.rel='stylesheet'; css.href=base+'polish.css'; document.head.appendChild(css);
+ const js=document.createElement('script'); js.src=base+'polish.js'; js.defer=true; document.head.appendChild(js); })();
