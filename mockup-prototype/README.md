@@ -78,11 +78,11 @@ Board/discussion/swap/thanks composers sit behind “+” buttons. Global
 portal search (button or Ctrl/Cmd+K) across people, board, discussions,
 sessions, training, resources, policies, documents, contacts, Workspace.
 Public header/footer hide while signed in (`body.portal-open`). Cache
-`20261229-17`.
+`20261229-18`.
 
 PWA offline shell: `manifest.webmanifest` (standalone, golden-sun
 192/512/maskable icons, Get help/Groups/Languages/Volunteers shortcuts),
-`sw.js` cache `bcs-prototype-20261229-17` precaching core guidance
+`sw.js` cache `bcs-prototype-20261229-18` precaching core guidance
 (including My plan and practical checklist) plus shared assets; HTML
 network-first, versioned assets cache-first, old caches deleted on
 activate, updates wait for the visitor to choose Refresh. Same-origin
@@ -96,3 +96,6 @@ visibility update check), update/offline banners and a dismissible
 install offer. Regeneration must preserve manifest/theme/apple-touch
 tags and the pwa.js script on main pages and bump the SW cache version
 with asset versions.
+
+
+Portal navigation is one-panel routing: each destination opens an overview menu, then exactly one subsection panel with breadcrumb/back and active subnav; no stacked-section scrolling.

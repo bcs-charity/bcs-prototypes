@@ -303,7 +303,7 @@ function renderHandbook(){
   root.querySelectorAll('[data-scenario]').forEach(b=>b.onclick=()=>{
     handbookScenario=handbook.scenarios.find(s=>s.id===b.dataset.scenario);
     handbookStep=0;handbookAnswers=[];renderScenario();
-    $('#worried').scrollIntoView({behavior:'smooth',block:'start'});
+    window.scrollTo({top:0});
   });
   const search=$('#handbookSearch');
   if(search)search.addEventListener('input',()=>{
@@ -464,36 +464,66 @@ document.querySelectorAll('.editor-toolbar button').forEach(b=>b.addEventListene
 /* ===== Portal revamp 2026-12-29: app shell, five destinations, Today, search =====
    Reorganisation only: same Worker/D1/R2/Workspace/handbook/poster backend. */
 const VIEWS=['today','team','calendar','learn','more'];
-const SECTION_VIEW={home:'today',today:'today',team:'team',board:'team',discussions:'team',circles:'team',shoutouts:'team',polls:'team',calendar:'calendar',availability:'calendar',learn:'learn',catalogue:'learn',resources:'learn',supervision:'learn',worried:'learn',policies:'learn',more:'more',documents:'more',poster:'more',workspace:'more',digest:'more',forms:'more',updates:'more',contacts:'more',audit:'more'};
-const VIEW_SECTIONS={team:[['team','Directory'],['board','Board'],['discussions','Discussions'],['circles','Circles'],['shoutouts','Thanks'],['polls','Polls']],
-calendar:[['calendar','Sessions & swaps'],['availability','Availability']],
-learn:[['catalogue','Training'],['resources','Resources'],['worried','I’m worried'],['supervision','Supervision'],['policies','Safeguarding']],
-more:[['documents','Documents'],['poster','QR poster'],['workspace','Workspace'],['digest','Digest'],['forms','Expenses & forms'],['updates','Updates'],['contacts','Contacts'],['audit','Audit']]};
-let activeView='today';
+const VIEW_META={today:['Today','What’s next and what needs you'],team:['Team','People, board, discussions and circles'],calendar:['Calendar','Sessions, swaps and availability'],learn:['Learn','Training, resources and safeguarding'],more:['More','Documents, tools, Workspace and contacts']};
+const SECTION_VIEW={home:'today',today:'today',team:'team',directory:'team',board:'team',discussions:'team',circles:'team',shoutouts:'team',polls:'team',calendar:'calendar',sessions:'calendar',availability:'calendar',learn:'learn',catalogue:'learn',resources:'learn',supervision:'learn',worried:'learn',policies:'learn',more:'more',documents:'more',poster:'more',workspace:'more',digest:'more',forms:'more',updates:'more',contacts:'more',audit:'more'};
+const SECTION_EL={directory:'team',sessions:'calendar'};
+const VIEW_SECTIONS={team:[['directory','Directory','Dummy volunteer profiles and buddies'],['board','Board','Announcements, asks and notices'],['discussions','Discussions','Practice themes and shared learning'],['circles','Circles','Buddies, mentors and supervision circles'],['shoutouts','Thanks','Shoutouts and appreciation'],['polls','Polls','Quick team choices']],
+calendar:[['sessions','Sessions & swaps','Upcoming sessions and cover requests'],['availability','Availability','Days you could usually help']],
+learn:[['catalogue','Training','Courses and pathways'],['resources','Resources','Searchable guides and downloads'],['worried','I’m worried','Handbook simulator and escalation practice'],['supervision','Supervision','Reflective practice and circles'],['policies','Safeguarding','Policies and escalation route']],
+more:[['documents','Documents','Shared dummy documents'],['poster','QR poster','Flyer-style poster generator'],['workspace','Workspace','Dummy Google Workspace tools'],['digest','Digest','Calm weekly notifications preview'],['forms','Expenses & forms','Dummy forms and guides'],['updates','Updates','Portal and charity updates'],['contacts','Contacts','Contacts and escalation routes'],['audit','Audit','Admin preview and dummy submissions']]};
+let activeView='today',activeSection='today';
+function ensureRouteChrome(){
+  let bar=document.getElementById('routeBar');
+  if(!bar){
+    bar=document.createElement('div');bar.id='routeBar';bar.className='route-bar';
+    const portalEl=document.getElementById('portal');
+    portalEl.insertBefore(bar,portalEl.firstElementChild);
+  }
+  let overview=document.getElementById('viewOverview');
+  if(!overview){
+    overview=document.createElement('section');overview.id='viewOverview';overview.className='vol-section view-overview';overview.hidden=true;
+    bar.after(overview);
+  }
+  return {bar,overview};
+}
 function showView(view,section){
   if(!VIEWS.includes(view))view='today';
-  activeView=view;
-  document.querySelectorAll('#portal [data-view]').forEach(s=>{s.hidden=s.dataset.view!==view||(s.id==='audit'&&data?.role!=='admin')});
+  const subs=(VIEW_SECTIONS[view]||[]).filter(([id])=>id!=='audit'||data?.role==='admin');
+  const isPanel=view!=='today'&&subs.some(([id])=>id===section);
+  activeView=view;activeSection=isPanel?section:view;
+  const {bar,overview}=ensureRouteChrome();
+  const panelId=isPanel?(SECTION_EL[section]||section):null;
+  document.querySelectorAll('#portal [data-view]').forEach(el=>{
+    el.hidden=view==='today'?el.id!=='today':(!isPanel||el.id!==panelId||(el.id==='audit'&&data?.role!=='admin'));
+  });
   document.querySelectorAll('[data-view-link]').forEach(a=>{
     const on=a.dataset.viewLink===view;
     a.classList.toggle('active',on);
     if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
+  const viewLabel=VIEW_META[view][0];
+  const sectionLabel=isPanel?subs.find(([id])=>id===section)[1]:null;
+  bar.innerHTML=view==='today'
+    ?`<nav class="breadcrumbs" aria-label="Breadcrumb"><span aria-current="page">Today</span></nav>`
+    :`<button type="button" class="route-back" data-route-back>← Back</button><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#today">Today</a><span aria-hidden="true">›</span>${isPanel?`<a href="#${view}">${viewLabel}</a><span aria-hidden="true">›</span><span aria-current="page">${sectionLabel}</span>`:`<span aria-current="page">${viewLabel}</span>`}</nav>`;
+  bar.querySelector('[data-route-back]')?.addEventListener('click',()=>{
+    if(isPanel)location.hash='#'+view;
+    else if(history.length>1)history.back();
+    else location.hash='#today';
+  });
   document.querySelectorAll('.subnav').forEach(n=>n.remove());
-  const subs=VIEW_SECTIONS[view];
-  if(subs){
-    const nav=document.createElement('nav');nav.className='subnav';nav.setAttribute('aria-label',view+' sections');
-    nav.innerHTML=subs.filter(([id])=>id!=='audit'||data?.role==='admin')
-      .map(([id,label])=>`<a href="#${id}" class="${id===section?'active':''}">${label}</a>`).join('');
-    const first=document.querySelector(`#portal [data-view="${view}"]:not([hidden])`);
-    if(first)first.before(nav);
-  }
-  if(section&&section!==view){
-    const el=document.getElementById(section);
-    if(el&&!el.hidden)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));
-  }else{
-    window.scrollTo({top:0});
-  }
+  if(view!=='today'){
+    const nav=document.createElement('nav');nav.className='subnav';nav.setAttribute('aria-label',viewLabel+' sections');
+    nav.innerHTML=`<a href="#${view}" class="${!isPanel?'active':''}" ${!isPanel?'aria-current="page"':''}>Overview</a>`+
+      subs.map(([id,label])=>`<a href="#${id}" class="${id===section?'active':''}" ${id===section?'aria-current="page"':''}>${label}</a>`).join('');
+    bar.after(nav);
+    overview.hidden=isPanel;
+    if(!isPanel){
+      overview.innerHTML=`<div class="section-head"><p class="feed-meta">${viewLabel}</p><h2 tabindex="-1">${viewLabel}</h2><p>${VIEW_META[view][1]}. Choose one thing — only that panel opens.</p></div><div class="overview-grid">${subs.map(([id,label,desc])=>`<a class="overview-card" href="#${id}"><strong>${label}</strong><span>${desc}</span><em>Open →</em></a>`).join('')}</div>`;
+    }
+  }else overview.hidden=true;
+  document.title=(sectionLabel?sectionLabel+' · ':'')+viewLabel+' — Volunteers · Bereavement Care prototype';
+  window.scrollTo({top:0,behavior:'auto'});
 }
 function routeFromHash(){
   const id=(location.hash||'#today').slice(1);
@@ -516,7 +546,7 @@ function openComposer(id){
   const form=document.getElementById(id);if(!form)return;
   form.hidden=false;
   document.querySelector(`[data-opens="${id}"]`)?.setAttribute('aria-expanded','true');
-  form.scrollIntoView({block:'center'});form.querySelector('input,textarea,select')?.focus();
+  form.querySelector('input,textarea,select')?.focus({preventScroll:true});
 }
 document.querySelectorAll('[data-open-composer]').forEach(b=>b.addEventListener('click',()=>{
   location.hash='#'+b.dataset.goto;
@@ -532,13 +562,13 @@ function renderToday(){
   const s=data.sessions?.[0],swaps=(data.swaps||[]).filter(x=>x.status==='open'),
     polls=data.polls||[],ann=data.announcements||[],threads=data.threads||[],courses=data.courses||[];
   const attention=[];
-  if(swaps.length)attention.push(`<li><a href="#calendar">${swaps.length} open cover/swap request${swaps.length>1?'s':''}</a> — ${esc(swaps[0].title)}</li>`);
+  if(swaps.length)attention.push(`<li><a href="#sessions">${swaps.length} open cover/swap request${swaps.length>1?'s':''}</a> — ${esc(swaps[0].title)}</li>`);
   if(polls.length)attention.push(`<li><a href="#polls">${polls.length} team poll${polls.length>1?'s':''} open</a> — ${esc(polls[0].question)}</li>`);
   if(ann.length)attention.push(`<li><a href="#board">Latest board post</a> — ${esc(ann[0].title)}</li>`);
   el.innerHTML=`
   <article class="today-card next"><p class="feed-meta">Next session</p><h3>${esc(s?.title||'No sessions yet')}</h3>
   <p>${s?esc(fmtDate(s.starts_at))+' · '+esc(s.venue):'Sessions will appear here.'}</p>
-  <p><a href="#calendar">Calendar & swaps →</a></p></article>
+  <p><a href="#sessions">Calendar & swaps →</a></p></article>
   <article class="today-card"><p class="feed-meta">Needs attention</p>
   ${attention.length?`<ul class="attention">${attention.join('')}</ul>`:'<p>Nothing needs you right now.</p>'}</article>
   <article class="today-card"><p class="feed-meta">Latest discussion</p><h3>${esc(threads[0]?.title||'No discussions yet')}</h3>
@@ -555,10 +585,10 @@ function searchIndex(){
   const add=(kind,title,text,hash)=>{if(title)items.push({kind,title:String(title),text:String(text||''),hash})};
   Object.entries(VIEW_SECTIONS).forEach(([view,subs])=>subs.forEach(([id,label])=>add('Section',label,view,id)));
   add('Section','Today','dashboard next session needs attention','today');
-  (data?.team||[]).forEach(m=>add('Person',m.name,`${m.role_label} ${m.area} ${m.interests}`,'team'));
+  (data?.team||[]).forEach(m=>add('Person',m.name,`${m.role_label} ${m.area} ${m.interests}`,'directory'));
   (data?.announcements||[]).forEach(a=>add('Board',a.title,a.body,'board'));
   (data?.threads||[]).forEach(t=>add('Discussion',t.title,t.body,'discussions'));
-  (data?.sessions||[]).forEach(s=>add('Session',s.title,`${s.kind} ${s.venue} ${s.detail}`,'calendar'));
+  (data?.sessions||[]).forEach(s=>add('Session',s.title,`${s.kind} ${s.venue} ${s.detail}`,'sessions'));
   (data?.courses||[]).forEach(c=>add('Training',c.title,c.detail,'catalogue'));
   (data?.resources||[]).forEach(r=>add('Resource',r.title,`${r.tags} ${r.detail}`,'resources'));
   (data?.policies||[]).forEach(p=>add('Policy',p.title,p.detail,'policies'));
