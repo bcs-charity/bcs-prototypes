@@ -25,3 +25,8 @@ Jon authorised logical fixes, Dave paused pushes. Past 16 Dec 2026 Carol Singing
 ## Mobile language UX — 29 Dec 2026
 
 Language choices use a static expandable selector in the HTML of every main page instead of a horizontally scrolling strip or a JavaScript-only transformation, and prototype CSS/JS URLs are versioned so phones cannot keep serving the old strip/bar from cache. Bump the asset version when shared CSS/JS changes. There is no homepage middle language block (top selector plus concise boundary is enough) and no persistent bottom emergency bar; the floating mobile controls are Call / Get help / Donate, and urgent help remains in the utility dialog and in-page urgent section. Preserve the explicit boundary everywhere: translated information/forms, human support in English, no translators provided, visitor's own bilingual adult if needed.
+
+## Professional footer — 29 Dec 2026
+
+The prototype footer is a warm deep-green hierarchy, not a wall of underlined capitals: brand/mission/charity number, a distinct contact block with prominent phone, sentence-case Explore links, and Volunteers login plus CMS/Admin (Dave only) discreetly in the legal utility row. Keep this structure in `tools/sync-from-twin.py` when regenerating and bump the shared asset version after footer CSS changes so phones do not retain the old footer from cache.
+
