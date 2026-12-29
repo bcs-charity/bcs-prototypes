@@ -1,6 +1,6 @@
 # Mockup prototype parity layer
 
-Noindex whole-site design prototype. It is a lean static presentation layer generated from the improved twin content base (`react/src/content/page-data/*.json` and `meta.json`), reusing improved-twin assets, language portal, translated native forms and CMS/admin rather than rebuilding those systems.
+Noindex whole-site design prototype. It is a lean static presentation layer generated from the improved twin content base (`react/src/content/page-data/*.json` and `meta.json`), reusing improved-twin assets, translated native forms and CMS/admin rather than rebuilding those systems.
 
 Regenerate from a fresh `bcs-charity/bcs-prototypes` checkout:
 
@@ -30,3 +30,7 @@ Language choices use a static expandable selector in the HTML of every main page
 
 The prototype footer is a warm deep-green hierarchy, not a wall of underlined capitals: brand/mission/charity number, a distinct contact block with prominent phone, sentence-case Explore links, and Volunteers login plus CMS/Admin (Dave only) discreetly in the legal utility row. Keep this structure in `tools/sync-from-twin.py` when regenerating and bump the shared asset version after footer CSS changes so phones do not retain the old footer from cache. Beside the footer logo, in smaller text, sit “Supporting you through grief and loss.” and “Registered charity no. 1157002” to trim vertical space; do not move them back underneath the logo.
 
+
+## Native language switching — 29 Dec 2026
+
+The language selector switches the current prototype page in place; it does not redirect to the improved-twin language portal. `assets/language-switch.js` lazy-loads `assets/language-data.js` (a subset of the existing draft, native-unchecked portal/form-shell strings) only when a non-English language is chosen, sets `lang`/`dir` (Urdu/Arabic RTL), shows the translated information panel with the English-support/no-translators/bilingual-adult boundary, remembers the explicit choice in `bcs-language`, keeps `?lang=` on internal and form links, and drives native form language buttons on form pages. English is a selector option and restores the page. Regeneration via `tools/sync-from-twin.py` must preserve the native selector links, English option and switcher script; do not reintroduce `../improved-react/languages.html` selector links.

@@ -94,7 +94,7 @@
   if (!reduced && 'IntersectionObserver' in window) {
     const targets = $$('.showcase, .session-card, .result, .content .band, .urgent').slice(0, 40);
     if (targets.length) {
-      const start = () => loadScript('polish-motion.js?v=20261229-5').then(() => {
+      const start = () => loadScript('polish-motion.js?v=20261229-6').then(() => {
         if (!window.BCSMotion?.animate) return;
         const io = new IntersectionObserver(entries => entries.forEach(entry => {
           if (!entry.isIntersecting) return; io.unobserve(entry.target);
@@ -112,7 +112,7 @@
     const synonyms = { kid: 'child children', children: 'child', bereavement: 'grief', death: 'grief', died: 'grief', group: 'groups', counselling: 'support', counseling: 'support', help: 'support', podcast: 'podcasts listen', donate: 'support donation gift aid', donation: 'support donate', crisis: 'urgent samaritans', samaritans: 'urgent crisis', transcript: 'listen audio', audio: 'listen transcript', partner: 'pathways', anniversary: 'pathways christmas', romanian: 'languages', urdu: 'languages', polish: 'languages', gujarati: 'languages', punjabi: 'languages', tamil: 'languages', arabic: 'languages' };
     let fusePromise = null;
     const getFuse = () => fusePromise ||= Promise.all([
-      loadScript('polish-search.js?v=20261229-5'),
+      loadScript('polish-search.js?v=20261229-6'),
       fetch(base + 'search-index.json').then(r => r.json())
     ]).then(([, idx]) => new window.BCSFuse(idx, {
       keys: [{ name: 'title', weight: 0.5 }, { name: 'desc', weight: 0.3 }, { name: 'text', weight: 0.2 }],
@@ -202,7 +202,7 @@
         ? `<h3>${icon('map-pin')} Venues and upcoming sessions</h3><p class="polish-note">A simple schematic map, not to scale. Use Directions on a session card for a route from where you are.</p><div id="venueMap" class="venue-map" role="img" aria-label="Schematic map showing Mill Hill, Northwood, Hillingdon, Ickenham, Uxbridge and Wealdstone group venues"></div><div id="groupCalendar" class="group-calendar"></div>`
         : `<h3>${icon('calendar-days')} Events calendar</h3><p class="polish-note">The same future events, in calendar form.</p><div id="groupCalendar" class="group-calendar"></div>`;
       anchor.after(section);
-      const init = () => { loadCss('polish-groups.css?v=20261229-5'); return loadScript('polish-groups.js?v=20261229-5').then(() => {
+      const init = () => { loadCss('polish-groups.css?v=20261229-6'); return loadScript('polish-groups.js?v=20261229-6').then(() => {
         const { L, Calendar, dayGridPlugin, listPlugin } = window.BCSGroupsLib || {};
         if (!Calendar) return;
         if (isGroups && L && $('#venueMap')) {

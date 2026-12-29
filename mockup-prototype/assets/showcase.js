@@ -32,7 +32,7 @@
     if (code) {
       suggestion.hidden = false;
       suggestion.innerHTML = `<strong>${langs[code]}</strong> — translated information is available. ` +
-        `<a href="../improved-react/languages.html#${code}" hreflang="${code}">Open ${langs[code]} information</a> · ` +
+        `<a href="?lang=${code}" hreflang="${code}" data-language-choice="${code}">Open ${langs[code]} information</a> · ` +
         `<a href="contact-us-1.html?lang=${code}" hreflang="${code}">Contact form in ${langs[code]}</a>. ` +
         `<span class="suggestion-boundary">Support is in English; no translators provided.</span>`;
     }
