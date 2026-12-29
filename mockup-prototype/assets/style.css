@@ -457,3 +457,26 @@ body.menu-open .sticky{display:none}
 /* PWA banners 2026-12-29 */
 .pwa-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5.5rem + env(safe-area-inset-bottom));z-index:90;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100vw - 2rem));background:#0d4d33;color:#fffaf0;border-radius:16px;padding:.7rem 1rem;box-shadow:0 14px 36px rgba(20,35,25,.28);font-size:.95rem}
 .pwa-banner button{min-height:44px;border-radius:999px;border:1px solid #fffaf0;background:transparent;color:#fffaf0;padding:.4rem .9rem;font:inherit;font-weight:700;cursor:pointer}
+
+/* Leaflet hero wave (29 Dec 2026): the whole 3:2 picture at its native
+   ratio, never cover-cropped. Cream waves and the ready card sit in the
+   golden padding around the image, so neither cuts across the hands. */
+.wave-band{margin:2.2rem calc(50% - 50vw) 0;padding:clamp(3rem,6vw,4.4rem) 0 clamp(4.4rem,7vw,5.2rem);
+  background:linear-gradient(180deg,#f8c26a 0%,#f6a84e 38%,#f2993f 68%,#e98a3c 100%)}
+.wave-band>img{width:min(940px,100%);height:auto;aspect-ratio:1200/799;object-fit:contain;margin:0 auto;
+  border-radius:clamp(0px,2.4vw,30px);box-shadow:0 24px 60px rgba(120,55,0,.28)}
+.wave{height:clamp(46px,7vw,86px)}
+.wave-line{fill:none;stroke:#17705f;stroke-width:3;opacity:.45;vector-effect:non-scaling-stroke}
+.wave-band .ready-card{margin:1rem auto 0;max-width:600px;background:rgba(255,253,247,.96)}
+@media(min-width:1020px){
+  .wave-band .ready-card{position:absolute;z-index:4;top:clamp(6.5rem,13vw,9.5rem);
+    right:calc(50% - 470px + 2rem);width:320px;margin:0;padding:1.25rem 1.4rem;text-align:left;
+    background:rgba(255,253,247,.92);backdrop-filter:blur(6px)}
+  .wave-band .ready-card em{font-size:1.65rem;line-height:1.15;display:block}
+}
+@media(max-width:900px){
+  .wave-band{margin:1.5rem -1rem 0;padding:2.7rem 0 4.6rem}
+  .wave-band>img{border-radius:0;box-shadow:none}
+  .wave{height:46px}
+  .wave-band .ready-card{margin:.9rem 1rem 0;padding:1.05rem 1.25rem}
+}

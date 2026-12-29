@@ -99,3 +99,5 @@ with asset versions.
 
 
 Portal navigation is one-panel routing: each destination opens an overview menu, then exactly one subsection panel with breadcrumb/back and active subnav; no stacked-section scrolling.
+
+Homepage hero follows the leaflet: the golden heart-hands picture is shown whole at its native 3:2 ratio (never `object-fit:cover` cropped), cream waves with a thin teal line sit in the golden padding above/below the image so they never cut across the hands, and the “Here when you’re ready” card sits in the sky area on desktop / sits in the golden padding below the picture on mobile. Regeneration must preserve the ready card inside `.wave-band`. Cache `20261229-19`.
