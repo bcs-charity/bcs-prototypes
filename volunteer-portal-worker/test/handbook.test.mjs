@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import { HANDBOOK_CHAPTERS, HANDBOOK_SCENARIOS, handbookForRole, validateHandbookCompletion } from '../src/handbook.js';
 assert.equal(HANDBOOK_SCENARIOS.length,14);
-assert.equal(HANDBOOK_CHAPTERS.length,15);
+assert.equal(HANDBOOK_CHAPTERS.length,17);
 for(const scenario of HANDBOOK_SCENARIOS){
  assert.ok(scenario.steps.length>=3,scenario.id);
  for(const step of scenario.steps){
@@ -21,7 +21,12 @@ assert.ok(listener.warning.includes('999'));
 assert.ok(listener.scenarios.some(s=>s.id==='adult-suicide'));
 assert.ok(!listener.scenarios.some(s=>s.id==='volunteer-allegation'));
 assert.equal(handbookForRole('admin').scenarios.length,14);
-assert.equal(handbookForRole('admin').title,'Steady support — practice handbook');
+assert.equal(handbookForRole('admin').title,'Practice handbook');
+assert.equal(handbookForRole('admin').noAI,true);
+assert.ok(handbookForRole('admin').sourceRegister.length>=9);
+assert.ok(handbookForRole('admin').externalShelf.length>=5);
+assert.ok(handbookForRole('admin').microdrills.length>=12);
+assert.ok(handbookForRole('admin').scenarios.every(s=>s.prepare&&s.notice.length===4&&s.recordLab&&s.debrief));
 assert.ok(HANDBOOK_SCENARIOS.every(s=>s.theme&&s.tags.length&&s.reflection));
 assert.ok(listener.scenarios.length>=10);
 const text=JSON.stringify(handbookForRole('admin')).toLowerCase();
@@ -29,8 +34,13 @@ for(const phrase of ['do not investigate','never use a child','making safeguardi
 console.log('handbook tests passed',HANDBOOK_SCENARIOS.length,'scenarios',HANDBOOK_CHAPTERS.length,'chapters');
 const volunteers=readFileSync(new URL('../../mockup-prototype/volunteers.html',import.meta.url),'utf8');
 const portalJs=readFileSync(new URL('../../mockup-prototype/assets/volunteer-portal.js',import.meta.url),'utf8');
-assert.ok(volunteers.includes('Steady support — practice handbook'));
+assert.ok(volunteers.includes('<h2>Practice handbook</h2>'));
+assert.ok(volunteers.includes('#practice-handbook'));
 assert.ok(!volunteers.includes('I’m worried'));
 assert.ok(portalJs.includes("'steady-support':'learn'"));
+assert.ok(portalJs.includes("'practice-handbook':'learn'"));
+assert.ok(portalJs.includes('handbookPhase'));
+assert.ok(portalJs.includes('Micro-drills'));
+assert.ok(portalJs.includes('Open-source register'));
 assert.ok(portalJs.includes('data-handbook-filter'));
 assert.ok(portalJs.includes('Take to supervision'));

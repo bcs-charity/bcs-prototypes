@@ -49,7 +49,7 @@ Speech-to-text form filling: message/detail text fields in prototype native form
 
 Prior-art checked against the 24 Dec catalogue/vision: personal plan save/print/share (Talk Grief/Jointly/GriefShare, verdict Adapt, on-device first, no account) and timed practical-admin checklist (Untangle/Cruse/GOV.UK Tell Us Once, verdict Adopt, dated/reviewed, signpost advice services). `my-plan.html` is created from the guided three-tap result when the visitor explicitly saves (`bcs-my-plan` localStorage), with tick-off progress, add/remove own steps, print, share (Web Share/clipboard), change answers and clear; homepage resume links to it. `practical-checklist.html` is timed by horizon — first days, registering/Tell Us Once, funeral, money/benefits, work/school, belongings/digital/anniversaries — with who-told log prompt, official GOV.UK/Death Notification Service/Citizens Advice signposts, tick progress saved device-only (`bcs-practical-checklist`), print/share/clear. Signposting only, not legal/financial advice; Dave to confirm local Harrow/Hillingdon detail. Placement: Get help and Resources cards, guided result/resume, search index. Assets `assets/plan.css`/`plan.js`, cache `20261229-12`.
 
-Volunteer portal includes an “Steady support — practice handbook” dummy
+Volunteer portal includes an “Practice handbook — practice handbook” dummy
 training section: role-filtered fictional scenarios (14), searchable handbook chapters (15), theme filters and supervision reflection prompts
 chapters, say/avoid wording, prior-art sources and Dave/trustee checks.
 Scenario content is fetched only after Google verification from the portal
@@ -67,7 +67,7 @@ Homepage consolidation: one “Everything, gently in one place” section only. 
 ## Portal revamp + PWA offline shell — 29 Dec 2026
 
 Volunteers portal reorganised (Deft plan), backend unchanged: slim app
-header (search, persistent “Steady support”, avatar menu holding signed-in
+header (search, persistent “Practice handbook”, avatar menu holding signed-in
 email, dummy badge, role preview, boundary line and sign out), five
 destinations Today/Team/Calendar/Learn/More (desktop sidebar, mobile
 bottom tab bar), one hash-routed view at a time with subnav chips, legacy
@@ -101,3 +101,8 @@ with asset versions.
 Portal navigation is one-panel routing: each destination opens an overview menu, then exactly one subsection panel with breadcrumb/back and active subnav; no stacked-section scrolling.
 
 Licence guard: homepage hero and volunteer QR poster must use the generated translucent amber glass heart asset (`../improved-react/hands-heart-glass*.webp`), not the solid-heart `original-hands-heart-*` builder/live-style image whose licence outside 123 Reg is unproved.
+
+
+## Practice handbook open sources (29 Dec 2026)
+
+Volunteers portal Practice handbook (`#practice-handbook`, legacy `#worried`/`#steady-support` aliases) uses deterministic no-AI rehearsal: Prepare → Notice → Make sense → Stay with the person → Act within role → Record and escalate → Reflect and revisit, confidence calibration, fact/inference/unknown/protective cue sorting, phrase lab, record/SBAR lab, micro-drills, role pathways, open-source register/attribution and link-only external shelf. Dummy data only; Dave/trustee safeguarding checks before real use.

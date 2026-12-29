@@ -133,17 +133,23 @@ lazy-loaded only after sign-in so the gate stays light. Build:
 `npx esbuild frontend/portal-libs-entry.js --bundle --minify
 --format=iife --outfile=frontend/assets/portal-libs.js`.
 
-## Steady support practice handbook — dummy training only
+## Practice handbook — dummy training only
 
-Authenticated `GET /api/handbook?role=...` serves fictional scenarios and
-handbook chapters from `src/handbook.js`; `POST /api/handbook/complete`
-validates scenario answers and audit-logs only scenario ID and best/caution/
-unsafe counts. No free text or real case details are accepted. Content was
-researched against Charity Commission, Working Together, Care Act, NCVO,
-NSPCC, Samaritans, Cruse and Child Bereavement UK prior art. Dave/trustees
-must confirm designated lead/deputy, Harrow/Hillingdon routes, records,
-lone-working, language fallback and suicide/self-harm protocol before real
-volunteer use.
+Authenticated `GET /api/handbook?role=...` serves fictional scenarios,
+chapters, micro-drills, phrase/record/SBAR labs, role pathways, an
+open-source register with attribution/licence/exclusions/review dates, and a
+link-only external learning shelf from `src/handbook.js`. Scenario flow is
+Prepare → Notice → Make sense → Stay with the person → Act within role →
+Record and escalate → Reflect and revisit, with fact/inference/unknown/
+protective cue sorting, concern/confidence calibration, assumption check and
+dimensional debrief. `POST /api/handbook/complete` validates answers,
+confidence and notice classifications and audit-logs only counts. No AI, no
+free text and no real case details are accepted. Open-licensed core: OU
+OpenLearn CC BY-NC-SA, GOV.UK OGL, Pressbooks CC BY-NC-SA and MedEdPORTAL
+patterns; MindEd/Child Bereavement UK/Mind/Sands/MindWell are link-only
+pending permission. Dave/trustees must confirm designated lead/deputy,
+Harrow/Hillingdon routes, records, lone-working, language fallback and
+suicide/self-harm protocol before real volunteer use.
 
 ## QR poster generator (29 Dec 2026)
 

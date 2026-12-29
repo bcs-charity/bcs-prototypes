@@ -243,7 +243,7 @@ export default {
       let body; try { body = await req.json(); } catch { return json(req, { ok: false, error: "invalid json" }, 400); }
       const result = validateHandbookCompletion(body);
       if (!result.ok) return json(req, result, 400);
-      await audit(env, email, "handbook.complete", `${result.scenarioId}: best ${result.best}/${result.steps}, caution ${result.caution}, unsafe ${result.unsafe}`);
+      await audit(env, email, "handbook.complete", `${result.scenarioId}: best ${result.best}/${result.steps}, caution ${result.caution}, unsafe ${result.unsafe}, notice ${result.noticeBest}/${result.noticeTotal}, overconfident ${result.overconfident}`);
       return json(req, { ...result, dummyData: true, message: "Dummy scenario completion recorded in the audit log. No real case details were sent." });
     }
 
