@@ -46,3 +46,8 @@ Keep Dave's editing simple: named accounts, roles (Dave/admin publish; office/tr
 ## Checking needed — 29 Dec 2026
 
 Children/young-people scope was aligned to the specialist wording: children aged 5 to 17 and young people aged 18 to 25. Office hours remain Monday, Wednesday and Thursday, 9am to 3pm. Listen transcripts were cleaned against public/live information, use generic Question/Answer labels, and are linked beside Listen audio. Dave checking is still needed for final transcript wording and service-scope facts; he can change them later.
+
+
+## Content/signposting logical fixes — 29 Dec 2026, Dave checking needed
+
+Jon authorised logical fixes, Dave paused pushes. Past 16 Dec 2026 Carol Singing removed from Future/Upcoming events (history retained in Previous Events); employee portrait placeholder wording hidden; callback wording now states usually within two working days and office days Monday/Wednesday/Thursday 9am–3pm; easyfundraising cause `bcharrow` restored on Donate/Join pages after cause verified live in audit/search; leaflet and document downloads self-hosted from charity assets instead of builder CDN/parity hostname where licence-safe; privacy policy draft update covers native forms to admin@ via charity Apps Script, language-used/safe-contact metadata, browser language memory and restricted CMS editors. Founding wording aligned to founded 1981 (book title 1980–2025 retained as title) and children scope 5 to 17 / young people 18 to 25. Dave/office checking still needed for callback practice, easyfundraising account ownership/branding, privacy draft approval, founding/book dates, trustees/prices/ownership/fees — none invented.

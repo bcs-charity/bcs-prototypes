@@ -116,7 +116,7 @@
         title='Start by listening'; body='Short audio and transcripts explain what support feels like and what happens when you call. There is no pressure to contact us afterwards.';
         links=[['Open Listen library','listen.html'],['What to expect','what-to-expect-1.html']];
       } else if (preference === 'phone') {
-        title='Talk to the office'; body='Call Monday, Wednesday or Thursday, 9am–3pm. Outside those hours, leave a message and someone will call you back, usually within two working days.';
+        title='Talk to the office'; body='Call Monday, Wednesday or Thursday, 9am–3pm. Outside those hours, leave a message and we will call you back, usually within two working days (office open Monday, Wednesday and Thursday, 9am to 3pm), usually within two working days.';
         links=[['Call 020 8427 5720','tel:02084275720'],['What happens when you call','listen.html#what-happens-when-you-call']];
       } else {
         title='Send a message in your own time'; body='The contact form lets you say what feels safest, including safe times, voicemail safety, language used and whether a bilingual adult will help. Human support is in English; we do not provide translators.';
