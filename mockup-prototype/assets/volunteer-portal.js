@@ -57,6 +57,17 @@ function initGoogle(){
     try{await open(r.credential)}catch{closed('That Google account is not approved for this portal, or verification failed. The portal remains closed.')}}});
   google.accounts.id.renderButton($('#googleButton'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',width:'320'});
 }
+const bridgeBtn=$('#bridgeCheck');
+if(bridgeBtn)bridgeBtn.addEventListener('click',async()=>{
+  const out=$('#bridgeOutput');bridgeBtn.disabled=true;const old=bridgeBtn.textContent;bridgeBtn.textContent='Checking…';
+  out.hidden=false;out.textContent='Checking Workspace bridge…';
+  try{
+    const r=await fetch(API+'/api/workspace-bridge/health',{headers:{Authorization:'Bearer '+token}});
+    let d;try{d=await r.json()}catch{d={ok:false,error:'Non-JSON response',status:r.status}}
+    out.textContent=JSON.stringify({status:r.status,...d},null,2);
+  }catch(e){out.textContent=JSON.stringify({ok:false,error:'Could not reach portal service'},null,2)}
+  bridgeBtn.disabled=false;bridgeBtn.textContent=old;
+});
 $('#signOut').addEventListener('click',()=>{localStorage.removeItem(TOKEN_KEY);token='';data=null;window.google?.accounts?.id?.disableAutoSelect();closed('Signed out. Sign in with Jon or Dave’s Google account to open the portal.');window.scrollTo({top:0,behavior:'smooth'})});
 
 const roles={
