@@ -286,7 +286,7 @@ async function loadHandbook(){
     handbook=await api('/api/handbook?role='+encodeURIComponent($('#roleSelect').value));
     handbookScenario=null;handbookStep=0;handbookAnswers=[];
     renderHandbook();
-  }catch{root.innerHTML='<p>The dummy handbook simulator could not be loaded from the portal service. Safeguarding policies above remain visible; real concerns use the charity route, not this prototype.</p>'}
+  }catch{root.innerHTML='<p>The dummy practice handbook could not be loaded from the portal service. Safeguarding policies above remain visible; real concerns use the charity route, not this prototype.</p>'}
 }
 function handbookList(items){return `<ul>${(items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
 function renderHandbook(){
@@ -294,12 +294,14 @@ function renderHandbook(){
   if(handbookScenario){renderScenario();return}
   root.innerHTML=`
     <h3>Practice a dummy scenario</h3>
-    <div class="vol-grid handbook-scenarios">${handbook.scenarios.map(s=>`<article class="vol-card"><span class="badge">Dummy scenario · ${s.steps.length} decisions</span><h3>${esc(s.title)}</h3><p>${esc(s.context)}</p><button type="button" class="handbook-start" data-scenario="${esc(s.id)}">Start scenario</button></article>`).join('')}</div>
+    <div class="handbook-filters" role="group" aria-label="Filter practice scenarios">${[['all','All'],['children','Children'],['adults','Adults'],['groups','Groups'],['boundaries','Boundaries'],['wellbeing','Your wellbeing']].map(([id,label])=>`<button type="button" data-handbook-filter="${id}" aria-pressed="${id==='all'}">${label}</button>`).join('')}</div>
+    <div class="vol-grid handbook-scenarios">${handbook.scenarios.map(s=>`<article class="vol-card" data-tags="${esc((s.tags||[]).join(' '))}"><span class="badge">${esc(s.theme||'Practice')} · ${s.steps.length} decisions</span><h3>${esc(s.title)}</h3><p>${esc(s.context)}</p><button type="button" class="handbook-start" data-scenario="${esc(s.id)}">Start scenario</button></article>`).join('')}</div>
     <h3>Handbook chapters</h3>
     <label class="handbook-search">Search handbook <input id="handbookSearch" type="search" placeholder="suicide, child, domestic, language, records…"></label>
-    <div id="handbookChapters">${handbook.chapters.map(ch=>`<details class="handbook-chapter" data-search="${esc((ch.title+' '+ch.summary+' '+ch.points.join(' ')).toLowerCase())}"><summary>${esc(ch.title)}</summary><p><strong>${esc(ch.summary)}</strong></p>${handbookList(ch.points)}<div class="handbook-say"><div><h4>Say</h4>${handbookList(ch.say)}</div><div><h4>Avoid</h4>${handbookList(ch.avoid)}</div></div></details>`).join('')}</div>
+    <div id="handbookChapters">${handbook.chapters.map(ch=>`<details class="handbook-chapter" data-search="${esc((ch.title+' '+ch.summary+' '+ch.points.join(' ')).toLowerCase())}"><summary>${esc(ch.title)}</summary><p><strong>${esc(ch.summary)}</strong></p>${handbookList(ch.points)}${ch.practice?`<p class="handbook-reflection"><strong>Practice prompt:</strong> ${esc(ch.practice)}</p>`:''}<div class="handbook-say"><div><h4>Say</h4>${handbookList(ch.say)}</div><div><h4>Avoid</h4>${handbookList(ch.avoid)}</div></div></details>`).join('')}</div>
     <details class="handbook-chapter"><summary>Dave/trustee checks before real use</summary>${handbookList(handbook.daveChecks)}</details>
     <details class="handbook-chapter"><summary>Prior-art sources used</summary><ul>${handbook.sources.map(x=>`<li><a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.title)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul></details>`;
+  root.querySelectorAll('[data-handbook-filter]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[data-handbook-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const f=b.dataset.handbookFilter;root.querySelectorAll('.handbook-scenarios .vol-card').forEach(card=>{card.hidden=f!=='all'&&!card.dataset.tags.split(' ').includes(f)})});
   root.querySelectorAll('[data-scenario]').forEach(b=>b.onclick=()=>{
     handbookScenario=handbook.scenarios.find(s=>s.id===b.dataset.scenario);
     handbookStep=0;handbookAnswers=[];renderScenario();
@@ -337,7 +339,7 @@ async function renderScenarioComplete(){
   const best=levels.filter(x=>x==='best').length;
   root.innerHTML=`<article class="vol-card handbook-run"><span class="badge">Dummy scenario complete</span>
     <h3>${esc(s.title)}</h3><p><strong>${best} of ${s.steps.length}</strong> decisions matched best practice. This is learning, not a pass/fail judgement.</p>
-    <p>${esc(s.takeaway)}</p><p class="form-result" id="handbookCompleteResult">Recording dummy completion…</p>
+    <p>${esc(s.takeaway)}</p>${s.reflection?`<p class="handbook-reflection"><strong>Take to supervision:</strong> ${esc(s.reflection)}</p>`:''}<p class="form-result" id="handbookCompleteResult">Recording dummy completion…</p>
     <p><button type="button" class="handbook-start" id="handbookAgain">Try again</button> <button type="button" class="handbook-secondary" id="handbookBack">All scenarios & handbook</button></p></article>`;
   $('#handbookAgain').onclick=()=>{handbookStep=0;handbookAnswers=[];renderScenario()};
   $('#handbookBack').onclick=()=>{handbookScenario=null;renderHandbook()};
@@ -354,7 +356,7 @@ function renderAll(){
   $('#homeCards').innerHTML=[
     card('Start here','Your role preview',role.text),
     card('Office','Office hours','Monday, Wednesday and Thursday, 9am–3pm. Call 020 8427 5720; leave a message outside those hours.'),
-    card('Always visible','Safeguarding','Policies and escalation route are one tap away in this portal.','<p><a href="#policies">Safeguarding →</a> · <a href="#worried">I’m worried simulator →</a></p>'),
+    card('Always visible','Safeguarding','Policies and escalation route are one tap away in this portal.','<p><a href="#policies">Safeguarding →</a> · <a href="#steady-support">Steady support practice →</a></p>'),
     card('Next session',data.sessions[0]?.title||'No sessions',data.sessions[0]?fmtDate(data.sessions[0].starts_at)+' · '+data.sessions[0].venue:'Sessions will appear here.')
   ].join('');
   $('#sessionCards').innerHTML=data.sessions.map(s=>card(s.kind+' · '+fmtDate(s.starts_at),s.title,`${s.detail} Venue: ${s.venue}. Lead: ${s.lead}. ${s.places}.`)).join('')||'<p>No sessions for this role yet.</p>';
@@ -465,11 +467,11 @@ document.querySelectorAll('.editor-toolbar button').forEach(b=>b.addEventListene
    Reorganisation only: same Worker/D1/R2/Workspace/handbook/poster backend. */
 const VIEWS=['today','team','calendar','learn','more'];
 const VIEW_META={today:['Today','What’s next and what needs you'],team:['Team','People, board, discussions and circles'],calendar:['Calendar','Sessions, swaps and availability'],learn:['Learn','Training, resources and safeguarding'],more:['More','Documents, tools, Workspace and contacts']};
-const SECTION_VIEW={home:'today',today:'today',team:'team',directory:'team',board:'team',discussions:'team',circles:'team',shoutouts:'team',polls:'team',calendar:'calendar',sessions:'calendar',availability:'calendar',learn:'learn',catalogue:'learn',resources:'learn',supervision:'learn',worried:'learn',policies:'learn',more:'more',documents:'more',poster:'more',workspace:'more',digest:'more',forms:'more',updates:'more',contacts:'more',audit:'more'};
-const SECTION_EL={directory:'team',sessions:'calendar'};
+const SECTION_VIEW={home:'today',today:'today',team:'team',directory:'team',board:'team',discussions:'team',circles:'team',shoutouts:'team',polls:'team',calendar:'calendar',sessions:'calendar',availability:'calendar',learn:'learn',catalogue:'learn',resources:'learn',supervision:'learn',worried:'learn','steady-support':'learn',policies:'learn',more:'more',documents:'more',poster:'more',workspace:'more',digest:'more',forms:'more',updates:'more',contacts:'more',audit:'more'};
+const SECTION_EL={directory:'team',sessions:'calendar','steady-support':'worried'};
 const VIEW_SECTIONS={team:[['directory','Directory','Dummy volunteer profiles and buddies'],['board','Board','Announcements, asks and notices'],['discussions','Discussions','Practice themes and shared learning'],['circles','Circles','Buddies, mentors and supervision circles'],['shoutouts','Thanks','Shoutouts and appreciation'],['polls','Polls','Quick team choices']],
 calendar:[['sessions','Sessions & swaps','Upcoming sessions and cover requests'],['availability','Availability','Days you could usually help']],
-learn:[['catalogue','Training','Courses and pathways'],['resources','Resources','Searchable guides and downloads'],['worried','I’m worried','Handbook simulator and escalation practice'],['supervision','Supervision','Reflective practice and circles'],['policies','Safeguarding','Policies and escalation route']],
+learn:[['catalogue','Training','Courses and pathways'],['resources','Resources','Searchable guides and downloads'],['worried','Steady support','Practice handbook and escalation guidance'],['supervision','Supervision','Reflective practice and circles'],['policies','Safeguarding','Policies and escalation route']],
 more:[['documents','Documents','Shared dummy documents'],['poster','QR poster','Flyer-style poster generator'],['workspace','Workspace','Dummy Google Workspace tools'],['digest','Digest','Calm weekly notifications preview'],['forms','Expenses & forms','Dummy forms and guides'],['updates','Updates','Portal and charity updates'],['contacts','Contacts','Contacts and escalation routes'],['audit','Audit','Admin preview and dummy submissions']]};
 let activeView='today',activeSection='today';
 function ensureRouteChrome(){
@@ -526,8 +528,9 @@ function showView(view,section){
   window.scrollTo({top:0,behavior:'auto'});
 }
 function routeFromHash(){
-  const id=(location.hash||'#today').slice(1);
-  showView(SECTION_VIEW[id]||'today',id);
+  const raw=(location.hash||'#today').slice(1);
+  const id=raw==='steady-support'?'worried':raw;
+  showView(SECTION_VIEW[raw]||SECTION_VIEW[id]||'today',id);
 }
 window.addEventListener('hashchange',()=>{if(!portal.hidden)routeFromHash()});
 /* Composers behind buttons: lists first, creation on demand */
@@ -574,7 +577,7 @@ function renderToday(){
   <article class="today-card"><p class="feed-meta">Latest discussion</p><h3>${esc(threads[0]?.title||'No discussions yet')}</h3>
   <p>${esc(threads[0]?.body||'')}</p><p><a href="#discussions">Join the discussion →</a></p></article>
   <article class="today-card"><p class="feed-meta">Training</p><h3>${courses.length} course${courses.length===1?'':'s'} in your pathway</h3>
-  <p>${esc(courses[0]?.title||'Training catalogue')}</p><p><a href="#catalogue">Training catalogue →</a> · <a href="#worried">Handbook simulator →</a></p></article>
+  <p>${esc(courses[0]?.title||'Training catalogue')}</p><p><a href="#catalogue">Training catalogue →</a> · <a href="#steady-support">Steady support practice →</a></p></article>
   <article class="today-card safeguarding-card"><p class="feed-meta">Always visible</p><h3>Safeguarding</h3>
   <p>Immediate danger: <a href="tel:999"><strong>999</strong></a>. Office Mon, Wed & Thu 9am–3pm, <a href="tel:02084275720">020 8427 5720</a>.</p>
   <p><a href="#policies">Policies & escalation →</a></p></article>`;
@@ -596,7 +599,7 @@ function searchIndex(){
   (data?.contacts||[]).forEach(c=>add('Contact',c.title,`${c.route} ${c.detail}`,'contacts'));
   (data?.workspace||[]).forEach(w=>add('Workspace',w.title,w.detail,'workspace'));
   add('Tool','QR poster generator','poster noticeboard venue language print','poster');
-  add('Tool','I’m worried — handbook simulator','safeguarding scenarios handbook escalation','worried');
+  add('Tool','Steady support — practice handbook','safeguarding scenarios handbook escalation worried guidance practice','worried');
   add('Tool','Availability','rota days interest','availability');
   return items;
 }

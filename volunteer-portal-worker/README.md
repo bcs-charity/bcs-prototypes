@@ -133,7 +133,7 @@ lazy-loaded only after sign-in so the gate stays light. Build:
 `npx esbuild frontend/portal-libs-entry.js --bundle --minify
 --format=iife --outfile=frontend/assets/portal-libs.js`.
 
-## Worried / handbook simulator — dummy training only
+## Steady support practice handbook — dummy training only
 
 Authenticated `GET /api/handbook?role=...` serves fictional scenarios and
 handbook chapters from `src/handbook.js`; `POST /api/handbook/complete`
