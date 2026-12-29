@@ -134,6 +134,21 @@ export default {
         swaps, comments, docs: forRole(docs, role), notifications: forRole(notifications, role), workspace: forRole(workspace, role) });
     }
 
+    if (path === "/api/poster" && req.method === "POST") {
+      let body; try { body = await req.json(); } catch { return json(req, { ok: false, error: "invalid json" }, 400); }
+      const action = ["generate", "print"].includes(body.action) ? body.action : "";
+      const language = ["en", "ro", "gu", "pa", "ta", "ur", "pl", "ar"].includes(body.language) ? body.language : "";
+      const size = ["A4", "A5"].includes(body.size) ? body.size : "";
+      const destination = clean(body.destination, 40);
+      const group = clean(body.group, 80);
+      const venue = clean(body.venue, 120);
+      if (!action || !language || !size || !destination) return json(req, { ok: false, error: "choose poster language, size and destination" }, 400);
+      const problem = boundaryProblem(venue + " " + group);
+      if (problem) return json(req, { ok: false, error: problem }, 422);
+      await audit(env, email, "poster." + action, [size, language, destination, group || "no-group", venue || "general"].join(" · "));
+      return json(req, { ok: true, dummyData: true, message: action === "print" ? "Poster print audit-logged (dummy prototype)." : "Poster generated and audit-logged (dummy prototype)." });
+    }
+
     if (path === "/api/community" && req.method === "POST") {
       let body; try { body = await req.json(); } catch { return json(req, { ok: false, error: "invalid json" }, 400); }
       const author = clean(pay.name || "Jon/Dave preview", 60) + " (preview)";

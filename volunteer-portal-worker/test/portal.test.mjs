@@ -32,6 +32,7 @@ async function mock(p){
     if(u.pathname==='/api/resources'){const q=u.searchParams.get('q')||'';const list=resources.filter(x=>(x.title+x.tags).toLowerCase().includes(q.toLowerCase()));
       return json({ok:true,count:list.length,resources:list});}
     if(u.pathname==='/api/workspace-bridge/health')return json({ok:true,configured:true,dummyData:true,service:'bcs-volunteer-workspace-bridge'});
+    if(u.pathname==='/api/poster')return json({ok:true,message:'Poster audit-logged (dummy prototype).'});
     if(u.pathname==='/api/community')return json({ok:true,id:9,message:'Posted to the dummy team board.'});
     if(u.pathname==='/api/availability')return json({ok:true,id:7,message:'Dummy availability saved in the prototype portal. No real rota has been changed.'});
     if(u.pathname==='/api/audit')return json({ok:true,audit:[{created_at:'2026-12-29T12:00:00Z',email:'jlscott.uk@gmail.com',action:'portal.view',detail:'role=admin'}],
@@ -79,6 +80,15 @@ async function mock(p){
     workspace:document.querySelectorAll('#workspaceCards .workspace-card').length,calendar:document.querySelectorAll('#monthCalendar .cal-cell.has').length,
     overflow:document.documentElement.scrollWidth-innerWidth})));
   await p.click('#bridgeCheck');await p.waitForTimeout(400);
+  await p.evaluate(()=>document.querySelector('#poster').scrollIntoView());await p.waitForTimeout(600);
+  await p.selectOption('select[name=group]','wealdstone');
+  await p.selectOption('select[name=language]','ur');
+  await p.check('input[name=size][value=A5]');await p.waitForTimeout(600);
+  console.log('poster',await p.evaluate(()=>({qr:!!document.querySelector('#posterQr svg'),sheet:document.querySelector('#posterSheet').className,boundaryDir:document.querySelector('#posterBoundary').dir,url:document.querySelector('#posterUrl').textContent})));
+  await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++}});
+  await p.click('#posterGenerate');await p.waitForTimeout(300);
+  await p.click('#posterPrint');await p.waitForTimeout(300);
+  console.log('poster audit/print',await p.evaluate(()=>({result:document.querySelector('#posterResult').textContent,printed:window.__printed})),calls.filter(x=>x.includes('/api/poster')));
   console.log('bridge check',await p.locator('#bridgeOutput').innerText());
   console.log('api calls',calls);
   await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);

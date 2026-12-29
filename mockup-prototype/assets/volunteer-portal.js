@@ -25,6 +25,135 @@ async function verify(t){
   if(!ALLOWED.has(email))throw new Error('not approved');
   localStorage.setItem(TOKEN_KEY,t);return email;
 }
+/* QR poster generator — authenticated dummy prototype.
+   QR codes are generated locally in the browser (qrcode-generator,
+   MIT, lazy-loaded after sign-in); no QR service sees the URL.
+   Translated lines reuse the existing draft, native-unchecked
+   language strings. Generate/print are audit-logged via /api/poster. */
+const POSTER_LANGS=[['en','English'],['ro','Română'],['gu','ગુજરાતી'],['pa','ਪੰਜਾਬੀ'],['ta','தமிழ்'],['ur','اردو'],['pl','Polski'],['ar','العربية']];
+const POSTER_GROUPS=[
+ ['','No specific group'],
+ ['uxbridge','Uxbridge Footprints — Every Monday 10.30–11.30am',"St Margaret's Church, Windsor Street, Uxbridge UB8 1AB"],
+ ['hillingdon','Hillingdon — First Monday 10–11.30am','Dovetail Bereavement Support, Hillingdon Park Baptist Church, 25 Hercies Road, Hillingdon UB10 9LS'],
+ ['mill-hill-mon','Mill Hill — Second Monday 6.30–8pm','Hartley Hall (Green Room), Flower Lane, Mill Hill, London NW7 2JA'],
+ ['ickenham','Ickenham — Third Monday 2–3.30pm','St Giles Church Hall, 1 High Road, Ickenham UB10 8LE'],
+ ['northwood','Northwood — Third Tuesday 10am–12 noon','Holy Trinity Church Hall, Gateway Close, off Rickmansworth Road, Northwood HA6 2RP'],
+ ['wealdstone','Wealdstone — Every Thursday 10.30am–12 noon','Holy Trinity Church, High Street, Wealdstone HA3 5QX'],
+ ['mill-hill-fri','Mill Hill — Last Friday 1.30–3pm','Hartley Hall (Green Room), Flower Lane, Mill Hill, London NW7 2JA'],
+ ['mill-hill-men',"Mill Hill Men's Group — Last Friday 3.30–5pm",'Hartley Hall (Green Room), Flower Lane, Mill Hill, London NW7 2JA']];
+const POSTER_DESTS=[['home','Home / find my next step','index.html'],['groups','Drop-in groups','drop-in-support-groups.html'],['children','Children & young people','children-and-young-people.html'],['contact','Contact form','contact-us-1.html'],['languages','Information in your language','languages.html']];
+let posterBuilt=false,posterLibsPromise=null;
+function loadPosterLibs(){
+  if(posterLibsPromise)return posterLibsPromise;
+  const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)});
+  posterLibsPromise=Promise.all([load('assets/qrcode-generator.js?v=20261229-13'),load('assets/language-data.js?v=20261229-13')]);
+  return posterLibsPromise;
+}
+function posterState(){
+  const f=$('#posterForm');if(!f)return null;
+  const d=new FormData(f);
+  const group=POSTER_GROUPS.find(g=>g[0]===d.get('group'))||POSTER_GROUPS[0];
+  const dest=POSTER_DESTS.find(x=>x[0]===d.get('destination'))||POSTER_DESTS[0];
+  const venue=String(d.get('venue')||'').trim()||String(d.get('venuePreset')||'General noticeboard');
+  const lang=String(d.get('language')||'en'),size=String(d.get('size')||'A4');
+  const params=new URLSearchParams({lang,poster:venue.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'general'});
+  if(group[0])params.set('group',group[0]);
+  const url='https://bcs-charity.github.io/bcs-prototypes/mockup-prototype/'+dest[2]+'?'+params;
+  return {venue,group,dest,lang,size,url};
+}
+async function updatePoster(){
+  const st=posterState();if(!st)return;
+  const sheet=$('#posterSheet');if(!sheet)return;
+  sheet.className='poster-sheet size-'+st.size.toLowerCase();
+  const strings=(window.BCS_PROTOTYPE_LANG||{})[st.lang]||{};
+  const en=(window.BCS_PROTOTYPE_LANG||{}).en||{};
+  const t=k=>strings[k]||en[k]||'';
+  const rtl=['ur','ar'].includes(st.lang);
+  $('#posterStrapline').textContent=t('leaflet.strapline');
+  $('#posterStrapline').dir=rtl?'rtl':'ltr';
+  $('#posterVenue').textContent=st.group[0]?st.group[1]:st.venue;
+  $('#posterVenueDetail').textContent=st.group[0]?st.group[2]+' · Just turn up, no booking needed. Check before travelling on bank holidays.':'Free, confidential support in Harrow and Hillingdon — adults, children and young people.';
+  const boundary=$('#posterBoundary');
+  boundary.dir=rtl?'rtl':'ltr';
+  boundary.innerHTML='<strong>'+esc(t('shared.english_service'))+'</strong> '+esc(t('shared.personal_translation'))+' '+esc(t('shared.child_translator_no'))+(st.lang!=='en'?' <span class="poster-draft">'+esc(t('shared.draft'))+'</span>':'');
+  $('#posterLangName').textContent=(POSTER_LANGS.find(l=>l[0]===st.lang)||POSTER_LANGS[0])[1];
+  $('#posterUrl').textContent=st.url.replace('https://','');
+  $('#posterSizeLabel').textContent=st.size+' · '+st.dest[1];
+  const qrBox=$('#posterQr');
+  try{
+    await loadPosterLibs();
+    const qr=qrcode(0,'M');qr.addData(st.url);qr.make();
+    qrBox.innerHTML=qr.createSvgTag(6,2,'QR code to '+st.dest[1]+' in '+(POSTER_LANGS.find(l=>l[0]===st.lang)||[])[1],'Scan for Bereavement Care support');
+    const svg=qrBox.querySelector('svg');if(svg){svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('role','img')}
+  }catch{qrBox.innerHTML='<p class="poster-qr-fallback">QR could not load — use the web address below.</p>'}
+}
+async function posterAudit(action){
+  const st=posterState();const out=$('#posterResult');
+  out.textContent=action==='print'?'Logging print…':'Generating…';
+  const d=await api('/api/poster',{method:'POST',body:JSON.stringify({action,language:st.lang,size:st.size,destination:st.dest[0],group:st.group[0]?st.group[1]:'',venue:st.venue})});
+  out.textContent=d.message;
+  return d;
+}
+function renderPoster(){
+  const app=$('#posterApp');if(!app||posterBuilt)return;posterBuilt=true;
+  app.innerHTML=`
+  <div class="poster-layout">
+   <form id="posterForm" class="composer poster-controls">
+    <h3>Poster choices</h3>
+    <label>Venue preset<select name="venuePreset">${['General noticeboard','GP surgery','Library','School','Faith venue','Funeral director','Community centre'].map(v=>`<option>${v}</option>`).join('')}</select></label>
+    <label>Venue name (optional)<input name="venue" maxlength="120" placeholder="e.g. Harrow Library noticeboard"></label>
+    <label>Drop-in group<select name="group">${POSTER_GROUPS.map(g=>`<option value="${g[0]}">${esc(g[1])}</option>`).join('')}</select></label>
+    <label>Poster language<select name="language">${POSTER_LANGS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></label>
+    <label>QR destination<select name="destination">${POSTER_DESTS.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('')}</select></label>
+    <fieldset class="poster-size"><legend>Print size</legend>
+      <label><input type="radio" name="size" value="A4" checked> A4</label>
+      <label><input type="radio" name="size" value="A5"> A5</label>
+    </fieldset>
+    <p class="section-intro">QR is generated on this device. No client or personal details on posters. Group contact numbers are deliberately not printed — the main charity number is.</p>
+    <div class="poster-actions">
+      <button type="button" class="btn" id="posterGenerate">Generate poster</button>
+      <button type="button" class="btn btn-main" id="posterPrint">Print poster</button>
+      <button type="button" class="btn outline" id="posterCopy">Copy QR link</button>
+    </div>
+    <p class="form-result" id="posterResult" role="status" aria-live="polite"></p>
+   </form>
+   <div class="poster-preview-wrap">
+    <p class="feed-meta" id="posterSizeLabel">A4 · Home / find my next step</p>
+    <article id="posterSheet" class="poster-sheet size-a4" aria-label="Poster preview">
+      <div class="poster-wave poster-wave-top" aria-hidden="true"><svg viewBox="0 0 600 70" preserveAspectRatio="none"><path d="M0 45 C120 5 240 75 360 40 C470 8 540 45 600 25 L600 0 L0 0 Z" fill="#174c3a"/><path d="M0 58 C140 18 260 82 390 48 C490 22 550 52 600 38" fill="none" stroke="#d9a441" stroke-width="5"/></svg></div>
+      <header class="poster-head">
+        <img class="poster-logo" src="../improved-react/bcs-live-logo.png" alt="Bereavement Care and Support">
+        <span class="poster-charity">Registered charity no. 1157002</span>
+      </header>
+      <h3 class="poster-title">You do not have to<br>carry this alone.</h3>
+      <p class="poster-strapline" id="posterStrapline">Free, confidential bereavement support in Harrow and Hillingdon</p>
+      <div class="poster-hero"><img src="../improved-react/assets/img/original-hands-heart-800.webp" alt="Hands holding a small heart against a golden sunset">
+        <svg class="poster-hero-wave" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 C120 0 240 60 360 32 C470 6 540 38 600 20 L600 60 L0 60 Z" fill="#fffaf0"/></svg>
+      </div>
+      <div class="poster-venue-card"><strong id="posterVenue">General noticeboard</strong><span id="posterVenueDetail"></span></div>
+      <div class="poster-qr-row">
+        <div class="poster-qr" id="posterQr" aria-live="polite">Loading QR…</div>
+        <div class="poster-scan"><strong>Scan for support</strong><span id="posterLangName">English</span><small>English · Română · ગુજરાતી · ਪੰਜਾਬੀ · தமிழ் · اردو · Polski · العربية</small><code id="posterUrl"></code></div>
+      </div>
+      <p class="poster-boundary" id="posterBoundary"></p>
+      <footer class="poster-foot">
+        <strong>020 8427 5720</strong><span>Mon, Wed &amp; Thu · 9am–3pm</span>
+        <small>The Lodge, 64 Pinner Road, Harrow HA1 4HZ · admin@bereavementcareandsupport.co.uk</small>
+        <small>Not a crisis service. Samaritans 116 123, free, 24 hours. · Prototype poster — dummy, Dave to check before real use.</small>
+      </footer>
+      <div class="poster-wave poster-wave-bottom" aria-hidden="true"><svg viewBox="0 0 600 70" preserveAspectRatio="none"><path d="M0 25 C120 65 240 0 360 32 C470 60 540 25 600 45 L600 70 L0 70 Z" fill="#174c3a"/><path d="M0 14 C140 52 260 0 390 24 C490 46 550 18 600 32" fill="none" stroke="#d9a441" stroke-width="5"/></svg></div>
+    </article>
+   </div>
+  </div>`;
+  const form=$('#posterForm');
+  form.addEventListener('input',()=>updatePoster());
+  form.addEventListener('change',()=>updatePoster());
+  $('#posterGenerate').addEventListener('click',async()=>{try{await updatePoster();await posterAudit('generate')}catch{$('#posterResult').textContent='Poster could not be audit-logged. Sign in again and retry.'}});
+  $('#posterPrint').addEventListener('click',async()=>{try{await updatePoster();await posterAudit('print');window.print()}catch{$('#posterResult').textContent='Print was not audit-logged, so printing has not started. Sign in again and retry.'}});
+  $('#posterCopy').addEventListener('click',async()=>{const st=posterState();try{await navigator.clipboard.writeText(st.url);$('#posterResult').textContent='QR link copied.'}catch{$('#posterResult').textContent=st.url}});
+  updatePoster();
+}
+
 async function load(){
   const role=$('#roleSelect').value;
   data=await api('/api/portal?role='+encodeURIComponent(role));
@@ -221,6 +350,7 @@ function renderAll(){
   if(!data)return;
   const role=roles[data.role]||roles.listener;
   $('#roleIntro').innerHTML=`<h2>${esc(role.title)}</h2><p>${esc(role.text)}</p><p><strong>First things:</strong> ${esc(role.focus.join(' · '))}</p><p><span class="badge">Dummy data</span> Served from the authenticated portal service after Google verification. No real personal or client data.</p>`;
+  renderPoster();
   $('#homeCards').innerHTML=[
     card('Start here','Your role preview',role.text),
     card('Office','Office hours','Monday, Wednesday and Thursday, 9am–3pm. Call 020 8427 5720; leave a message outside those hours.'),

@@ -54,3 +54,10 @@ training section: role-filtered fictional scenarios, searchable handbook
 chapters, say/avoid wording, prior-art sources and Dave/trustee checks.
 Scenario content is fetched only after Google verification from the portal
 Worker; completion audit-logs counts only, never free text or real cases.
+
+## QR poster generator (29 Dec 2026)
+
+Volunteers portal only, authenticated and dummy: flyer-wave poster
+with venue/group/language/destination, A4/A5 print, local QR
+generation, audit-logged generate/print. See
+`volunteer-portal-worker/README.md`.

@@ -144,3 +144,15 @@ NSPCC, Samaritans, Cruse and Child Bereavement UK prior art. Dave/trustees
 must confirm designated lead/deputy, Harrow/Hillingdon routes, records,
 lone-working, language fallback and suicide/self-harm protocol before real
 volunteer use.
+
+## QR poster generator (29 Dec 2026)
+
+Authenticated dummy poster generator in the portal: flyer-wave
+cream/green/gold design, cleaned logo, golden heart-hands image,
+venue/group/language/destination choices, A4/A5 print. QR codes are
+generated locally in the browser with qrcode-generator (MIT,
+lazy-loaded after sign-in); no external QR service. Translated lines
+reuse existing draft, native-unchecked language strings and keep the
+English-support/no-translators/bilingual-adult boundary. Generate
+and print actions POST to authenticated `/api/poster` and are
+audit-logged. Dave checks wording/venues/translations before real use.
