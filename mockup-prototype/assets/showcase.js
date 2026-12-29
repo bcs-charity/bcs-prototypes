@@ -178,4 +178,113 @@
   });
   renderPrefs();
 
+
+  // Guided next step: real 3-tap flow. Fixed rules, no AI chat/tracking.
+  // Answers are not sent. Saving is explicit and device-only.
+  (() => {
+    const openers = $$('[data-guided-open]');
+    if (!openers.length) return;
+    const labels = {
+      relationship:{partner:'My partner',parent:'My parent',child:'A child or young person',sibling:'Sibling, friend or someone close',supporting:'I am supporting someone',unsure:'Not sure / prefer not to say'},
+      timing:{recent:'Recent',months:'Months ago',year:'A year or more ago',anniversary:'Anniversary or Christmas',sudden:'Sudden or traumatic',unsure:'Prefer not to say'},
+      need:{talk:'Talk to a person',group:'Meet others in a group',listen:'Listen or read quietly',form:'Send a message',child:'Help a child',urgent:'I need urgent help now'}
+    };
+    const steps = [
+      {key:'relationship',title:'Who has died, or who is this for?',help:'Choose the closest fit. You can change it later.',options:[
+        ['partner','My partner','Spouse, partner or the person I shared life with'],
+        ['parent','My parent','Mum, dad or a parent figure'],
+        ['child','A child or young person','I am looking for support for them'],
+        ['sibling','Sibling, friend or someone close','Your grief matters too'],
+        ['supporting','I am supporting someone','A family member, friend, pupil or colleague'],
+        ['unsure','Not sure / prefer not to say','Start gently, without labels']]},
+      {key:'timing',title:'When did it happen?',help:'Timing changes what may feel possible. There is no time limit on support.',options:[
+        ['recent','Recent','Days or weeks ago'],
+        ['months','Months ago','Other people may expect life to feel normal again'],
+        ['year','A year or more ago','Grief can still arrive sharply'],
+        ['anniversary','Anniversary or Christmas','A date is making absence feel raw'],
+        ['sudden','Sudden or traumatic','Shock or unanswered questions'],
+        ['unsure','Prefer not to say','Skip the detail']]},
+      {key:'need',title:'What feels possible now?',help:'Pick one. Your next step will be personalised from all three answers.',options:[
+        ['talk','Talk to a person','Phone or callback from the office'],
+        ['group','Meet others in a group','Friendly drop-in, no appointment'],
+        ['listen','Listen or read quietly','Audio and transcripts first'],
+        ['form','Send a message','Write in your own time, safely'],
+        ['child','Help a child','Referral and children’s support'],
+        ['urgent','I need urgent help now','Immediate danger or crisis routes']]}
+    ];
+    const langNames={en:'English',ro:'Română',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',ta:'தமிழ்',ur:'اردو',pl:'Polski',ar:'العربية'};
+    const currentLang=()=>{const q=new URLSearchParams(location.search).get('lang');let saved=null;try{saved=localStorage.getItem('bcs-language')}catch(e){}return langNames[q]?q:(langNames[saved]?saved:'en')};
+    const officeOpen=()=>{try{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'numeric',hour12:false}).formatToParts(new Date());const day=parts.find(p=>p.type==='weekday').value;const hour=Number(parts.find(p=>p.type==='hour').value);return ['Mon','Wed','Thu'].includes(day)&&hour>=9&&hour<15}catch(e){return false}};
+    const timingLine={recent:'In the first days and weeks, one calm step is enough — you do not have to decide everything now.',months:'Months later can feel lonely when other people expect you to be “back to normal”. Grief does not follow that timetable.',year:'A year or more later still counts. Our support has no time limit.',anniversary:'Anniversaries, birthdays and Christmas can make absence feel newly raw; planning one gentle step can help.',sudden:'After a sudden or traumatic death, shock and unanswered questions are common. You can go at your pace.',unsure:'You do not need to explain everything to deserve support.'};
+    const relationshipLine={partner:'Losing a partner can mean losing the person you would normally turn to, alongside practical change.',parent:'Grief for a parent can hold love, relief, anger, guilt or unfinished conversations — all of it can belong.',child:'Children aged 5–17 and young people aged 18–25 can be supported at home, online or in school.',sibling:'When a sibling, friend or someone close dies, your grief matters even if others focus elsewhere.',supporting:'Supporting someone well often means listening without fixing and remembering the hard dates.',unsure:'You do not need the right words before asking for help.'};
+    let state={},step=0,lastOpener=null;
+    const dialog=document.createElement('dialog');dialog.className='guided-dialog';dialog.setAttribute('aria-labelledby','guided-title');
+    dialog.innerHTML=`<div class="guided-shell"><div class="guided-head"><div><p class="eyebrow">Find my next step</p><h2 id="guided-title" tabindex="-1">Three gentle taps</h2><p>Fixed, transparent rules. No AI chat, no account, no tracking.</p></div><button class="guided-close" type="button" data-guided-close aria-label="Close guided help">×</button></div><div class="guided-body" data-guided-body aria-live="polite"></div></div>`;
+    document.body.appendChild(dialog);
+    const body=$('[data-guided-body]',dialog);
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const summary=()=>Object.keys(labels).filter(k=>state[k]).map(k=>`<button type="button" data-guided-edit="${k}" aria-label="Change ${k}: ${esc(labels[k][state[k]])}">${esc(labels[k][state[k]])} ✎</button>`).join('');
+    function resultData(){
+      const lang=currentLang(),open=officeOpen();
+      const form=`contact-us-1.html?lang=${lang}`,childForm=`children-and-young-people.html?lang=${lang}#referral-form`;
+      const langNote=lang==='en'?'':'<p><strong>Language:</strong> translated information and the form can open in '+esc(langNames[lang])+'. Our human support is in English and we do not provide translators; please ask a bilingual adult you trust to help if needed.</p>';
+      if(state.need==='urgent')return{kicker:'Urgent help now',title:'Please use a crisis route now',body:'Bereavement Care is not a crisis service. If someone is in immediate danger, call 999. Samaritans are free and confidential 24 hours; Childline is for children and young people.',next:'<strong>Do this now:</strong> call 999 for immediate danger, Samaritans on 116 123, or Childline on 0800 1111.',actions:[['Call 999','tel:999','guided-primary'],['Samaritans 116 123','tel:116123','guided-secondary'],['Childline 0800 1111','tel:08001111','guided-secondary']],urgent:true};
+      if(state.relationship==='child'||state.need==='child')return{kicker:'Your next step',title:'Refer a child or young person',body:relationshipLine.child+' '+timingLine[state.timing],next:'<strong>Next:</strong> a parent, guardian, school or professional with permission can use the referral form. It asks about safe contact and language used — never “preferred language”.'+langNote,actions:[['Open child referral form',childForm,'guided-primary'],['Call the office','tel:02084275720','guided-secondary'],['Listen: supporting children','listen.html#supporting-children','guided-secondary']]};
+      if(state.need==='group'){
+        const s=groups.map(g=>nextSession(g)).filter(Boolean).sort((a,b)=>a.date-b.date)[0];
+        return{kicker:'Your next step',title:'Come to the next drop-in group',body:relationshipLine[state.relationship]+' '+timingLine[state.timing],next:s?`<strong>Nearest session:</strong> ${esc(s.name)} — ${fmt(s.date)}, ${timeFmt(s.date)}–${timeFmt(s.endDate)}<br>${esc(s.venue)}<br>No appointment needed. Please check before travelling on bank holidays and over Christmas.`:'<strong>Next:</strong> see all group sessions and venues.',actions:[['See groups and map','drop-in-support-groups.html#next-sessions','guided-primary'],['Talk to us first',form,'guided-secondary'],['Listen first','listen.html','guided-secondary']]};
+      }
+      if(state.need==='listen'){
+        const audio=state.timing==='anniversary'?['Getting through Christmas','listen.html#getting-through-christmas']:state.relationship==='supporting'?['Supporting children','listen.html#supporting-children']:state.timing==='recent'?['What happens when you call','listen.html#what-happens-when-you-call']:['A gentle introduction','listen.html#introduction'];
+        return{kicker:'Your next step',title:'Listen first, in private',body:relationshipLine[state.relationship]+' '+timingLine[state.timing],next:`<strong>Start with:</strong> “${audio[0]}” — short audio with a transcript, and no pressure to contact us afterwards.`,actions:[['Play: '+audio[0],audio[1],'guided-primary'],['Open Listen library','listen.html','guided-secondary'],['Send a message instead',form,'guided-secondary']]};
+      }
+      if(state.need==='form')return{kicker:'Your next step',title:'Send a message in your own time',body:relationshipLine[state.relationship]+' '+timingLine[state.timing],next:'<strong>Next:</strong> the contact form lets you choose safest contact, safe times and voicemail safety. We usually reply within two working days (office Monday, Wednesday and Thursday, 9am–3pm).'+langNote,actions:[['Open contact form',form,'guided-primary'],['Call instead','tel:02084275720','guided-secondary'],['Find a group','drop-in-support-groups.html#next-sessions','guided-secondary']]};
+      if(state.relationship==='supporting')return{kicker:'Your next step',title:'Talk it through, or use practical resources',body:relationshipLine.supporting+' '+timingLine[state.timing],next:open?'<strong>The office is open now</strong> (Monday, Wednesday and Thursday, 9am–3pm). Call 020 8427 5720, or send a message if writing feels easier.':'<strong>The office is closed just now.</strong> Send a message and we will usually reply within two working days, or browse resources meanwhile.',actions:[['Call 020 8427 5720','tel:02084275720','guided-primary'],['Send a message',form,'guided-secondary'],['Resources for supporters','resources.html','guided-secondary']]};
+      return{kicker:'Your next step',title:open?'Talk to a person today':'Request a callback',body:relationshipLine[state.relationship]+' '+timingLine[state.timing],next:open?'<strong>The office is open now</strong> (Monday, Wednesday and Thursday, 9am–3pm). Call 020 8427 5720 for free, confidential support with no time limit.':'<strong>The office is closed just now.</strong> Call and leave a message, or send the form — we usually reply within two working days (office Monday, Wednesday and Thursday, 9am–3pm).'+langNote,actions:[['Call 020 8427 5720','tel:02084275720','guided-primary'],['Send a message',form,'guided-secondary'],['Hear what happens when you call','listen.html#what-happens-when-you-call','guided-secondary']]};
+    }
+    function render(){
+      if(step<3){
+        const s=steps[step];
+        body.innerHTML=`<div class="guided-progress"><span>Tap ${step+1} of 3</span><span class="guided-track" aria-hidden="true"><i style="width:${(step+1)/3*100}%"></i></span></div>${summary()?`<div class="guided-summary" aria-label="Your choices so far">${summary()}</div>`:''}<h3 class="guided-question" tabindex="-1">${s.title}</h3><p class="guided-help">${s.help}</p><div class="guided-options">${s.options.map(([v,t,d])=>`<button class="guided-option ${v==='urgent'?'urgent':''}" type="button" data-guided-value="${v}" aria-pressed="${state[s.key]===v}"><strong>${t}</strong><small>${d}</small></button>`).join('')}</div><div class="guided-nav">${step?'<button class="guided-back" type="button" data-guided-back>← Back</button>':'<span></span>'}<button class="guided-skip" type="button" data-guided-skip>Prefer not to say</button></div><p class="guided-privacy">Your answers stay in this page unless you choose “Save on this device” at the end. Nothing is sent or tracked.</p>`;
+        $('.guided-question',body)?.focus({preventScroll:true});
+      }else{
+        const r=resultData();
+        body.innerHTML=`<div class="guided-progress"><span>Your personalised next step</span><span class="guided-track" aria-hidden="true"><i style="width:100%"></i></span></div><div class="guided-summary" aria-label="Your choices">${summary()}</div><section class="guided-result"><p class="kicker">${r.kicker}</p><h3 tabindex="-1">${r.title}</h3><p>${r.body}</p><div class="${r.urgent?'guided-urgent-note':'guided-next'}">${r.next}</div><div class="guided-actions">${r.actions.map(([t,h,c])=>`<a class="${c}" href="${h}">${t} →</a>`).join('')}<button class="guided-save" type="button" data-guided-save>Save on this device</button></div><p class="guided-privacy" data-guided-save-note>Device-only if you save: no account, no analytics profile, no advertising tracking. You can change answers above or clear the saved step on the homepage.</p></section><div class="guided-nav"><button class="guided-back" type="button" data-guided-back>← Change last answer</button><button class="guided-skip" type="button" data-guided-restart>Start again</button></div>`;
+        $('.guided-result h3',body)?.focus({preventScroll:true});
+      }
+      $$('[data-guided-value]',body).forEach(b=>b.addEventListener('click',()=>{state[steps[step].key]=b.dataset.guidedValue;step++;render()}));
+      $('[data-guided-back]',body)?.addEventListener('click',()=>{step=Math.max(0,step-1);render()});
+      $('[data-guided-skip]',body)?.addEventListener('click',()=>{state[steps[step].key]='unsure';step++;render()});
+      $('[data-guided-restart]',body)?.addEventListener('click',()=>{state={};step=0;render()});
+      $$('[data-guided-edit]',body).forEach(b=>b.addEventListener('click',()=>{step=steps.findIndex(s=>s.key===b.dataset.guidedEdit);render()}));
+      $('[data-guided-save]',body)?.addEventListener('click',()=>{
+        const r=resultData();const primary=r.actions[0];
+        try{localStorage.setItem('bcs-guided-next-step',JSON.stringify({state,title:r.title,label:primary[0],href:primary[1],savedAt:new Date().toISOString()}))}catch(e){}
+        const note=$('[data-guided-save-note]',body);if(note)note.textContent='Saved on this device only. It will appear under the homepage hero so you can resume, change or clear it.';
+        renderResume();
+      });
+    }
+    function renderResume(){
+      const box=$('[data-guided-resume]');if(!box)return;
+      let saved=null;try{saved=JSON.parse(localStorage.getItem('bcs-guided-next-step')||'null')}catch(e){}
+      if(!saved){box.innerHTML='';return}
+      box.innerHTML=`<div class="guided-resume"><span><strong>Saved next step:</strong> ${esc(saved.title)}</span><a href="${esc(saved.href)}">${esc(saved.label)} →</a><button type="button" data-guided-open>Change</button><button type="button" data-guided-clear>Clear</button></div>`;
+      $('[data-guided-open]',box)?.addEventListener('click',e=>open(e.currentTarget));
+      $('[data-guided-clear]',box)?.addEventListener('click',()=>{try{localStorage.removeItem('bcs-guided-next-step')}catch(e){}renderResume()});
+    }
+    function open(opener){
+      lastOpener=opener||document.activeElement;
+      let saved=null;try{saved=JSON.parse(localStorage.getItem('bcs-guided-next-step')||'null')}catch(e){}
+      if(saved?.state&&!Object.keys(state).length){state={...saved.state};step=3}else if(step>3){step=0}
+      render();
+      if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal()}else{dialog.setAttribute('open','')}
+      $('#guided-title',dialog)?.focus({preventScroll:true});
+    }
+    openers.forEach(el=>el.addEventListener('click',e=>{e.preventDefault();open(el)}));
+    $('[data-guided-close]',dialog)?.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+    dialog.addEventListener('close',()=>lastOpener?.focus?.({preventScroll:true}));
+    renderResume();
+  })();
+
 })();
