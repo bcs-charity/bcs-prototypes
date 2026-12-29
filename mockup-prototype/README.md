@@ -8,6 +8,10 @@ Regenerate from a fresh `bcs-charity/bcs-prototypes` checkout:
 BCS_REPO_ROOT=/path/to/bcs-prototypes python3 mockup-prototype/tools/sync-from-twin.py
 ```
 
-The generator preserves `mockup-prototype/assets/style.css` and `app.js`, writes core pages, deliberate alias redirects for legacy/missing twin routes, generated search index, and draft Listen transcript pages when the Whisper transcript pack is present locally. Prototype forms post to the charity Apps Script endpoint; translated forms link to the improved twin routes with `?lang=`. Admin/CMS is a Dave-only link to `../improved-react/admin.html`.
+The generator preserves `mockup-prototype/assets/style.css` and `app.js`, writes core pages, deliberate alias redirects for legacy/missing twin routes, generated search index, and Listen transcript pages when the Whisper transcript pack is present locally. Prototype forms post to the charity Apps Script endpoint; translated forms link to the improved twin routes with `?lang=`. Admin/CMS is a Dave-only link to `../improved-react/admin.html`.
 
 Do not remove noindex or treat this as live. Dave approval is required before any design port into the improved twin or migration.
+
+## Checking needed — 29 Dec 2026
+
+Children/young-people scope was aligned to the specialist wording: children aged 5 to 17 and young people aged 18 to 25. Office hours remain Monday, Wednesday and Thursday, 9am to 3pm. Listen transcripts were cleaned against public/live information, use generic Question/Answer labels, and are linked beside Listen audio. Dave checking is still needed for final transcript wording and service-scope facts; he can change them later.

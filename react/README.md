@@ -42,3 +42,7 @@ Safeguarding, crisis, consent and privacy blocks/fields are locked in the editor
 ## Future production path
 
 Keep Dave's editing simple: named accounts, roles (Dave/admin publish; office/trustee propose), server-side draft/preview/publish with version history and undo, media library with required alt text, scheduled expiry/review dates, and a publish broker that commits structured content to the charity repo. Real form responses must remain in charity-owned restricted systems, never in this CMS or Jon's accounts.
+
+## Checking needed — 29 Dec 2026
+
+Children/young-people scope was aligned to the specialist wording: children aged 5 to 17 and young people aged 18 to 25. Office hours remain Monday, Wednesday and Thursday, 9am to 3pm. Listen transcripts were cleaned against public/live information, use generic Question/Answer labels, and are linked beside Listen audio. Dave checking is still needed for final transcript wording and service-scope facts; he can change them later.

@@ -77,7 +77,7 @@ def polish(blocks,current):
  for e in ['🔊','📞','🏠','❤️','♥']:
   blocks=blocks.replace(e,f'<span aria-hidden="true">{e}</span>')
  def tr(m):
-  name=m.group(1); return m.group(0)+f' <a class="transcript-link" href="transcripts/{name}.html">Read draft transcript</a>'
+  name=m.group(1); return m.group(0)+f' <a class="transcript-link" href="transcripts/{name}.html">Read transcript</a>'
  blocks=re.sub(r'<a[^>]+href="\.\./improved-react/assets/audio/([a-z0-9-]+)\.mp3"[^>]*>.*?</a>',tr,blocks,flags=re.S|re.I)
  # lazy images + dedupe repeated content images on a page (keep first)
  seen=set()
@@ -123,7 +123,7 @@ home='''<section class="hero"><div class="hero-copy"><p class="pill" id="officeP
 <a class="path-card" href="how-we-can-help-you.html"><img src="../improved-react/assets/img/original-listening-800.webp" alt="A calm listening space"><span><strong>For adults</strong><small>One-to-one support and practical help at your pace.</small><em>Explore support →</em></span></a>
 <a class="path-card" href="children-and-young-people.html"><img src="../improved-react/assets/img/children-service-indian-boy-800.webp" alt="A child in a calm support setting"><span><strong>For children and young people</strong><small>Gentle, specialist help to understand and cope with loss.</small><em>Children’s support →</em></span></a>
 <a class="path-card" href="drop-in-support-groups.html"><img src="../improved-react/assets/img/possible-group-800.webp" alt="People sitting together in a support group, not touching"><span><strong>Groups near you</strong><small>Friendly peer groups across Harrow and Hillingdon.</small><em>Find a group →</em></span></a></div></section>
-<section class="section split"><div class="listen"><p class="eyebrow"><span aria-hidden="true">🔊</span> Listen</p><h2>A gentle introduction</h2><p>Hear what support feels like, in a few minutes.</p><audio controls preload="none" src="../improved-react/assets/audio/introduction.mp3"></audio><p><a class="transcript-link" href="transcripts/introduction.html">Read draft transcript</a></p></div><div class="safe-card"><h2>Contact us in the way that feels safest</h2><p>Phone, email or form — there is no pressure to share everything at once.</p><a class="btn outline" href="contact-us-1.html">Contact us →</a></div></section>
+<section class="section split"><div class="listen"><p class="eyebrow"><span aria-hidden="true">🔊</span> Listen</p><h2>A gentle introduction</h2><p>Hear what support feels like, in a few minutes.</p><audio controls preload="none" src="../improved-react/assets/audio/introduction.mp3"></audio><p><a class="transcript-link" href="transcripts/introduction.html">Read transcript</a></p></div><div class="safe-card"><h2>Contact us in the way that feels safest</h2><p>Phone, email or form — there is no pressure to share everything at once.</p><a class="btn outline" href="contact-us-1.html">Contact us →</a></div></section>
 <section class="trust"><span>Since 1981</span><span>♥ Free</span><span>Confidential</span><span>∞ No time limit</span><span>Charity no. 1157002</span></section>'''
 os.makedirs(os.path.join(OUT,'assets'),exist_ok=True)
 open(os.path.join(OUT,'index.html'),'w').write(shell('Bereavement Care | Free Support in Harrow & Hillingdon','Free, confidential bereavement support in Harrow and Hillingdon.','index.html',home))
@@ -152,7 +152,7 @@ for a,t in aliases.items():
  if a not in files and a.endswith('.html'):
   open(os.path.join(OUT,a),'w').write(f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url={t}"><title>Redirect</title><a href="{t}">Continue</a>')
 for t in ['introduction','what-to-expect','supporting-children','what-happens-when-you-call','getting-through-christmas','you-dont-have-to-grieve-alone']:
- search.append({'title':t.replace('-',' ').title()+' transcript (draft)','url':f'transcripts/{t}.html','desc':'Draft transcript of Listen audio, awaiting approval.','text':'listen audio transcript '+t.replace('-',' ')})
+ search.append({'title':t.replace('-',' ').title()+' transcript','url':f'transcripts/{t}.html','desc':'Draft transcript of Listen audio, awaiting approval.','text':'listen audio transcript '+t.replace('-',' ')})
 search.append({'title':'Remembered podcasts and films','url':'video-library-1.html','desc':'Podcasts, films and Listen audio.','text':'remembered podcasts listen audio films video'})
 search.append({'title':'Languages and translated forms','url':'languages.html','desc':'Translated information; support is in English.','text':'romanian gujarati punjabi tamil urdu polish arabic translated forms'})
 open(os.path.join(OUT,'assets/search-index.json'),'w').write(json.dumps(search,ensure_ascii=False))
@@ -169,7 +169,7 @@ for f in sorted(glob.glob(os.path.join(tsrc,'*.md'))):
   if not line or line.startswith('Audio:'): continue
   paras.append(f'<p>{esc(line)}</p>')
  body=f'<section class="page-hero"><div><p class="breadcrumb"><a href="../index.html">Home</a> › <a href="../video-library-1.html">Listen</a> › Transcript</p><h1>{esc(title)}</h1><p><strong>Draft machine transcript, cleaned and awaiting Dave approval.</strong> Please listen to the audio for the authoritative version.</p><div class="hero-actions"><a class="btn btn-main" href="../improved-react/assets/audio/{name}.mp3">Listen to audio</a><a class="btn outline" href="../video-library-1.html">Podcasts and films</a></div></div></section><div class="page-layout"><article class="content" id="main-content">{"".join(paras)}</article><aside class="side"><div class="side-card"><h2>Need support?</h2><p>Free and confidential, with no time limit.</p><a class="btn btn-main" href="../contact-us-1.html">Talk to us</a><a class="btn outline" href="tel:02084275720">Call 020 8427 5720</a></div></aside></div>'
- page=shell(title,'Draft transcript of Listen audio.',f'transcripts/{name}.html',body)
+ page=shell(title,'Transcript of Listen audio.',f'transcripts/{name}.html',body)
  # fix relative asset/nav paths for subdirectory
  page=page.replace('href="assets/','href="../assets/').replace('src="assets/','src="../assets/').replace('href="../improved-react/','href="../../improved-react/').replace('src="../improved-react/','src="../../improved-react/')
  for fn in list(files)+list(aliases):

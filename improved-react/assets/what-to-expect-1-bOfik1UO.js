@@ -31,7 +31,7 @@ var e=`what-to-expect-1`,t=`what-to-expect-1.html`,n=`What to Expect | Bereaveme
 </div>
 <div class="bcs-wiz-outcome" data-wiz-outcome="grieving-child">
 <h3 tabindex="-1">Help for a child or young person</h3>
-<p>Our specially trained Children’s Visitors support children and young people aged 5–18, often at school or at home, with all the right safety checks in place.</p>
+<p>Our specially trained Children’s Visitors support children aged 5 to 17 and young people aged 18 to 25, often at school or at home, with all the right safety checks in place.</p>
 <p><a class="bcs-wiz-cta" href="children-and-young-people.html">Children &amp; Young People</a> <a href="childrens-visitors-1.html">About Children’s Visitors</a></p>
 <p>To talk it through first, call <a href="tel:02084275720">020 8427 5720</a>, Monday, Wednesday and Thursday, 9am to 3pm.</p>
 </div>
@@ -49,7 +49,7 @@ var e=`what-to-expect-1`,t=`what-to-expect-1.html`,n=`What to Expect | Bereaveme
 </div>
 <div class="bcs-wiz-outcome" data-wiz-outcome="supporting-child">
 <h3 tabindex="-1">Help for a bereaved child or young person</h3>
-<p>Our Children’s Visiting Group supports children and young people aged 5–18, often at school or at home. A parent or carer’s permission is always needed first.</p>
+<p>Our Children’s Visiting Group supports children aged 5 to 17 and young people aged 18 to 25, often at school or at home. A parent or carer’s permission is always needed first.</p>
 <p><a class="bcs-wiz-cta" href="children-and-young-people.html">Children &amp; Young People</a> <a href="childrens-visitors-1.html">About Children’s Visitors</a></p>
 <p>To talk it through, call <a href="tel:02084275720">020 8427 5720</a>, Monday, Wednesday and Thursday, 9am to 3pm.</p>
 </div>
@@ -67,7 +67,7 @@ var e=`what-to-expect-1`,t=`what-to-expect-1.html`,n=`What to Expect | Bereaveme
 </div>
 <div class="bcs-wiz-outcome" data-wiz-outcome="professional-child">
 <h3 tabindex="-1">Support for children in your setting</h3>
-<p>Our Children’s Visitors work with bereaved children and young people aged 5–18, often in school, always with parent or carer permission and full safety checks.</p>
+<p>Our Children’s Visitors work with bereaved children aged 5 to 17 and young people aged 18 to 25, often in school, always with parent or carer permission and full safety checks.</p>
 <p><a class="bcs-wiz-cta" href="children-and-young-people.html">Children &amp; Young People</a> <a href="childrens-visitors-1.html">About Children’s Visitors</a> <a href="https://www.childbereavementuk.org/managing-bereavement-a-guide-for-primary-schools" target="_blank" rel="noopener noreferrer" data-external="true">Free guide for schools from Child Bereavement UK<span class="sr-only"> (opens in a new tab)</span></a></p>
 <p>Office: <a href="tel:02084275720">020 8427 5720</a>, Monday, Wednesday and Thursday, 9am to 3pm.</p>
 </div>
