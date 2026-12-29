@@ -37,3 +37,17 @@
 .pf-ref{font-size:1.15rem}
 [dir=rtl] .pf-field input,[dir=rtl] .pf-field textarea,[dir=rtl] .pf-field select{text-align:right}
 [dir=rtl] .pf-field input[dir=ltr]{text-align:left}
+
+/* Speech-to-text dictation */
+.pf-speech{margin:.55rem 0 0}
+.pf-speech-btn{min-height:52px;padding:.75rem 1.1rem;border-radius:999px;border:2px solid #17452f;background:#fff;color:#17452f;font:inherit;font-weight:850;cursor:pointer}
+.pf-speech-btn[aria-pressed="true"]{background:#8b2635;border-color:#8b2635;color:#fff}
+.pf-speech-btn:disabled{opacity:.65;cursor:not-allowed}
+.pf-speech-btn:focus-visible,.pf-speech-consent:focus-visible,.pf-speech-type:focus-visible{outline:3px solid #b7791f;outline-offset:2px}
+.pf-speech-status{font-weight:700;margin:.55rem 0 0;color:#26332a}
+.pf-speech-status:empty{display:none}
+.pf-speech-note{color:#5c665e;font-size:.92rem;margin:.35rem 0 0}
+.pf-speech-consent,.pf-speech-type{min-height:44px;border-radius:999px;padding:.55rem .9rem;font:inherit;font-weight:800;cursor:pointer;margin:.35rem .35rem 0 0}
+.pf-speech-consent{background:#17452f;color:#fff;border:2px solid #17452f}
+.pf-speech-type{background:#fff;color:#17452f;border:2px solid #17452f}
+@media(max-width:640px){.pf-speech-btn{width:100%}}

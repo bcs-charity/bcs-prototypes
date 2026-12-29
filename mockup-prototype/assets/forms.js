@@ -228,3 +228,93 @@ document.querySelectorAll('.native-form').forEach(function(form,fi){
  render();
 });
 })();
+
+
+/* Speech-to-text form filling (prototype quick win).
+   Privacy: this site does not record, store or send voice, and no LLM is used.
+   Recognition is the browser's SpeechRecognition. Where the browser exposes
+   on-device recognition (processLocally), we request it. Otherwise the visitor
+   must explicitly opt in after being told their browser's speech service may
+   process the audio; only reviewed text enters the form. Typing always works. */
+(function(){
+"use strict";
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var LANGS={en:'en-GB',ro:'ro-RO',gu:'gu-IN',pa:'pa-IN',ta:'ta-IN',ur:'ur-PK',pl:'pl-PL',ar:'ar-SA'};
+var ELIGIBLE=/^(Message|Needs|Detail|Suggestions|Experience|SafeTimes|Organisation|Role|WhoDied)$/;
+var consented=false;
+function eligible(el){return el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&el.type==='text'))&&ELIGIBLE.test(el.name||'');}
+function insertText(el,text){
+  text=String(text||'').trim();if(!text)return;
+  var start=typeof el.selectionStart==='number'?el.selectionStart:el.value.length;
+  var end=typeof el.selectionEnd==='number'?el.selectionEnd:start;
+  var before=el.value.slice(0,start),after=el.value.slice(end);
+  var prefix=before&&!/\s$/.test(before)?' ':'';
+  var suffix=after&&!/^\s/.test(after)?' ':'';
+  el.value=(before+prefix+text+suffix+after).slice(0,el.maxLength>0?el.maxLength:5000);
+  var pos=(before+prefix+text).length;
+  try{el.setSelectionRange(pos,pos);}catch(e){}
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function enhance(form){
+  var lang=(form.lang||'en').slice(0,2);if(!LANGS[lang])lang='en';
+  form.querySelectorAll('textarea,input[type="text"]').forEach(function(el){
+    if(!eligible(el)||el.dataset.speechButton)return;el.dataset.speechButton='1';
+    var wrap=document.createElement('div');wrap.className='pf-speech';
+    var btn=document.createElement('button');btn.type='button';btn.className='pf-speech-btn';
+    btn.setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-label','Dictate into '+(el.name==='Message'?'message':el.name)+' field');
+    btn.innerHTML='<span aria-hidden="true">🎙</span> Dictate instead of typing';
+    var status=document.createElement('p');status.className='pf-speech-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+    var note=document.createElement('p');note.className='pf-speech-note';
+    note.textContent=SR?'Optional. We do not record or store your voice, and no AI/LLM receives it. Check the text before submitting.':'Speech input is not available in this browser — typing works as normal.';
+    wrap.appendChild(btn);wrap.appendChild(status);wrap.appendChild(note);
+    el.insertAdjacentElement('afterend',wrap);
+    if(!SR){btn.disabled=true;btn.textContent='Dictation not available here';return;}
+    var rec=null,listening=false,finalText='';
+    function stop(label){listening=false;btn.setAttribute('aria-pressed','false');btn.innerHTML='<span aria-hidden="true">🎙</span> Dictate instead of typing';if(label)status.textContent=label;}
+    function start(){
+      rec=new SR();rec.lang=LANGS[lang];rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+      var local=false;
+      try{if('processLocally' in rec){rec.processLocally=true;local=true;}}catch(e){}
+      if(!local&&!consented){
+        status.innerHTML='Your browser may use its own speech service to turn voice into text. Bereavement Care does not receive or store the voice, and no LLM is used. <button type="button" class="pf-speech-consent">Use browser dictation</button> <button type="button" class="pf-speech-type">Type instead</button>';
+        status.querySelector('.pf-speech-consent').addEventListener('click',function(){consented=true;start();});
+        status.querySelector('.pf-speech-type').addEventListener('click',function(){status.textContent='Typing is ready.';el.focus();});
+        return;
+      }
+      finalText='';listening=true;btn.setAttribute('aria-pressed','true');btn.innerHTML='<span aria-hidden="true">■</span> Stop dictation';
+      status.textContent=local?'Listening on this device… speak now. Tap Stop when finished.':'Listening… speak now. Tap Stop when finished.';
+      rec.onresult=function(ev){
+        var interim='';
+        for(var i=ev.resultIndex;i<ev.results.length;i++){
+          var txt=ev.results[i][0].transcript;
+          if(ev.results[i].isFinal)finalText+=txt+' ';else interim+=txt;
+        }
+        status.textContent='Heard: '+(finalText+interim).trim();
+      };
+      rec.onerror=function(ev){
+        var msg=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Microphone permission was not given. You can type instead.':
+          ev.error==='no-speech'?'I did not hear anything. Try again or type instead.':
+          ev.error==='network'?'Browser dictation could not connect. You can type instead.':
+          'Dictation stopped ('+ev.error+'). You can type instead.';
+        stop(msg);
+      };
+      rec.onend=function(){
+        if(finalText.trim()){insertText(el,finalText);stop('Added to the field. Please check and edit the text before submitting.');el.focus();}
+        else if(listening)stop('Dictation ended. You can try again or type.');
+      };
+      try{rec.start();}catch(e){stop('Dictation could not start. You can type instead.');}
+    }
+    btn.addEventListener('click',function(){
+      if(listening&&rec){try{rec.stop();}catch(e){stop('Dictation stopped.');}return;}
+      start();
+    });
+  });
+}
+function scan(){document.querySelectorAll('.native-form.pf-form,form.pf-form').forEach(enhance);}
+/* Forms re-render per step/language; observe and enhance new fields. */
+var observer=new MutationObserver(function(){scan();});
+observer.observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();
