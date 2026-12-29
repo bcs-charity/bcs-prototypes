@@ -852,3 +852,5 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 
 .home-pill{display:inline-flex;align-items:center;gap:.35rem;border:2px solid #14532d;border-radius:999px;padding:.45rem .9rem;font-weight:850;text-decoration:none;color:#14532d;background:#fdfaf3;margin-left:auto}
 @media(max-width:760px){.home-pill{padding:.35rem .65rem;font-size:.92rem}}
+
+.mobile-actions a.mobile-home{background:linear-gradient(145deg,#f8f0dd,#f1e7cf)!important;border:2px solid #14532d!important;color:#14532d!important}
