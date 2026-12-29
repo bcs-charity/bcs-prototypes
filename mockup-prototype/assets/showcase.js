@@ -4,6 +4,47 @@
 
   // Language-first: suggest from browser, remember only explicit choice. No tracking, no auto-redirect.
   const langs = {ro:'Română',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',ta:'தமிழ்',ur:'اردو',pl:'Polski',ar:'العربية'};
+  const langNames = {ro:'Romanian',gu:'Gujarati',pa:'Punjabi',ta:'Tamil',ur:'Urdu',pl:'Polish',ar:'Arabic'};
+  // Progressive disclosure (curated from Deft better-layout): one clear control,
+  // secondary language choices behind it, no sideways scrolling on mobile.
+  $$('.lang-strip').forEach(strip => {
+    const links = $$('a', strip);
+    if (!links.length || strip.querySelector('.lang-selector')) return;
+    const label = document.createElement('span');
+    label.className = 'lang-strip-label';
+    label.textContent = 'Information in your language';
+    const details = document.createElement('details');
+    details.className = 'lang-selector';
+    const summary = document.createElement('summary');
+    summary.innerHTML = 'Choose language <span class="lang-chevron" aria-hidden="true">▾</span>';
+    const panel = document.createElement('div');
+    panel.className = 'lang-panel';
+    panel.innerHTML = '<p><strong>Our human support is in English and we do not provide translators.</strong> Please ask a bilingual adult you trust to help if needed.</p>';
+    const options = document.createElement('div');
+    options.className = 'lang-options';
+    links.forEach(a => {
+      const code = (a.getAttribute('href') || '').split('#')[1];
+      if (code && langs[code]) {
+        a.dataset.languageChoice = code;
+        a.setAttribute('hreflang', code);
+        a.innerHTML = `<span lang="${code}">${langs[code]}</span><small>${langNames[code]}</small>`;
+      }
+      options.appendChild(a);
+    });
+    panel.appendChild(options);
+    details.append(summary, panel);
+    strip.replaceChildren(label, details);
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      const close = event => {
+        if (!details.contains(event.target)) { details.open = false; document.removeEventListener('click', close); }
+      };
+      document.addEventListener('click', close);
+    });
+    details.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && details.open) { details.open = false; summary.focus(); }
+    });
+  });
   $$('[data-language-choice]').forEach(a => a.addEventListener('click', () => {
     try { localStorage.setItem('bcs-language', a.dataset.languageChoice); } catch(e) {}
   }));
@@ -18,7 +59,7 @@
       suggestion.innerHTML = `<strong>${langs[code]}</strong> — translated information is available. ` +
         `<a href="../improved-react/languages.html#${code}" hreflang="${code}">Open ${langs[code]} information</a> · ` +
         `<a href="contact-us-1.html?lang=${code}" hreflang="${code}">Contact form in ${langs[code]}</a>. ` +
-        `Our human support is in English and we do not provide translators; please ask a bilingual adult you trust to help if needed.`;
+        `<span class="suggestion-boundary">Support is in English; no translators provided.</span>`;
     }
   }
 
@@ -128,18 +169,7 @@
     triage.addEventListener('change', update);
   }
 
-  // Crisis persistent help: one tap, office-closed aware, no tracking.
-  if (!document.querySelector('[data-crisis-bar]')) {
-    const now = new Date();
-    const officeOpen = [1,3,4].includes(now.getDay()) && now.getHours() >= 9 && now.getHours() < 15;
-    const bar = document.createElement('nav');
-    bar.className = 'crisis-bar'; bar.dataset.crisisBar = ''; bar.setAttribute('aria-label','Urgent help');
-    bar.innerHTML = `<strong>${officeOpen ? 'Need help now?' : 'Office closed — urgent help'}</strong>` +
-      `<a href="tel:116123">Samaritans 116 123</a><a href="tel:08001111">Childline 0800 1111</a><a href="tel:999">999 danger</a>` +
-      (officeOpen ? `<a href="tel:02084275720">Office 020 8427 5720</a>` : `<span>Office Mon/Wed/Thu 9–3</span>`);
-    document.body.appendChild(bar);
-    document.body.classList.add('has-crisis-bar');
-  }
+  // Urgent help stays in the utility dialog and in-page urgent section; no persistent bottom emergency bar.
 
   // Personalisation without tracking: localStorage only, explicit clear.
   const prefKey = 'bcs-prototype-prefs';

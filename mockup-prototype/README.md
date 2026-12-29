@@ -20,3 +20,8 @@ Children/young-people scope was aligned to the specialist wording: children aged
 ## Content/signposting logical fixes — 29 Dec 2026, Dave checking needed
 
 Jon authorised logical fixes, Dave paused pushes. Past 16 Dec 2026 Carol Singing removed from Future/Upcoming events (history retained in Previous Events); employee portrait placeholder wording hidden; callback wording now states usually within two working days and office days Monday/Wednesday/Thursday 9am–3pm; easyfundraising cause `bcharrow` restored on Donate/Join pages after cause verified live in audit/search; leaflet and document downloads self-hosted from charity assets instead of builder CDN/parity hostname where licence-safe; privacy policy draft update covers native forms to admin@ via charity Apps Script, language-used/safe-contact metadata, browser language memory and restricted CMS editors. Founding wording aligned to founded 1981 (book title 1980–2025 retained as title) and children scope 5 to 17 / young people 18 to 25. Dave/office checking still needed for callback practice, easyfundraising account ownership/branding, privacy draft approval, founding/book dates, trustees/prices/ownership/fees — none invented.
+
+
+## Mobile language UX — 29 Dec 2026
+
+Language choices use an expandable selector instead of a horizontally scrolling strip. There is no homepage middle language block (top selector plus concise boundary is enough) and no persistent bottom emergency bar; urgent help remains in the utility dialog and in-page urgent section. Preserve the explicit boundary everywhere: translated information/forms, human support in English, no translators provided, visitor's own bilingual adult if needed.
