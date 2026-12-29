@@ -67,6 +67,7 @@ export function Header({ slug }: { slug: string }) {
         <a className="brand" href={withLang('index.html')} aria-label="Bereavement Care and Support — home">
           <img src="bcs-live-logo.png" alt="Bereavement Care and Support" width="343" height="150" />
         </a>
+        <a className="home-pill" href={withLang('index.html')}><span aria-hidden="true">🏠</span> Home</a>
         <button ref={menuButton} className="menu-button" type="button" aria-expanded={mobileOpen} aria-controls="primary-nav" onClick={() => setMobileOpen(true)}>
           Menu <span aria-hidden="true">☰</span>
         </button>
@@ -124,7 +125,7 @@ export function Header({ slug }: { slug: string }) {
       </div>
       <div className="mobile-actions">
         <a className="mobile-get-help" href={withLang('what-to-expect-1.html')}>Get help</a>
-        <a className="mobile-home" href={withLang('index.html')}><span aria-hidden="true">🏠</span> Home</a>
+        <a className="mobile-home" href={withLang('search.html')}><span aria-hidden="true">🔎</span> Search</a>
         <a className="mobile-donate" href={withLang('you-can-donate-here-1.html')}>Donate</a>
       </div>
     </header>
