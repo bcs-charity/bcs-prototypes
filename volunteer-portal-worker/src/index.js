@@ -75,6 +75,25 @@ export default {
 
     if (path === "/api/me" && req.method === "GET") return json(req, { ok: true, email, roles: [...ROLES], dummyData: true });
 
+    if (path === "/api/workspace-bridge/health" && req.method === "GET") {
+      const configured = Boolean(env.BCS_WORKSPACE_BRIDGE_URL && env.BRIDGE_TOKEN);
+      if (!configured) return json(req, { ok: false, configured: false, error: "workspace bridge not configured" }, 503);
+      try {
+        const r = await fetch(env.BCS_WORKSPACE_BRIDGE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "health", token: env.BRIDGE_TOKEN }),
+        });
+        const bridge = await r.json().catch(() => ({}));
+        await audit(env, email, "workspace_bridge.health", bridge.ok ? "ok" : "failed");
+        return json(req, { ok: Boolean(bridge.ok), configured: true, dummyData: true,
+          service: bridge.service || "bcs-volunteer-workspace-bridge" }, bridge.ok ? 200 : 502);
+      } catch {
+        await audit(env, email, "workspace_bridge.health", "unreachable");
+        return json(req, { ok: false, configured: true, error: "workspace bridge unreachable" }, 502);
+      }
+    }
+
     if (path === "/api/portal" && req.method === "GET") {
       const q = sql => env.DB.prepare(sql).all().then(r => r.results).catch(() => []);
       const [sessions, courses, resources, policies, updates, contacts, team, announcements,

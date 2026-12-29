@@ -3,26 +3,46 @@
  *
  * Deploy in the charity Workspace account Dave administers
  * (davescott@bereavementcareandsupport.co.uk), as a Web App executing
- * as the deploying user, access restricted as Dave confirms. Jon has
- * full access for experiment/development; no sensitive data belongs
- * in this bridge. It complements, and must not replace, the native
+ * as the deploying user, anyone-with-link plus a shared-secret token
+ * (Script Property BRIDGE_TOKEN; the same value lives only in the
+ * Cloudflare Worker secret store, never in chat/repo). Jon has full
+ * access for experiment/development; no sensitive data belongs in
+ * this bridge. It complements, and must not replace, the native
  * forms Apps Script that sends to admin@.
  *
- * Actions (POST JSON {action, ...}):
+ * Actions (POST JSON {action, token, ...}):
+ *  - health: bridge health check
  *  - digestDraft: create a Gmail draft digest (never sends)
  *  - calendarEvent: create a dummy team calendar event with Meet
  *  - sheetAppend: append a dummy row to the rota/resources sheet
  *  - driveList: list dummy experiment folder files
- * GET returns health only. Every action is dummy-labelled.
+ * GET health requires ?token=. Every action is dummy-labelled and
+ * fail-closed when BRIDGE_TOKEN is missing or does not match.
  */
 const CONFIG = {
   folderId: '1pAoKSuyTEtz8GUvsFOoQeZfodoTh3bQO',
-  sheetId: '1RnRCJsj1nSlL2U4W2xSjdzRh3Q7tWoYv-w8rJwfpyEs',
+  sheetId: '1FW-8bU1JaNUV8TIT8HtyhOcmYBmYnS76WhONnzCqt2s',
   calendarId: '6e92b29e7a9b3306140848718eb1968ed5b805a8d0cfac598fde71d316b591c4@group.calendar.google.com',
   digestTo: 'jlscott.uk@gmail.com,davescott@bereavementcareandsupport.co.uk',
 };
 
-function doGet() {
+function setupBridgeToken() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('BRIDGE_TOKEN')) {
+    props.setProperty('BRIDGE_TOKEN', Utilities.getUuid() + Utilities.getUuid());
+  }
+  Logger.log('BRIDGE_TOKEN is set: ' + Boolean(props.getProperty('BRIDGE_TOKEN')));
+}
+
+function authorised_(token) {
+  const expected = PropertiesService.getScriptProperties().getProperty('BRIDGE_TOKEN');
+  return Boolean(expected) && String(token || '') === expected;
+}
+
+function doGet(e) {
+  if (!authorised_(e && e.parameter && e.parameter.token)) {
+    return json_({ ok: false, error: 'unauthorised' });
+  }
   return json_({ ok: true, service: 'bcs-volunteer-workspace-bridge', dummyData: true });
 }
 
@@ -30,6 +50,12 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents || '{}'); } catch (err) {
     return json_({ ok: false, error: 'invalid json' });
+  }
+  if (!authorised_(body.token)) {
+    return json_({ ok: false, error: 'unauthorised' });
+  }
+  if (body.action === 'health') {
+    return json_({ ok: true, service: 'bcs-volunteer-workspace-bridge', dummyData: true });
   }
   const text = String(body.text || '').slice(0, 800);
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text) || /\b\d{3}\s?\d{3}\s?\d{4}\b/.test(text)) {

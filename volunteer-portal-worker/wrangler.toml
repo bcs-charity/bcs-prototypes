@@ -2,8 +2,12 @@ name = "bcs-volunteer-portal-api"
 main = "src/index.js"
 compatibility_date = "2025-12-01"
 workers_dev = true
-# Jon-side proof only. No secrets: Google ID tokens verified against Google
-# JWKS + Jon/Dave allowlist in code. Dummy data only (is_dummy=1).
+# Jon-side proof only. Google ID tokens verified against Google JWKS +
+# Jon/Dave allowlist in code. Dummy data only (is_dummy=1).
+# BRIDGE_TOKEN is a Worker secret (wrangler secret put BRIDGE_TOKEN);
+# its value must never appear in this repo, chat or logs.
+[vars]
+BCS_WORKSPACE_BRIDGE_URL = "https://script.google.com/macros/s/AKfycbx0NCGt8NlEhxRme0FBnssiwxV1Tit8VcuwoU5jJ7wNA2PD4OITnsij7LoSWVDP2lRpsg/exec"
 [[d1_databases]]
 binding = "DB"
 database_name = "bcs-volunteer-portal"
