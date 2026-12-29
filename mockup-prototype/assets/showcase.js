@@ -4,36 +4,11 @@
 
   // Language-first: suggest from browser, remember only explicit choice. No tracking, no auto-redirect.
   const langs = {ro:'Română',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',ta:'தமிழ்',ur:'اردو',pl:'Polski',ar:'العربية'};
-  const langNames = {ro:'Romanian',gu:'Gujarati',pa:'Punjabi',ta:'Tamil',ur:'Urdu',pl:'Polish',ar:'Arabic'};
-  // Progressive disclosure (curated from Deft better-layout): one clear control,
-  // secondary language choices behind it, no sideways scrolling on mobile.
-  $$('.lang-strip').forEach(strip => {
-    const links = $$('a', strip);
-    if (!links.length || strip.querySelector('.lang-selector')) return;
-    const label = document.createElement('span');
-    label.className = 'lang-strip-label';
-    label.textContent = 'Information in your language';
-    const details = document.createElement('details');
-    details.className = 'lang-selector';
-    const summary = document.createElement('summary');
-    summary.innerHTML = 'Choose language <span class="lang-chevron" aria-hidden="true">▾</span>';
-    const panel = document.createElement('div');
-    panel.className = 'lang-panel';
-    panel.innerHTML = '<p><strong>Our human support is in English and we do not provide translators.</strong> Please ask a bilingual adult you trust to help if needed.</p>';
-    const options = document.createElement('div');
-    options.className = 'lang-options';
-    links.forEach(a => {
-      const code = (a.getAttribute('href') || '').split('#')[1];
-      if (code && langs[code]) {
-        a.dataset.languageChoice = code;
-        a.setAttribute('hreflang', code);
-        a.innerHTML = `<span lang="${code}">${langs[code]}</span><small>${langNames[code]}</small>`;
-      }
-      options.appendChild(a);
-    });
-    panel.appendChild(options);
-    details.append(summary, panel);
-    strip.replaceChildren(label, details);
+  // Progressive disclosure (curated from Deft better-layout): the selector is
+  // static HTML on every page, so it works even if this script is cached or
+  // fails. This only adds outside-click / Escape closing.
+  $$('.lang-selector').forEach(details => {
+    const summary = $('summary', details);
     details.addEventListener('toggle', () => {
       if (!details.open) return;
       const close = event => {
@@ -42,7 +17,7 @@
       document.addEventListener('click', close);
     });
     details.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && details.open) { details.open = false; summary.focus(); }
+      if (event.key === 'Escape' && details.open) { details.open = false; summary?.focus(); }
     });
   });
   $$('[data-language-choice]').forEach(a => a.addEventListener('click', () => {
