@@ -1,19 +1,31 @@
-/* BCS prototype PWA registration: update banner, offline banner, install offer. */
+/* BCS prototype PWA registration: update/offline banners; install lives discreetly in the menu (no install popup/banner). */
 (function(){
   if(!('serviceWorker' in navigator))return;
   let deferred=null;
-  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInstall()});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInstallInMenu()});
+  window.addEventListener('appinstalled',()=>{deferred=null;document.getElementById('menuInstall')?.remove();document.getElementById('menuInstallHelp')?.remove()});
   function banner(id,html){
     if(document.getElementById(id))return null;
     const el=document.createElement('div');el.id=id;el.className='pwa-banner';el.setAttribute('role','status');
     el.innerHTML=html;document.body.append(el);return el;
   }
-  function showInstall(){
-    if(localStorage.getItem('bcs-install-dismissed'))return;
-    const el=banner('pwaInstall','<span>Install the offline guide on this device?</span> <button type="button" id="pwaInstallBtn">Install</button> <button type="button" id="pwaInstallNo">Not now</button>');
-    if(!el)return;
-    el.querySelector('#pwaInstallBtn').onclick=async()=>{el.remove();if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
-    el.querySelector('#pwaInstallNo').onclick=()=>{localStorage.setItem('bcs-install-dismissed','1');el.remove()};
+  function showInstallInMenu(){
+    if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+    const foot=document.querySelector('.menu-foot');
+    if(!foot||document.getElementById('menuInstall'))return;
+    const btn=document.createElement('button');
+    btn.type='button';btn.id='menuInstall';btn.className='menu-install';
+    btn.textContent='Install offline guide';
+    btn.onclick=async()=>{
+      if(deferred){const promptEvent=deferred;deferred=null;promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==='accepted')btn.remove();return}
+      let help=document.getElementById('menuInstallHelp');
+      if(help){help.remove();return}
+      help=document.createElement('p');help.id='menuInstallHelp';help.className='menu-install-help';
+      help.textContent='To install, use your browser menu or Share button, then choose \u201cAdd to Home Screen\u201d or \u201cInstall app\u201d.';
+      btn.after(help);
+    };
+    const volunteers=foot.querySelector('.menu-volunteers');
+    if(volunteers)volunteers.before(btn);else foot.append(btn);
   }
   function offlineBanner(){
     if(navigator.onLine){document.getElementById('pwaOffline')?.remove();return}
@@ -38,5 +50,5 @@
       });
     });
   }).catch(()=>{});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',offlineBanner);else offlineBanner();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{offlineBanner();showInstallInMenu()});else{offlineBanner();showInstallInMenu()}
 })();

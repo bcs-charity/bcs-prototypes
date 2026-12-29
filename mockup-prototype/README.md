@@ -92,8 +92,11 @@ CMS alias excluded; pages keep noindex. `offline.html` core-guidance
 fallback with phone/hours, urgent routes and the
 English-support/no-translators/bilingual-adult boundary.
 `assets/pwa.js` registers the worker (`updateViaCache:'none'`, hourly
-visibility update check), update/offline banners and a dismissible
-install offer. Regeneration must preserve manifest/theme/apple-touch
+visibility update check), update/offline banners. Install is a discreet
+“Install offline guide” entry in the mobile menu foot (injected by
+`pwa.js`, before Volunteers login) — no install popup/banner; where
+the browser gives no install prompt it explains Add to Home Screen /
+Install app from the browser menu or Share button. Regeneration must preserve manifest/theme/apple-touch
 tags and the pwa.js script on main pages and bump the SW cache version
 with asset versions.
 
