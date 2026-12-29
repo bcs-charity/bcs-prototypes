@@ -42,7 +42,10 @@
     'Children and young people': 'children.title',
     'Drop-in groups': 'dropin.title',
     'Support us': 'support_us.title',
-    'Supporting someone who is bereaved': 'supporting_someone.title'
+    'Supporting someone who is bereaved': 'supporting_someone.title',
+    'Please support us': 'support_us.title',
+    'Find out more': 'shared.learn_more',
+    'Request a callback': 'shared.callback'
   };
   const originals = new WeakMap(); const tracked = new Set();
   function translateChrome(strings) {
@@ -112,13 +115,15 @@
       el.className = 'native-lang-panel';
       el.setAttribute('aria-live', 'polite');
       const main = document.getElementById('main') || document.querySelector('main');
-      if (main) main.prepend(el); else document.body.prepend(el);
+      const hero = main?.querySelector(':scope > .hero, :scope > .page-hero');
+      if (hero) hero.before(el); else if (main) main.prepend(el); else document.body.prepend(el);
     }
     const t = k => esc(strings[k] || '');
     el.lang = code;
     el.dir = RTL.has(code) ? 'rtl' : 'ltr';
     el.innerHTML =
-      '<p class="native-lang-draft">' + t('shared.draft') + '</p>' +
+       '<div class="native-lang-head"><span class="native-lang-name">' + esc(NAMES[code]) + '</span>' +
+        '<span class="native-lang-draft">' + t('shared.draft') + '</span></div>' +
       '<h2>' + t('leaflet.strapline') + '</h2>' +
       '<p class="native-lang-boundary"><strong>' + t('shared.english_service') + '</strong> ' +
         t('shared.personal_translation') + ' ' + t('shared.child_translator_no') + '</p>' +
@@ -149,7 +154,7 @@
     if (!NAMES[code]) code = 'en';
     current = code;
     try { localStorage.setItem('bcs-language', code); } catch (e) {}
-    document.documentElement.lang = code;
+    document.documentElement.lang = code; document.body.dataset.language = code;
     // Prototype layout is LTR; the translated panel itself is RTL for Urdu/Arabic
     // (same approach as the native form shell), so switching cannot break layout.
     document.documentElement.dir = 'ltr';

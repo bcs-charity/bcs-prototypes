@@ -417,3 +417,25 @@ body.menu-open .sticky{display:none}
 .lang-options a{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;min-height:48px;padding:.65rem .8rem;border:1px solid #e2d0aa;border-radius:14px;background:#fff8e8;text-decoration:none}
 .bcs-search input{min-width:0}
 .bcs-search{overflow:hidden}
+
+
+/* Native language, designed in (29 Dec 2026): selector state + panel
+   share the prototype card/bento language, not an appended notice. */
+.lang-selector summary{gap:.5rem;min-width:9.5rem;justify-content:center}
+.lang-options a.is-current{border-color:var(--green2);background:#eef6ee;box-shadow:inset 0 0 0 1px var(--green2)}
+.lang-options a.is-current::after{content:"✓";font-weight:900;color:var(--green2)}
+.native-lang-panel.native-lang-panel{max-width:1180px;margin:1.4rem auto;padding:clamp(1.2rem,3vw,2rem);
+  background:linear-gradient(135deg,#fff8ec,#fffdf7 55%,#eef6ee);border:1px solid var(--line);
+  border-top:0;border-radius:28px;box-shadow:0 18px 44px oklch(0.4 0.05 80/.12)}
+@media(max-width:900px){.native-lang-panel.native-lang-panel{margin:1rem;border-radius:24px}}
+.native-lang-head{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.native-lang-name{background:var(--purple);color:#fff;border-radius:999px;padding:.35rem .9rem;font-weight:800}
+.native-lang-panel .native-lang-draft{background:#fff3d6;border:1px solid #e8d5ae;border-radius:999px;padding:.35rem .8rem}
+.native-lang-panel h2{font-size:clamp(1.7rem,3.4vw,2.6rem);max-width:22ch}
+.native-lang-panel .native-lang-boundary{border-radius:18px;padding:1rem 1.1rem}
+.native-lang-panel .native-lang-grid article{border-radius:20px;padding:1.1rem;box-shadow:0 8px 24px oklch(0.4 0.05 80/.07)}
+.native-lang-panel .native-lang-grid article:nth-child(1){background:#eef6ee}
+.native-lang-panel .native-lang-grid article:nth-child(2){background:#fff3d6}
+.native-lang-panel .native-lang-grid article:nth-child(3){background:#f3ecfa}
+.native-lang-panel .native-lang-grid article:nth-child(4){background:#fffdf7}
+.native-lang-panel .native-lang-urgent{background:#fff0c9;border:1px solid #e2c878;border-radius:16px;padding:.8rem 1rem}
