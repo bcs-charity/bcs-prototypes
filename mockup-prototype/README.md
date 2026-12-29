@@ -63,3 +63,36 @@ generation, audit-logged generate/print. See
 `volunteer-portal-worker/README.md`.
 Mobile menu: keep a discreet “Volunteers login” link at the very bottom of `.menu-foot` (after Call/Languages/Contact), styled smaller and quieter than the main menu actions. Shared stylesheet cache version for this change: `20261229-15`.
 Homepage consolidation: one “Everything, gently in one place” section only. The language selector at the top is the language entry point — do not add a language bento card. Guided help is launched from the hero (and floating Get help); do not repeat Start here/showcase guided blocks, next-groups, Listen or Support-us sections below. The consolidated bento preserves routes to adults, children, groups/next sessions/map, Listen/transcript, My plan, Practical checklist, Support us/Donate, pathways, Your choices and Contact. My plan and Practical checklist are discoverable from More → Help & resources in the menu, the homepage bento, Get help hero actions and Resources. Shared stylesheet cache version: `20261229-16`.
+
+## Portal revamp + PWA offline shell — 29 Dec 2026
+
+Volunteers portal reorganised (Deft plan), backend unchanged: slim app
+header (search, persistent “I’m worried”, avatar menu holding signed-in
+email, dummy badge, role preview, boundary line and sign out), five
+destinations Today/Team/Calendar/Learn/More (desktop sidebar, mobile
+bottom tab bar), one hash-routed view at a time with subnav chips, legacy
+section hashes (e.g. `#board`, `#worried`) still route to their view.
+Today dashboard: greeting, quick actions, next session, needs-attention
+(swaps/polls/board), latest discussion, training, safeguarding card.
+Board/discussion/swap/thanks composers sit behind “+” buttons. Global
+portal search (button or Ctrl/Cmd+K) across people, board, discussions,
+sessions, training, resources, policies, documents, contacts, Workspace.
+Public header/footer hide while signed in (`body.portal-open`). Cache
+`20261229-17`.
+
+PWA offline shell: `manifest.webmanifest` (standalone, golden-sun
+192/512/maskable icons, Get help/Groups/Languages/Volunteers shortcuts),
+`sw.js` cache `bcs-prototype-20261229-17` precaching core guidance
+(including My plan and practical checklist) plus shared assets; HTML
+network-first, versioned assets cache-first, old caches deleted on
+activate, updates wait for the visitor to choose Refresh. Same-origin
+GET only — form submissions, portal API, Google sign-in and cross-origin
+requests bypass the worker; no form answers or portal content cached;
+CMS alias excluded; pages keep noindex. `offline.html` core-guidance
+fallback with phone/hours, urgent routes and the
+English-support/no-translators/bilingual-adult boundary.
+`assets/pwa.js` registers the worker (`updateViaCache:'none'`, hourly
+visibility update check), update/offline banners and a dismissible
+install offer. Regeneration must preserve manifest/theme/apple-touch
+tags and the pwa.js script on main pages and bump the SW cache version
+with asset versions.

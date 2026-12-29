@@ -460,5 +460,140 @@ document.querySelectorAll('.editor-toolbar button').forEach(b=>b.addEventListene
     b.dataset.format==='list'?`\n- ${sel}`:`\n## ${sel}\n`;
   ta.setRangeText(wrapped,start,end,'end');ta.focus();
 }));
+
+/* ===== Portal revamp 2026-12-29: app shell, five destinations, Today, search =====
+   Reorganisation only: same Worker/D1/R2/Workspace/handbook/poster backend. */
+const VIEWS=['today','team','calendar','learn','more'];
+const SECTION_VIEW={home:'today',today:'today',team:'team',board:'team',discussions:'team',circles:'team',shoutouts:'team',polls:'team',calendar:'calendar',availability:'calendar',learn:'learn',catalogue:'learn',resources:'learn',supervision:'learn',worried:'learn',policies:'learn',more:'more',documents:'more',poster:'more',workspace:'more',digest:'more',forms:'more',updates:'more',contacts:'more',audit:'more'};
+const VIEW_SECTIONS={team:[['team','Directory'],['board','Board'],['discussions','Discussions'],['circles','Circles'],['shoutouts','Thanks'],['polls','Polls']],
+calendar:[['calendar','Sessions & swaps'],['availability','Availability']],
+learn:[['catalogue','Training'],['resources','Resources'],['worried','I’m worried'],['supervision','Supervision'],['policies','Safeguarding']],
+more:[['documents','Documents'],['poster','QR poster'],['workspace','Workspace'],['digest','Digest'],['forms','Expenses & forms'],['updates','Updates'],['contacts','Contacts'],['audit','Audit']]};
+let activeView='today';
+function showView(view,section){
+  if(!VIEWS.includes(view))view='today';
+  activeView=view;
+  document.querySelectorAll('#portal [data-view]').forEach(s=>{s.hidden=s.dataset.view!==view||(s.id==='audit'&&data?.role!=='admin')});
+  document.querySelectorAll('[data-view-link]').forEach(a=>{
+    const on=a.dataset.viewLink===view;
+    a.classList.toggle('active',on);
+    if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.subnav').forEach(n=>n.remove());
+  const subs=VIEW_SECTIONS[view];
+  if(subs){
+    const nav=document.createElement('nav');nav.className='subnav';nav.setAttribute('aria-label',view+' sections');
+    nav.innerHTML=subs.filter(([id])=>id!=='audit'||data?.role==='admin')
+      .map(([id,label])=>`<a href="#${id}" class="${id===section?'active':''}">${label}</a>`).join('');
+    const first=document.querySelector(`#portal [data-view="${view}"]:not([hidden])`);
+    if(first)first.before(nav);
+  }
+  if(section&&section!==view){
+    const el=document.getElementById(section);
+    if(el&&!el.hidden)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));
+  }else{
+    window.scrollTo({top:0});
+  }
+}
+function routeFromHash(){
+  const id=(location.hash||'#today').slice(1);
+  showView(SECTION_VIEW[id]||'today',id);
+}
+window.addEventListener('hashchange',()=>{if(!portal.hidden)routeFromHash()});
+/* Composers behind buttons: lists first, creation on demand */
+const COMPOSER_LABELS={boardForm:'Post to the board',threadForm:'Start a discussion',swapForm:'Ask for cover or offer help',shoutoutForm:'Thank someone'};
+function setupComposers(){
+  Object.entries(COMPOSER_LABELS).forEach(([id,label])=>{
+    const form=document.getElementById(id);if(!form||form.dataset.sheet)return;
+    form.dataset.sheet='1';form.hidden=true;form.classList.add('composer-sheet');
+    const btn=document.createElement('button');btn.type='button';btn.className='btn btn-main composer-open';
+    btn.textContent='+ '+label;btn.setAttribute('aria-expanded','false');btn.dataset.opens=id;
+    btn.addEventListener('click',()=>{form.hidden=!form.hidden;btn.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)form.querySelector('input,textarea,select')?.focus()});
+    form.before(btn);
+  });
+}
+function openComposer(id){
+  const form=document.getElementById(id);if(!form)return;
+  form.hidden=false;
+  document.querySelector(`[data-opens="${id}"]`)?.setAttribute('aria-expanded','true');
+  form.scrollIntoView({block:'center'});form.querySelector('input,textarea,select')?.focus();
+}
+document.querySelectorAll('[data-open-composer]').forEach(b=>b.addEventListener('click',()=>{
+  location.hash='#'+b.dataset.goto;
+  setTimeout(()=>openComposer(b.dataset.openComposer),60);
+}));
+/* Today dashboard */
+function renderToday(){
+  const el=$('#todayCards');if(!el||!data)return;
+  const role=roles[data.role]||roles.listener;
+  const hour=new Date().getHours();
+  $('#todayGreeting').textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+' — Today';
+  $('#todaySub').textContent=`Previewing as ${role.title.toLowerCase()}. ${role.focus.join(' · ')}.`;
+  const s=data.sessions?.[0],swaps=(data.swaps||[]).filter(x=>x.status==='open'),
+    polls=data.polls||[],ann=data.announcements||[],threads=data.threads||[],courses=data.courses||[];
+  const attention=[];
+  if(swaps.length)attention.push(`<li><a href="#calendar">${swaps.length} open cover/swap request${swaps.length>1?'s':''}</a> — ${esc(swaps[0].title)}</li>`);
+  if(polls.length)attention.push(`<li><a href="#polls">${polls.length} team poll${polls.length>1?'s':''} open</a> — ${esc(polls[0].question)}</li>`);
+  if(ann.length)attention.push(`<li><a href="#board">Latest board post</a> — ${esc(ann[0].title)}</li>`);
+  el.innerHTML=`
+  <article class="today-card next"><p class="feed-meta">Next session</p><h3>${esc(s?.title||'No sessions yet')}</h3>
+  <p>${s?esc(fmtDate(s.starts_at))+' · '+esc(s.venue):'Sessions will appear here.'}</p>
+  <p><a href="#calendar">Calendar & swaps →</a></p></article>
+  <article class="today-card"><p class="feed-meta">Needs attention</p>
+  ${attention.length?`<ul class="attention">${attention.join('')}</ul>`:'<p>Nothing needs you right now.</p>'}</article>
+  <article class="today-card"><p class="feed-meta">Latest discussion</p><h3>${esc(threads[0]?.title||'No discussions yet')}</h3>
+  <p>${esc(threads[0]?.body||'')}</p><p><a href="#discussions">Join the discussion →</a></p></article>
+  <article class="today-card"><p class="feed-meta">Training</p><h3>${courses.length} course${courses.length===1?'':'s'} in your pathway</h3>
+  <p>${esc(courses[0]?.title||'Training catalogue')}</p><p><a href="#catalogue">Training catalogue →</a> · <a href="#worried">Handbook simulator →</a></p></article>
+  <article class="today-card safeguarding-card"><p class="feed-meta">Always visible</p><h3>Safeguarding</h3>
+  <p>Immediate danger: <a href="tel:999"><strong>999</strong></a>. Office Mon, Wed & Thu 9am–3pm, <a href="tel:02084275720">020 8427 5720</a>.</p>
+  <p><a href="#policies">Policies & escalation →</a></p></article>`;
+}
+/* Global search across portal content */
+function searchIndex(){
+  const items=[];
+  const add=(kind,title,text,hash)=>{if(title)items.push({kind,title:String(title),text:String(text||''),hash})};
+  Object.entries(VIEW_SECTIONS).forEach(([view,subs])=>subs.forEach(([id,label])=>add('Section',label,view,id)));
+  add('Section','Today','dashboard next session needs attention','today');
+  (data?.team||[]).forEach(m=>add('Person',m.name,`${m.role_label} ${m.area} ${m.interests}`,'team'));
+  (data?.announcements||[]).forEach(a=>add('Board',a.title,a.body,'board'));
+  (data?.threads||[]).forEach(t=>add('Discussion',t.title,t.body,'discussions'));
+  (data?.sessions||[]).forEach(s=>add('Session',s.title,`${s.kind} ${s.venue} ${s.detail}`,'calendar'));
+  (data?.courses||[]).forEach(c=>add('Training',c.title,c.detail,'catalogue'));
+  (data?.resources||[]).forEach(r=>add('Resource',r.title,`${r.tags} ${r.detail}`,'resources'));
+  (data?.policies||[]).forEach(p=>add('Policy',p.title,p.detail,'policies'));
+  (data?.docs||[]).forEach(d=>add('Document',d.title,d.detail,'documents'));
+  (data?.contacts||[]).forEach(c=>add('Contact',c.title,`${c.route} ${c.detail}`,'contacts'));
+  (data?.workspace||[]).forEach(w=>add('Workspace',w.title,w.detail,'workspace'));
+  add('Tool','QR poster generator','poster noticeboard venue language print','poster');
+  add('Tool','I’m worried — handbook simulator','safeguarding scenarios handbook escalation','worried');
+  add('Tool','Availability','rota days interest','availability');
+  return items;
+}
+function renderPortalSearch(q){
+  const box=$('#portalSearchResults');if(!box)return;
+  const needle=q.trim().toLowerCase();
+  const hits=(needle?searchIndex().filter(i=>(i.kind+' '+i.title+' '+i.text).toLowerCase().includes(needle)):searchIndex().filter(i=>i.kind==='Section'||i.kind==='Tool')).slice(0,12);
+  box.innerHTML=hits.length?hits.map(i=>`<a class="ps-hit" role="option" href="#${i.hash}"><span class="badge soft">${esc(i.kind)}</span><span><strong>${esc(i.title)}</strong><small>${esc(i.text.slice(0,90))}</small></span></a>`).join('')
+    :'<p class="ps-empty">Nothing found. Try safeguarding, buddy, poster or expenses.</p>';
+  box.querySelectorAll('.ps-hit').forEach(a=>a.addEventListener('click',()=>$('#portalSearch')?.close()));
+}
+$('#portalSearchBtn')?.addEventListener('click',()=>{
+  const d=$('#portalSearch');if(!d)return;
+  renderPortalSearch('');d.showModal();$('#portalSearchInput')?.focus();
+});
+$('#portalSearchInput')?.addEventListener('input',e=>renderPortalSearch(e.target.value));
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!portal.hidden){e.preventDefault();$('#portalSearchBtn')?.click()}
+});
+/* Shell state hooks: wrap open/closed/renderAll without touching backend logic */
+const _renderAll=renderAll;
+renderAll=function(){_renderAll();renderToday();setupComposers();routeFromHash()};
+const _open=open;
+open=async function(t){await _open(t);document.body.classList.add('portal-open');
+  const dot=$('#avatarDot');if(dot&&email)dot.textContent=email.slice(0,1).toUpperCase();routeFromHash()};
+const _closed=closed;
+closed=function(msg){document.body.classList.remove('portal-open');_closed(msg)};
+
 tryStored();initGoogle();
 })();

@@ -1,0 +1,22 @@
+{
+  "name": "Bereavement Care prototype",
+  "short_name": "BCS prototype",
+  "description": "Prototype offline guide for Bereavement Care and Support. Not the live website.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf0",
+  "theme_color": "#0d4d33",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Get help", "url": "./get-help.html"},
+    {"name": "Groups", "url": "./groups.html"},
+    {"name": "Languages", "url": "./languages.html"},
+    {"name": "Volunteers login", "url": "./volunteers.html"}
+  ]
+}
