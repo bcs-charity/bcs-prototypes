@@ -444,3 +444,12 @@ body.menu-open .sticky{display:none}
   .primary .menu-foot a.menu-volunteers{width:auto;justify-self:center;margin-top:.15rem;padding:.65rem 1rem;background:transparent;color:var(--muted,#5f6b62);border:0;border-radius:999px;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
   .primary .menu-foot a.menu-volunteers:hover,.primary .menu-foot a.menu-volunteers:focus-visible{background:var(--sand2);color:var(--ink)}
 }
+/* Consolidated homepage: one bento, no repeated language/guided/showcase blocks. */
+.bento-card audio{width:100%;margin-top:.4rem}
+.bento-links{display:flex;flex-wrap:wrap;gap:.55rem;margin:auto 0 0;padding-top:.7rem}
+.bento-links a{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .9rem;border-radius:999px;background:#fff;border:2px solid var(--green2);color:var(--green);font-weight:800;text-decoration:none}
+.bento-links a:first-child{background:var(--green2);color:#fff}
+.bento-sessions{grid-template-columns:1fr;margin:.7rem 0 0;gap:.65rem}
+.bento-sessions .session-card{padding:.85rem 1rem;border-radius:16px;box-shadow:none}
+.bento-sessions .session-card p{font-size:.94rem}
+@media(max-width:560px){.bento-links a{flex:1 1 auto;justify-content:center}}
