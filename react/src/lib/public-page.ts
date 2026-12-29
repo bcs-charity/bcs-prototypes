@@ -250,7 +250,22 @@ export function removeDuplicateCrisis(html:string,slug:string){if(slug!=='what-t
 export function rewriteOfficeStatus(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="hero-meta">Office open Monday, Wednesday and Thursday, 9am[^<]*<\/p>/,'<p class="hero-meta" data-office-status>We are currently closed. The office is open Monday, Wednesday and Thursday, 9am to 3pm. Call 020 8427 5720. Leave a message and someone will call you back. Email admin@bereavementcareandsupport.co.uk</p>')}
 export function rewriteChildrenPicture(html:string,slug:string){if(slug!=='index')return html;return html.split('https://new.bereavementcareandsupport.co.uk/assets/img/prod-childrenservice1.jpg').join('https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg')} 
 export function rewriteBookPicture(html:string,slug:string){if(slug!=='bereavement-care-book-1')return html;return html.replace(/<img([^>]*class="[^"]*bc-book[^"]*"[^>]*?)src="[^"]*"/,'<img$1src="https://new.bereavementcareandsupport.co.uk/assets/img/original-hands-heart.jpg"')} 
-export function rewriteApiLink(html:string){return html.split('https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link').join('https://bit.ly/bereavement-care')} 
+/**
+ * Dave's decision: Richard Conradi insists the Advance Personal Information
+ * form stays on his external site, where he measures how many people use
+ * it; other charities use it too. Never link straight to the underlying
+ * Drive file or host a BCS copy/form/signpost replacement. Stale CMS or
+ * local copies carrying the direct Drive link and Drive wording are
+ * rewritten to Richard's measured link with the live advert warning.
+ */
+export function rewriteApiLink(html:string){
+  return html
+    .split('https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link').join('https://bit.ly/bereavement-care')
+    .replace(/Our 'My Last Wishes' document allows/g, "Richard Conradi's external Advance Personal Information form allows")
+    .replace(/>Get the form(<span class="sr-only">)/g, ">Get the form from Richard Conradi's external website$1")
+    .replace(/<p class="small-text">This opens a document in Google Drive[^<]*<\/p>/g, '<p><strong>An advert may show first. Please ignore it. Press continue to destination, or just wait 8 seconds and the form will open.</strong></p>')
+    .replace(/our own end of life planning guide, with a death admin checklist/g, "Richard Conradi's external form — an advert may show first");
+}
 export function rewriteTrainingPicture(html:string,slug:string){if(slug!=='training')return html;return html.split('https://new.bereavementcareandsupport.co.uk/assets/img/live-childrenservice1.jpg').join('https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg')} 
 export function rewriteFormLogo(html:string){return html.replace(/(<iframe[^>]*docs\.google\.com\/forms[^>]*>)/g,'<div class="bc-form-logo"><img src="https://new.bereavementcareandsupport.co.uk/assets/img/bcs-logo.png" alt="Bereavement Care and Support" onerror="this.style.display=\'none\'"></div>$1')} 
 

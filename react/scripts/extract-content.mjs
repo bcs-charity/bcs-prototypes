@@ -110,8 +110,9 @@ function cleanMain($, main, slug) {
       const href = node.attr('href') || '';
       if (href.startsWith('../improved/')) node.attr('href', href.replace('../improved/', ''));
       if (href === 'sms:85258') node.attr('href', 'sms:85258?&body=SHOUT');
-      // Expand short links and self-host the leaflet PDF.
-      if (href === 'https://bit.ly/bereavement-care') node.attr('href', 'https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link');
+      // Richard Conradi's Advance Personal Information form stays on his
+      // external site via https://bit.ly/bereavement-care (he measures use
+      // there); never expand it to the underlying Drive file. Self-host the leaflet PDF below.
       if (/img1\.wsimg\.com.*leaflet\.pdf/i.test(href)) node.attr('href', 'bereavement-care-leaflet.pdf').removeAttr('data-external');
       node.find('.bc-search-btn').each((_, span) => { const s=$(span); if (!s.text().includes('🔎')) s.text('🔎 ' + s.text().trim()); });
       // Self-hosted short Listen audios: native player via data-audio-local.

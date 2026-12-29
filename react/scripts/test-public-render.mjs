@@ -117,6 +117,25 @@ if (!winstonHtml.includes('Winston’s Wish is now part of Child Bereavement UK'
 if (winstonHtml.includes('winstonswish.org')) { console.error('stale Winston link not rewritten'); process.exit(1); }
 console.log('Winston wording test passed: checked merger wording restored');
 
+// Richard Conradi's Advance Personal Information form stays on his external
+// site via his measured bit.ly link (Dave's decision); stale CMS copies with
+// the direct Drive link/wording must be rewritten with the advert warning.
+const advance = JSON.parse(fs.readFileSync(path.resolve(root, '../src/content/page-data/advanced-personal-info.json'), 'utf8'));
+const staleAdvance = structuredClone(advance);
+staleAdvance.blocks = staleAdvance.blocks.map((block) => ({ ...block, html: block.html
+  .replaceAll('https://bit.ly/bereavement-care', 'https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link')
+  .replace("Richard Conradi's external Advance Personal Information form allows", "Our 'My Last Wishes' document allows")
+  .replace("Get the form from Richard Conradi's external website", 'Get the form')
+  .replace('<p><strong>An advert may show first. Please ignore it. Press continue to destination, or just wait 8 seconds and the form will open.</strong></p>',
+    '<p class="small-text">This opens a document in Google Drive, where you can read, download and print it. It does not ask you to sign in or fill anything in online.</p>') }));
+if (!JSON.stringify(staleAdvance).includes('10ZfTyV1')) { console.error('advance test setup failed: stale Drive link not planted'); process.exit(1); }
+const advanceHtml = renderPage(normalizePublishedPage(staleAdvance, 'advanced-personal-info'));
+for (const required of ['href="https://bit.ly/bereavement-care"', "Richard Conradi's external", '<strong>An advert may show first. Please ignore it. Press continue to destination, or just wait 8 seconds and the form will open.</strong>']) {
+  if (!advanceHtml.includes(required)) { console.error(`advance parity render missing: ${required}`); process.exit(1); }
+}
+if (advanceHtml.includes('10ZfTyV1') || advanceHtml.includes('read, download and print')) { console.error('stale Drive link/wording rendered for Advance Personal Information'); process.exit(1); }
+console.log('Advance Personal Information test passed: Richard external bit.ly link and bold advert warning restored, Drive wording removed');
+
 const staleContact = structuredClone(home); staleContact.slug='contact-us-1';
 staleContact.forms = staleContact.forms.map((form) => ({ ...form, mode:'simulated', endpoint:null, googleFormUrl:'https://docs.google.com/forms/d/e/WRONG/viewform', proofPending:false, lockedNotice:'Demonstration version: this form does not send anything yet.', introHtml:'<p class="sim-demo-note">Demonstration version: this form does not send anything yet.</p>' }));
 const normalizedContact = normalizePublishedPage(staleContact, 'contact-us-1');

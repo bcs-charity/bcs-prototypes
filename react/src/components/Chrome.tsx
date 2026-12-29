@@ -159,7 +159,7 @@ export function Footer() {
         <p>© 2026 Bereavement Care</p>
         <nav aria-label="Footer">
           <a href="index.html">HOME</a>
-          <a href="https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO<span className="sr-only"> (opens in a new tab)</span></a>
+          <a href="https://bit.ly/bereavement-care" target="_blank" rel="noopener noreferrer">ADVANCED PERSONAL INFO<span className="sr-only"> (opens in a new tab)</span></a>
           <a href="bereavement-care-leaflet.pdf" target="_blank" rel="noopener noreferrer">DOWNLOAD OUR LEAFLET<span className="sr-only"> (opens in a new tab)</span></a>
           <a href="privacy-policy.html">PRIVACY POLICY</a>
           <a href="you-can-donate-here-1.html">PLEASE SUPPORT US <span aria-hidden="true">❤️</span></a>
