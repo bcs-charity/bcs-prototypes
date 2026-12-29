@@ -28,5 +28,5 @@ Language choices use a static expandable selector in the HTML of every main page
 
 ## Professional footer — 29 Dec 2026
 
-The prototype footer is a warm deep-green hierarchy, not a wall of underlined capitals: brand/mission/charity number, a distinct contact block with prominent phone, sentence-case Explore links, and Volunteers login plus CMS/Admin (Dave only) discreetly in the legal utility row. Keep this structure in `tools/sync-from-twin.py` when regenerating and bump the shared asset version after footer CSS changes so phones do not retain the old footer from cache.
+The prototype footer is a warm deep-green hierarchy, not a wall of underlined capitals: brand/mission/charity number, a distinct contact block with prominent phone, sentence-case Explore links, and Volunteers login plus CMS/Admin (Dave only) discreetly in the legal utility row. Keep this structure in `tools/sync-from-twin.py` when regenerating and bump the shared asset version after footer CSS changes so phones do not retain the old footer from cache. Beside the footer logo, in smaller text, sit “Supporting you through grief and loss.” and “Registered charity no. 1157002” to trim vertical space; do not move them back underneath the logo.
 
