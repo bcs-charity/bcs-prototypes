@@ -6,7 +6,7 @@
    every role until Dave confirms real roles. No real personal, client or
    safeguarding-case data belongs here. */
 const GOOGLE_CLIENT_ID = "117004760545-hpcplqb02eguic24j1v86sohhlvag5j5.apps.googleusercontent.com";
-const ALLOWED_EMAILS = new Set(["jlscott.uk@gmail.com", "davescott121@gmail.com", "davescott@bereavementcareandsupport.co.uk"]);
+const ALLOWED_EMAILS = new Set(["jlscott.uk@gmail.com", "davescott121@gmail.com", "davescott@bereavementcareandsupport.co.uk", "jonscott@bereavementcareandsupport.co.uk"]);
 const ALLOWED_ORIGINS = new Set(["https://bcs-charity.github.io", "https://new.bereavementcareandsupport.co.uk", "https://bereavementcareandsupport.co.uk"]);
 const ROLES = new Set(["listener", "children", "groups", "office", "trainer", "admin"]);
 const PORTAL_URL = "https://bcs-charity.github.io/bcs-prototypes/mockup-prototype/volunteers.html";

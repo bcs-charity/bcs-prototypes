@@ -5,7 +5,7 @@
    Cloudflare Worker only after server-side Google verification. */
 const CLIENT_ID='117004760545-hpcplqb02eguic24j1v86sohhlvag5j5.apps.googleusercontent.com';
 const API='https://bcs-volunteer-portal-api.jlscott-uk.workers.dev';
-const ALLOWED=new Set(['jlscott.uk@gmail.com','davescott121@gmail.com','davescott@bereavementcareandsupport.co.uk']);
+const ALLOWED=new Set(['jlscott.uk@gmail.com','davescott121@gmail.com','davescott@bereavementcareandsupport.co.uk','jonscott@bereavementcareandsupport.co.uk']);
 const TOKEN_KEY='bcs_react_cms_google_id';
 const $=s=>document.querySelector(s);
 const gate=$('#gate'),portal=$('#portal'),status=$('#gateStatus');
