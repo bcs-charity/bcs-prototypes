@@ -1,7 +1,12 @@
 import { chromium } from '/home/hatch/workspace/bcs-podcast-perf-a11y/a11y/node_modules/playwright-core/index.mjs';
+import { mkdir } from 'node:fs/promises';
+import { handbookForRole } from '../src/handbook.js';
 const exe='/home/hatch/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell';
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});
-const url='file:///home/hatch/workspace/bcs-volunteer-portal-real/frontend/volunteers.html';
+const url=new URL('../../mockup-prototype/volunteers.html',import.meta.url).href;
+const shotDir=process.env.BCS_PORTAL_SCREENSHOTS||'/tmp/bcs-portal-screenshots';await mkdir(shotDir,{recursive:true});
+const assert=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const panel=async(p,id)=>{await p.evaluate(id=>{location.hash='#'+id},id);await p.waitForTimeout(350)};
 const API='https://bcs-volunteer-portal-api.jlscott-uk.workers.dev';
 const calls=[];
 const sessions=[{kind:'Supervision',title:'Listener supervision — January',starts_at:'2027-01-13T10:00:00Z',venue:'The Lodge',lead:'Lead (dummy)',detail:'Monthly supervision.',places:'8 places'}];
@@ -32,6 +37,7 @@ async function mock(p){
     if(u.pathname==='/api/resources'){const q=u.searchParams.get('q')||'';const list=resources.filter(x=>(x.title+x.tags).toLowerCase().includes(q.toLowerCase()));
       return json({ok:true,count:list.length,resources:list});}
     if(u.pathname==='/api/workspace-bridge/health')return json({ok:true,configured:true,dummyData:true,service:'bcs-volunteer-workspace-bridge'});
+    if(u.pathname==='/api/handbook')return json(handbookForRole(u.searchParams.get('role')||'listener'));
     if(u.pathname==='/api/poster')return json({ok:true,message:'Poster audit-logged (dummy prototype).'});
     if(u.pathname==='/api/community')return json({ok:true,id:9,message:'Posted to the dummy team board.'});
     if(u.pathname==='/api/availability')return json({ok:true,id:7,message:'Dummy availability saved in the prototype portal. No real rota has been changed.'});
@@ -49,7 +55,7 @@ async function mock(p){
   await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
   console.log('signed-out',await p.evaluate(()=>({gate:!document.querySelector('#gate').hidden,portalHidden:document.querySelector('#portal').hidden,
     overflow:document.documentElement.scrollWidth-innerWidth,hasDummyContent:document.body.innerText.includes('Listener supervision')})),errs);
-  await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/gate-mobile.png'});await c.close();
+  await p.screenshot({path:shotDir+'/gate-mobile.png'});await c.close();
 }
 // auth mock, mobile + role/search/availability/admin
 {
@@ -58,29 +64,29 @@ async function mock(p){
   await p.goto(url,{waitUntil:'domcontentloaded'});await p.waitForTimeout(900);
   console.log('portal',await p.evaluate(()=>({portal:!document.querySelector('#portal').hidden,email:document.querySelector('#signedInEmail').textContent,
     overflow:document.documentElement.scrollWidth-innerWidth,sessions:document.querySelectorAll('#sessionCards .vol-card').length})));
-  await p.selectOption('#roleSelect','children');await p.waitForTimeout(400);
-  console.log('role',await p.locator('#roleIntro h2').innerText());
-  await p.fill('#resourceSearch','safeguarding');await p.waitForTimeout(600);
+  await p.click('#avatarMenu summary');await p.selectOption('#roleSelect','children');await p.click('#avatarMenu summary');await p.waitForTimeout(400);
+  console.log('role',await p.evaluate(()=>document.querySelector('#roleSelect').value));
+  await panel(p,'resources');await p.fill('#resourceSearch','safeguarding');await p.waitForTimeout(600);
   console.log('search',await p.locator('#resourceCount').innerText(),await p.locator('#resourceCards .vol-card').count());
-  await p.check('input[name=day][value=Monday]');await p.click('#availabilityForm button[type=submit]');await p.waitForTimeout(400);
+  await panel(p,'availability');await p.check('input[name=day][value=Monday]');await p.click('#availabilityForm button[type=submit]');await p.waitForTimeout(400);
   console.log('availability',await p.locator('#availabilityResult').innerText());
-  await p.selectOption('#roleSelect','admin');await p.waitForTimeout(600);
+  await p.click('#avatarMenu summary');await p.selectOption('#roleSelect','admin');await p.click('#avatarMenu summary');await p.waitForTimeout(600);await panel(p,'audit');
   console.log('admin audit visible',await p.evaluate(()=>!document.querySelector('#audit').hidden),
     (await p.locator('#auditCards').innerText()).slice(0,160).replace(/\n/g,' | '));
-  await p.fill('#boardForm input[name=title]','Buddy needed');
+  await panel(p,'board');await p.click('#boardForm + .composer-open, .composer-open[data-composer=boardForm]').catch(async()=>{await p.evaluate(()=>{const f=document.querySelector('#boardForm');f.hidden=false})});await p.fill('#boardForm input[name=title]','Buddy needed');
   await p.fill('#boardForm textarea[name=body]','Dummy board post from test.');
   await p.click('#boardForm button[type=submit]');await p.waitForTimeout(500);
   console.log('board post',await p.locator('#boardForm .form-result').innerText());
-  await p.click('.poll-option[data-option=po2]');await p.waitForTimeout(500);
-  console.log('community counts',await p.evaluate(()=>({team:document.querySelectorAll('#teamCards .person').length,
+  await panel(p,'polls');await p.click('.poll-option[data-option=po2]');await p.waitForTimeout(500);
+  await panel(p,'calendar');await p.waitForTimeout(800);console.log('community counts',await p.evaluate(()=>({team:document.querySelectorAll('#teamCards .person').length,
     board:document.querySelectorAll('#boardFeed .feed-item').length,threads:document.querySelectorAll('#threadFeed .thread').length,
     circles:document.querySelectorAll('#circleCards .vol-card').length,shouts:document.querySelectorAll('#shoutoutFeed .feed-item').length,
     polls:document.querySelectorAll('#pollCards .poll').length,swaps:document.querySelectorAll('#swapFeed .feed-item').length,
     docs:document.querySelectorAll('#docCards .vol-card').length,digest:document.querySelectorAll('#digestFeed .feed-item').length,
     workspace:document.querySelectorAll('#workspaceCards .workspace-card').length,calendar:document.querySelectorAll('#monthCalendar .cal-cell.has').length,
     overflow:document.documentElement.scrollWidth-innerWidth})));
-  await p.click('#bridgeCheck');await p.waitForTimeout(400);
-  await p.evaluate(()=>document.querySelector('#poster').scrollIntoView());await p.waitForTimeout(600);
+  await panel(p,'workspace');await p.click('#bridgeCheck');await p.waitForTimeout(400);
+  await panel(p,'poster');await p.waitForTimeout(900);
   await p.selectOption('select[name=group]','wealdstone');
   await p.selectOption('select[name=language]','ur');
   await p.check('input[name=size][value=A5]');await p.waitForTimeout(600);
@@ -88,16 +94,16 @@ async function mock(p){
   await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++}});
   await p.click('#posterGenerate');await p.waitForTimeout(300);
   await p.click('#posterPrint');await p.waitForTimeout(300);
-  console.log('poster audit/print',await p.evaluate(()=>({result:document.querySelector('#posterResult').textContent,printed:window.__printed})),calls.filter(x=>x.includes('/api/poster')));
+  assert(await p.evaluate(()=>!!document.querySelector('#posterQr svg')),'poster QR did not render');console.log('poster audit/print',await p.evaluate(()=>({result:document.querySelector('#posterResult').textContent,printed:window.__printed})),calls.filter(x=>x.includes('/api/poster')));
   console.log('bridge check',await p.locator('#bridgeOutput').innerText());
   console.log('api calls',calls);
-  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);
-  await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/portal-mobile.png'});
-  await p.click('#teamTableBtn');console.log('team table visible',await p.evaluate(()=>!document.querySelector('#teamTable').hidden));await p.click('#teamCardsBtn');
-  await p.evaluate(()=>document.querySelector('#workspace').scrollIntoView());await p.waitForTimeout(300);
-  await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/workspace-mobile.png'});
-  await p.evaluate(()=>document.querySelector('#board').scrollIntoView());await p.waitForTimeout(300);
-  await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/community-mobile.png'});
-  console.log('errors',errs);await c.close();
+  await panel(p,'today');await p.waitForTimeout(300);
+  await p.screenshot({path:shotDir+'/portal-mobile.png'});
+  await panel(p,'directory');await p.click('#teamTableBtn');console.log('team table visible',await p.evaluate(()=>!document.querySelector('#teamTable').hidden));await p.click('#teamCardsBtn');
+  await panel(p,'workspace');await p.waitForTimeout(300);
+  await p.screenshot({path:shotDir+'/workspace-mobile.png'});
+  await panel(p,'board');await p.waitForTimeout(300);
+  await p.screenshot({path:shotDir+'/community-mobile.png'});
+  console.log('errors',errs);assert(errs.length===0,'portal page errors: '+errs.join('; '));await c.close();
 }
 await browser.close();
