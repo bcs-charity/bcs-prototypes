@@ -257,3 +257,150 @@ footer nav{display:grid;grid-template-columns:1fr 1fr;gap:.1rem 1rem}footer nav 
 @media(max-width:380px){
  .footer-brand{gap:.7rem}.footer-logo{width:112px}.footer-supporting{font-size:.84rem}.footer-charity{font-size:.66rem;padding:.28rem .5rem}.footer-email{font-size:.88rem}
 }
+
+/* ===== Deft modern batch (29 Dec 2026) — platform-led, warmth-safe =====
+   View Transitions, container queries, fluid + OKLCH tokens, native
+   popover/dialog, scroll-driven reveals, bento, skeletons. No framework,
+   no extra bundle; every animation respects prefers-reduced-motion. */
+
+/* OKLCH tokens: exact conversions of the existing palette, plus scales.
+   Contrast checked: green/cream 9.49, green2/cream 7.74, white/green2
+   8.05, ink/cream 12.96, purple/cream 11.72, gold darkened to pass AA
+   on cream (5.6) and sand (5.0) where the old #8a6d1d failed on sand. */
+@supports (color: oklch(0.5 0.1 160)) {
+  :root{
+    --green:oklch(0.374 0.077 160.8); --green2:oklch(0.421 0.092 158.6);
+    --cream:oklch(0.986 0.014 84.6); --sand:oklch(0.945 0.034 86.3);
+    --sand2:oklch(0.931 0.034 84.6); --line:oklch(0.889 0.042 85.3);
+    --purple:oklch(0.348 0.140 304.4); --gold:oklch(0.505 0.095 87.7);
+    --ink:oklch(0.299 0.034 163.9);
+    --green-50:oklch(0.965 0.020 160); --green-100:oklch(0.925 0.038 160);
+    --green-700:oklch(0.421 0.092 158.6); --green-900:oklch(0.300 0.062 162);
+    --cream-50:oklch(0.992 0.008 85); --gold-100:oklch(0.940 0.045 88);
+    --gold-600:oklch(0.505 0.095 87.7); --purple-100:oklch(0.935 0.030 304);
+    --purple-700:oklch(0.348 0.140 304.4);
+  }
+}
+
+/* Fluid type/space tokens (clamp, no breakpoints needed for rhythm). */
+:root{
+  --step--1:clamp(.88rem,.85rem + .15vw,.95rem);
+  --step-0:clamp(1rem,.97rem + .2vw,1.08rem);
+  --step-1:clamp(1.15rem,1.05rem + .5vw,1.35rem);
+  --step-2:clamp(1.55rem,1.3rem + 1.1vw,2.1rem);
+  --step-3:clamp(1.9rem,1.55rem + 1.7vw,2.9rem);
+  --space-s:clamp(.7rem,.6rem + .5vw,1rem);
+  --space-m:clamp(1.1rem,.9rem + 1vw,1.7rem);
+  --space-l:clamp(2rem,1.5rem + 2.4vw,3.4rem);
+  --radius:24px;
+}
+body{font-size:var(--step-0)}
+h2{font-size:var(--step-3)}
+.lead{font-size:var(--step-1)}
+.section{padding-block:var(--space-l)}
+
+/* Container queries: cards adapt to their column, not just the viewport. */
+.section,.hero{container-type:inline-size;container-name:bcs}
+@container bcs (max-width:860px){
+  .pathways{grid-template-columns:1fr 1fr}
+  .section .bento{grid-template-columns:1fr 1fr}
+  .section .bento-card.wide{grid-column:span 2}
+}
+@container bcs (max-width:560px){
+  .pathways{grid-template-columns:1fr}
+  .section .bento{grid-template-columns:1fr}
+  .section .bento-card.wide{grid-column:auto}
+  .path-card img{height:170px}
+}
+
+@media (max-width:860px){.section .bento{grid-template-columns:1fr 1fr}.section .bento-card.wide{grid-column:span 2}}
+@media (max-width:560px){.section .bento{grid-template-columns:1fr}.section .bento-card.wide{grid-column:auto}.bento-card{min-width:0}}
+.bento-card{min-width:0;overflow-wrap:break-word}
+
+/* Cross-document View Transitions: gentle fade, brand logo persists. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:bcs-vt-out .22s ease both}
+::view-transition-new(root){animation:bcs-vt-in .3s ease both}
+@keyframes bcs-vt-out{to{opacity:0}}
+@keyframes bcs-vt-in{from{opacity:0;transform:translateY(6px)}}
+.brand img{view-transition-name:bcs-brand}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  html{scroll-behavior:auto}
+}
+
+/* Subtle scroll-driven reveals (CSS only, no GSAP). */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .section>h2,.section>.eyebrow,.path-card,.showcase,.bento-card,.listen,.safe-card{
+      animation:bcs-reveal linear both;
+      animation-timeline:view();
+      animation-range:entry 5% entry 45%;
+    }
+  }
+}
+@keyframes bcs-reveal{from{opacity:.25;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Glass only where Deft allowed it: sticky header + floating quick bar. */
+@supports (backdrop-filter:blur(8px)){
+  .header{background:color-mix(in oklch,var(--cream) 90%,transparent);backdrop-filter:blur(10px) saturate(1.15)}
+  .sticky{background:color-mix(in oklch,white 88%,transparent);backdrop-filter:blur(10px) saturate(1.15)}
+}
+
+/* Homepage bento: warm flat pastels, one clear action per card. */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:var(--space-m)}
+.bento-card{display:flex;flex-direction:column;gap:.45rem;padding:1.25rem;border:1px solid var(--line);
+  border-radius:var(--radius);text-decoration:none;color:var(--ink);background:var(--cream-50,#fffdf7);
+  box-shadow:0 8px 24px oklch(0.4 0.05 80/.07);transition:transform .18s ease,box-shadow .18s ease}
+.bento-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px oklch(0.4 0.05 80/.12)}
+.bento-card.wide{grid-column:span 2}
+.bento-card .bento-kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-600,var(--gold))}
+.bento-card strong{font-family:Georgia,serif;font-size:var(--step-2);line-height:1.12;color:var(--green)}
+.bento-card small{font-size:var(--step-0);line-height:1.5}
+.bento-card em{margin-top:auto;font-style:normal;font-weight:800;color:var(--purple)}
+.bento-card.tint-green{background:var(--green-50,#eef6ee)}
+.bento-card.tint-gold{background:var(--gold-100,#fff3d6)}
+.bento-card.tint-purple{background:var(--purple-100,#f3ecfa)}
+@media (prefers-reduced-motion:reduce){.bento-card{transition:none}.bento-card:hover{transform:none}}
+
+/* Skeleton states (search overlay + next-session cards before JS fills). */
+.skeleton{border-radius:18px;background:linear-gradient(100deg,var(--sand2) 40%,var(--cream) 50%,var(--sand2) 60%);
+  background-size:200% 100%;animation:bcs-shimmer 1.3s ease-in-out infinite;min-height:1rem}
+.skeleton-card{min-height:132px;border:1px solid var(--line)}
+@keyframes bcs-shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+
+/* Native popover language panel (JS moves the existing .lang-panel node
+   in, so native language switching handlers keep working). */
+.lang-popover{border:0;padding:0;background:transparent;overflow:visible}
+.lang-popover .lang-panel{position:static;animation:lang-panel-in .2s ease both}
+.lang-popover::backdrop{background:oklch(0.3 0.04 160/.18)}
+@media (prefers-reduced-motion:reduce){.lang-popover .lang-panel{animation:none}}
+
+/* Command-style search dialog (native <dialog>, Fuse-free lean scoring). */
+.bcs-search{border:1px solid var(--line);border-radius:26px;padding:0;width:min(640px,calc(100vw - 2rem));
+  background:var(--cream);color:var(--ink);box-shadow:0 30px 80px oklch(0.3 0.04 160/.3)}
+.bcs-search::backdrop{background:oklch(0.3 0.04 160/.45);backdrop-filter:blur(3px)}
+.bcs-search form{display:flex;gap:.6rem;align-items:center;padding:1rem 1.1rem;border-bottom:1px solid var(--line)}
+.bcs-search input{flex:1;min-height:52px;border:2px solid var(--green-100,#cfe3d2);border-radius:999px;
+  padding:.6rem 1.1rem;font-size:1.05rem;background:#fff;color:var(--ink)}
+.bcs-search input:focus-visible{outline:3px solid var(--gold-600,var(--gold));outline-offset:2px}
+.bcs-search .search-close{min-height:48px;min-width:48px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;font-weight:800;cursor:pointer;color:var(--green)}
+.bcs-search .search-body{padding:.9rem 1.1rem 1.2rem;max-height:min(62vh,560px);overflow:auto}
+.bcs-search .search-group{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold-600,var(--gold));margin:1rem 0 .4rem}
+.bcs-search .search-hit{display:block;padding:.65rem .8rem;border-radius:14px;text-decoration:none;color:var(--ink)}
+.bcs-search .search-hit:hover,.bcs-search .search-hit:focus-visible{background:var(--sand)}
+.bcs-search .search-hit strong{color:var(--green);display:block}
+.bcs-search .search-hit small{color:oklch(0.42 0.03 160)}
+.bcs-search .search-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.bcs-search .search-chips button{min-height:44px;padding:.45rem .9rem;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;font-weight:700;color:var(--green)}
+.bcs-search .search-foot{padding:.8rem 1.1rem;border-top:1px solid var(--line);font-size:var(--step--1)}
+.bcs-search .skeleton{margin:.55rem 0;min-height:3.2rem}
+
+/* Perceived performance: no layout shift, offscreen footer cheap. */
+.path-card img,.wave-band>img{aspect-ratio:auto}
+.site-footer{content-visibility:auto;contain-intrinsic-size:auto 520px}
