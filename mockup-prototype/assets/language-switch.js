@@ -44,7 +44,7 @@
     'Support us': 'support_us.title',
     'Supporting someone who is bereaved': 'supporting_someone.title'
   };
-  const originals = new WeakMap();
+  const originals = new WeakMap(); const tracked = new Set();
   function translateChrome(strings) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
@@ -56,11 +56,37 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {
-      if (!originals.has(node)) originals.set(node, node.nodeValue);
+      if (!originals.has(node)) originals.set(node, node.nodeValue); tracked.add(node);
       const key = CHROME[originals.get(node).trim()];
       const lead = originals.get(node).match(/^\s*/)[0];
       const trail = originals.get(node).match(/\s*$/)[0];
       node.nodeValue = lead + (strings && strings[key] ? strings[key] : originals.get(node).trim()) + trail;
+    });
+  }
+
+  function restoreChrome(data) {
+    // Restore every node we ever translated, whatever it currently says.
+    tracked.forEach(node => { if (node.isConnected) node.nodeValue = originals.get(node); });
+    // Reverse-map any foreign chrome string (e.g. nodes recreated by
+    // showcase JS, or a page loaded already-translated) back to English.
+    if (!data) return;
+    const reverse = {};
+    Object.entries(CHROME).forEach(([english, key]) => {
+      Object.values(data).forEach(strings => { if (strings && strings[key]) reverse[strings[key]] = english; });
+    });
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || p.closest('.lang-panel, .native-lang-panel, script, style, .pf-form')) return NodeFilter.FILTER_REJECT;
+        return reverse[node.nodeValue.trim()] ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const lead = node.nodeValue.match(/^\s*/)[0];
+      const trail = node.nodeValue.match(/\s*$/)[0];
+      node.nodeValue = lead + reverse[node.nodeValue.trim()] + trail;
     });
   }
 
@@ -129,7 +155,7 @@
     document.documentElement.dir = 'ltr';
     document.querySelectorAll('.lang-selector summary').forEach(s => {
       const label = s.querySelector('.lang-current');
-      if (label) label.textContent = code === 'en' ? 'Choose language' : NAMES[code];
+      if (label) label.textContent = NAMES[code];
     });
     document.querySelectorAll('[data-language-choice]').forEach(a => {
       const on = a.dataset.languageChoice === code;
@@ -147,7 +173,7 @@
     document.querySelectorAll('.pf-lang[data-lang="' + code + '"]').forEach(b => {
       if (!b.classList.contains('on')) b.click();
     });
-    if (code === 'en') { translateChrome(null); panel(null, 'en'); return; }
+    if (code === 'en') { restoreChrome(null); panel(null, 'en'); loadData().then(d => { if (current === 'en') restoreChrome(d); }).catch(() => {}); return; }
     const data = await loadData().catch(() => null);
     if (current !== code) return;
     const strings = data && data[code];

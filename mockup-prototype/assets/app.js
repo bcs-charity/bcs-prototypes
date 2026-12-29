@@ -5,14 +5,14 @@ document.querySelectorAll('.has-mega>.nav-btn').forEach(b=>b.addEventListener('c
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);document.querySelectorAll('.has-mega').forEach(x=>x.classList.remove('open'))}});
 const pill=document.getElementById('officePill');if(pill){const d=new Date(),open=[1,3,4].includes(d.getDay())&&d.getHours()>=9&&d.getHours()<15;pill.textContent=open?'● Office open today 9–3':'○ Office hours Mon, Wed & Thu 9–3'}
 const sf=document.getElementById('searchForm');
-async function doSearch(q){const box=document.getElementById('searchResults');if(!box)return;const idx=await fetch('assets/search-index.json?v=20261229-8').then(r=>r.json());const syn={kid:'child',children:'child',bereavement:'grief',death:'grief',died:'grief',group:'groups',counselling:'support',help:'support',language:'languages',podcast:'podcasts',donate:'support',donation:'support','gift aid':'support',crisis:'urgent',samaritans:'urgent',transcript:'listen',audio:'listen',partner:'pathways',anniversary:'pathways',language:'languages',romanian:'languages',urdu:'languages',polish:'languages'};const terms=q.toLowerCase().split(/\s+/).filter(Boolean).flatMap(t=>[t,syn[t]].filter(Boolean));const hits=idx.map(p=>({p,s:terms.reduce((a,t)=>a+(p.title.toLowerCase().includes(t)?5:0)+(p.desc.toLowerCase().includes(t)?3:0)+(p.text.toLowerCase().includes(t)?1:0),0)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,12);box.innerHTML=hits.length?hits.map(({p})=>`<article class="result"><h3><a href="${p.url}">${p.title}</a></h3><p>${p.desc||''}</p></article>`).join(''):'<article class="result"><h3>No results found</h3><p>Try child, group, training, podcasts, transcript or languages — or call <a href="tel:02084275720">020 8427 5720</a>.</p></article>'}
+async function doSearch(q){const box=document.getElementById('searchResults');if(!box)return;const idx=await fetch('assets/search-index.json?v=20261229-9').then(r=>r.json());const syn={kid:'child',children:'child',bereavement:'grief',death:'grief',died:'grief',group:'groups',counselling:'support',help:'support',language:'languages',podcast:'podcasts',donate:'support',donation:'support','gift aid':'support',crisis:'urgent',samaritans:'urgent',transcript:'listen',audio:'listen',partner:'pathways',anniversary:'pathways',language:'languages',romanian:'languages',urdu:'languages',polish:'languages'};const terms=q.toLowerCase().split(/\s+/).filter(Boolean).flatMap(t=>[t,syn[t]].filter(Boolean));const hits=idx.map(p=>({p,s:terms.reduce((a,t)=>a+(p.title.toLowerCase().includes(t)?5:0)+(p.desc.toLowerCase().includes(t)?3:0)+(p.text.toLowerCase().includes(t)?1:0),0)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,12);box.innerHTML=hits.length?hits.map(({p})=>`<article class="result"><h3><a href="${p.url}">${p.title}</a></h3><p>${p.desc||''}</p></article>`).join(''):'<article class="result"><h3>No results found</h3><p>Try child, group, training, podcasts, transcript or languages — or call <a href="tel:02084275720">020 8427 5720</a>.</p></article>'}
 sf?.addEventListener('submit',e=>{e.preventDefault();doSearch(document.getElementById('searchInput').value)});
 document.querySelectorAll('.popular button').forEach(b=>b.addEventListener('click',()=>{document.getElementById('searchInput').value=b.textContent;doSearch(b.textContent)}));
 const q=new URLSearchParams(location.search).get('q');if(q&&sf){document.getElementById('searchInput').value=q;doSearch(q)}
 /* Lean npm polish loader (Lucide/Fuse/Leaflet/FullCalendar/Motion lazy bundles). */
 (() => { const src=document.currentScript?.src||''; const base=src.replace(/app\.js(?:\?.*)?$/,'');
- const css=document.createElement('link'); css.rel='stylesheet'; css.href=base+'polish.css?v=20261229-8'; document.head.appendChild(css);
- const js=document.createElement('script'); js.src=base+'polish.js?v=20261229-8'; js.defer=true; document.head.appendChild(js); })();
+ const css=document.createElement('link'); css.rel='stylesheet'; css.href=base+'polish.css?v=20261229-9'; document.head.appendChild(css);
+ const js=document.createElement('script'); js.src=base+'polish.js?v=20261229-9'; js.defer=true; document.head.appendChild(js); })();
 
 /* ===== Deft modern batch (29 Dec 2026): native popover language panel,
    command-style search dialog with skeleton + grouped results.
@@ -85,7 +85,7 @@ const q=new URLSearchParams(location.search).get('q');if(q&&sf){document.getElem
   let indexPromise = null;
   const esc = s => String(s ?? '').replace(/[&<>"']/g,
     c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const loadIndex = () => indexPromise ??= fetch('assets/search-index.json?v=' + '20261229-8')
+  const loadIndex = () => indexPromise ??= fetch('assets/search-index.json?v=' + '20261229-9')
     .then(r => r.json()).catch(() => []);
   const groupOf = url =>
     /group|event|news|conference/.test(url) ? 'Groups, events & news' :

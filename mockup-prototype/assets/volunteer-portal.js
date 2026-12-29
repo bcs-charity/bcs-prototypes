@@ -36,8 +36,8 @@ function loadLibs(){
   if(window.BCSPortalLibs)return Promise.resolve();
   if(libsPromise)return libsPromise;
   libsPromise=new Promise(resolve=>{
-    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/portal-libs.css?v=20261229-8';document.head.append(css);
-    const sc=document.createElement('script');sc.src='assets/portal-libs.js?v=20261229-8';
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/portal-libs.css?v=20261229-9';document.head.append(css);
+    const sc=document.createElement('script');sc.src='assets/portal-libs.js?v=20261229-9';
     sc.onload=()=>resolve();sc.onerror=()=>resolve();document.body.append(sc);
   });
   return libsPromise;
