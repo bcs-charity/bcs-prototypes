@@ -342,10 +342,17 @@ h2{font-size:var(--step-3)}
 }
 @keyframes bcs-reveal{from{opacity:.25;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-/* Glass only where Deft allowed it: sticky header + floating quick bar. */
+/* Glass floating quick bar only. Do NOT put backdrop-filter/filter/transform
+   on .header: it becomes the containing block for the fixed mobile menu,
+   trapping .primary.open inside the header instead of full-screen. */
+.header{position:sticky;top:0;z-index:60;background:color-mix(in oklch,var(--cream) 94%,transparent);box-shadow:0 6px 24px oklch(0.4 0.05 80/.08)}
 @supports (backdrop-filter:blur(8px)){
-  .header{background:color-mix(in oklch,var(--cream) 90%,transparent);backdrop-filter:blur(10px) saturate(1.15)}
   .sticky{background:color-mix(in oklch,white 88%,transparent);backdrop-filter:blur(10px) saturate(1.15)}
+}
+@media(max-width:900px){
+  .primary.open{display:block;position:fixed;inset:0;width:100%;height:100dvh;z-index:200;overflow:auto;overscroll-behavior:contain;background:var(--cream)}
+  body.menu-open{overflow:hidden}
+  .menu-head{position:sticky;top:0;background:var(--cream);padding:.4rem 0 .8rem;z-index:1}
 }
 
 /* Homepage bento: warm flat pastels, one clear action per card. */
@@ -404,3 +411,9 @@ h2{font-size:var(--step-3)}
 /* Perceived performance: no layout shift, offscreen footer cheap. */
 .path-card img,.wave-band>img{aspect-ratio:auto}
 .site-footer{content-visibility:auto;contain-intrinsic-size:auto 520px}
+
+/* Menu/search/language visibility fixes (29 Dec 2026). */
+body.menu-open .sticky{display:none}
+.lang-options a{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;min-height:48px;padding:.65rem .8rem;border:1px solid #e2d0aa;border-radius:14px;background:#fff8e8;text-decoration:none}
+.bcs-search input{min-width:0}
+.bcs-search{overflow:hidden}
