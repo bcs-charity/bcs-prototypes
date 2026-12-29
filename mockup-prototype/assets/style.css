@@ -439,3 +439,8 @@ body.menu-open .sticky{display:none}
 .native-lang-panel .native-lang-grid article:nth-child(3){background:#f3ecfa}
 .native-lang-panel .native-lang-grid article:nth-child(4){background:#fffdf7}
 .native-lang-panel .native-lang-urgent{background:#fff0c9;border:1px solid #e2c878;border-radius:16px;padding:.8rem 1rem}
+/* Discreet volunteers entry at the foot of the mobile menu. */
+@media(max-width:900px){
+  .primary .menu-foot a.menu-volunteers{width:auto;justify-self:center;margin-top:.15rem;padding:.65rem 1rem;background:transparent;color:var(--muted,#5f6b62);border:0;border-radius:999px;font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:.22em}
+  .primary .menu-foot a.menu-volunteers:hover,.primary .menu-foot a.menu-volunteers:focus-visible{background:var(--sand2);color:var(--ink)}
+}

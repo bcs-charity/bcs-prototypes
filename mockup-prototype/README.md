@@ -61,3 +61,4 @@ Volunteers portal only, authenticated and dummy: flyer-wave poster
 with venue/group/language/destination, A4/A5 print, local QR
 generation, audit-logged generate/print. See
 `volunteer-portal-worker/README.md`.
+Mobile menu: keep a discreet “Volunteers login” link at the very bottom of `.menu-foot` (after Call/Languages/Contact), styled smaller and quieter than the main menu actions. Shared stylesheet cache version for this change: `20261229-15`.
