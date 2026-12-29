@@ -103,3 +103,25 @@
 @media(max-width:700px){#monthCalendar .fc-toolbar{flex-direction:column;gap:8px}}
 
 .bridge-output{background:#10251d;color:#eafff2;border-radius:14px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:.9rem;line-height:1.5}
+
+
+/* Worried / handbook simulator — dummy training only */
+.worried .honest-note{margin-bottom:18px}
+.handbook-warning{background:#fff3d6;border:2px solid #d8a928;border-radius:16px;padding:14px 16px;font-weight:700;color:#5c4300;line-height:1.55}
+.handbook-start,.handbook-secondary{font:inherit;font-weight:800;border-radius:999px;padding:12px 18px;min-height:52px;cursor:pointer}
+.handbook-start{border:0;background:#174c3a;color:#fff}
+.handbook-secondary{border:2px solid #174c3a;background:#fff;color:#174c3a}
+.handbook-search{display:grid;gap:7px;font-weight:800;color:#174c3a;margin:12px 0}
+.handbook-search input{font:inherit;font-weight:400;border:2px solid #d8c690;border-radius:14px;padding:12px 14px;min-height:52px;background:#fff}
+.handbook-chapter{background:#fff;border:1px solid #ead9ae;border-radius:18px;padding:16px 18px;margin:10px 0;line-height:1.6}
+.handbook-chapter summary{font-weight:900;color:#174c3a;cursor:pointer;min-height:44px}
+.handbook-chapter li{margin:.45em 0}
+.handbook-say{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.handbook-say>div{background:#f7fbf7;border:1px solid #dfeee2;border-radius:14px;padding:12px 14px}
+.handbook-run progress{width:100%;height:18px;accent-color:#174c3a}
+.handbook-feedback{background:#eef7ef;border-left:6px solid #2e7d5b;border-radius:12px;padding:12px 14px;font-weight:700;line-height:1.55}
+.handbook-choices{display:grid;gap:10px;margin:14px 0}
+.handbook-choices button{font:inherit;font-weight:700;text-align:left;background:#fffdf7;border:2px solid #d8c690;border-radius:16px;padding:14px 16px;min-height:56px;cursor:pointer;line-height:1.45}
+.handbook-choices button:hover,.handbook-choices button:focus-visible{border-color:#174c3a;background:#eef7ef}
+@media(max-width:700px){.handbook-say{grid-template-columns:1fr}.handbook-start,.handbook-secondary{width:100%;margin:4px 0}}
+@media(prefers-reduced-motion:reduce){.handbook-run{animation:none}}

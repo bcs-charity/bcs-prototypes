@@ -29,6 +29,7 @@ async function load(){
   const role=$('#roleSelect').value;
   data=await api('/api/portal?role='+encodeURIComponent(role));
   renderAll();
+  loadHandbook();
   if(role==='admin')loadAudit();
 }
 let libsPromise=null;
@@ -149,6 +150,73 @@ async function loadAudit(){
     el.querySelectorAll('p').forEach(p=>p.style.whiteSpace='pre-line');
   }catch{el.innerHTML=card('Audit log','Unavailable','The audit log could not be loaded from the portal service.')}
 }
+let handbook=null,handbookScenario=null,handbookStep=0,handbookAnswers=[];
+async function loadHandbook(){
+  const root=$('#handbookRoot');if(!root)return;
+  try{
+    handbook=await api('/api/handbook?role='+encodeURIComponent($('#roleSelect').value));
+    handbookScenario=null;handbookStep=0;handbookAnswers=[];
+    renderHandbook();
+  }catch{root.innerHTML='<p>The dummy handbook simulator could not be loaded from the portal service. Safeguarding policies above remain visible; real concerns use the charity route, not this prototype.</p>'}
+}
+function handbookList(items){return `<ul>${(items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+function renderHandbook(){
+  const root=$('#handbookRoot');if(!root||!handbook)return;
+  if(handbookScenario){renderScenario();return}
+  root.innerHTML=`
+    <h3>Practice a dummy scenario</h3>
+    <div class="vol-grid handbook-scenarios">${handbook.scenarios.map(s=>`<article class="vol-card"><span class="badge">Dummy scenario · ${s.steps.length} decisions</span><h3>${esc(s.title)}</h3><p>${esc(s.context)}</p><button type="button" class="handbook-start" data-scenario="${esc(s.id)}">Start scenario</button></article>`).join('')}</div>
+    <h3>Handbook chapters</h3>
+    <label class="handbook-search">Search handbook <input id="handbookSearch" type="search" placeholder="suicide, child, domestic, language, records…"></label>
+    <div id="handbookChapters">${handbook.chapters.map(ch=>`<details class="handbook-chapter" data-search="${esc((ch.title+' '+ch.summary+' '+ch.points.join(' ')).toLowerCase())}"><summary>${esc(ch.title)}</summary><p><strong>${esc(ch.summary)}</strong></p>${handbookList(ch.points)}<div class="handbook-say"><div><h4>Say</h4>${handbookList(ch.say)}</div><div><h4>Avoid</h4>${handbookList(ch.avoid)}</div></div></details>`).join('')}</div>
+    <details class="handbook-chapter"><summary>Dave/trustee checks before real use</summary>${handbookList(handbook.daveChecks)}</details>
+    <details class="handbook-chapter"><summary>Prior-art sources used</summary><ul>${handbook.sources.map(x=>`<li><a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.title)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul></details>`;
+  root.querySelectorAll('[data-scenario]').forEach(b=>b.onclick=()=>{
+    handbookScenario=handbook.scenarios.find(s=>s.id===b.dataset.scenario);
+    handbookStep=0;handbookAnswers=[];renderScenario();
+    $('#worried').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  const search=$('#handbookSearch');
+  if(search)search.addEventListener('input',()=>{
+    const q=search.value.trim().toLowerCase();
+    root.querySelectorAll('.handbook-chapter[data-search]').forEach(d=>{d.hidden=Boolean(q&&!d.dataset.search.includes(q))});
+  });
+}
+function renderScenario(feedback=''){
+  const root=$('#handbookRoot'),s=handbookScenario;if(!root||!s)return;
+  if(handbookStep>=s.steps.length){renderScenarioComplete();return}
+  const step=s.steps[handbookStep];
+  root.innerHTML=`<article class="vol-card handbook-run">
+    <span class="badge">Dummy scenario · decision ${handbookStep+1} of ${s.steps.length}</span>
+    <h3>${esc(s.title)}</h3><p>${esc(s.context)}</p>
+    <progress value="${handbookStep}" max="${s.steps.length}" aria-label="Scenario progress"></progress>
+    ${feedback?`<p class="handbook-feedback" role="status">${esc(feedback)}</p>`:''}
+    <h4>${esc(step.prompt)}</h4>
+    <div class="handbook-choices">${step.choices.map(c=>`<button type="button" data-choice="${esc(c.id)}">${esc(c.text)}</button>`).join('')}</div>
+    <p><button type="button" class="handbook-secondary" id="handbookExit">Back to scenarios</button></p>
+  </article>`;
+  root.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{
+    const picked=step.choices.find(c=>c.id===b.dataset.choice);
+    handbookAnswers.push(picked.id);handbookStep++;
+    renderScenario(`${picked.level==='best'?'Best practice':picked.level==='caution'?'Caution':'Unsafe'}: ${picked.feedback}`);
+  });
+  $('#handbookExit').onclick=()=>{handbookScenario=null;renderHandbook()};
+}
+async function renderScenarioComplete(){
+  const root=$('#handbookRoot'),s=handbookScenario;if(!root||!s)return;
+  const levels=s.steps.map((step,i)=>step.choices.find(c=>c.id===handbookAnswers[i])?.level);
+  const best=levels.filter(x=>x==='best').length;
+  root.innerHTML=`<article class="vol-card handbook-run"><span class="badge">Dummy scenario complete</span>
+    <h3>${esc(s.title)}</h3><p><strong>${best} of ${s.steps.length}</strong> decisions matched best practice. This is learning, not a pass/fail judgement.</p>
+    <p>${esc(s.takeaway)}</p><p class="form-result" id="handbookCompleteResult">Recording dummy completion…</p>
+    <p><button type="button" class="handbook-start" id="handbookAgain">Try again</button> <button type="button" class="handbook-secondary" id="handbookBack">All scenarios & handbook</button></p></article>`;
+  $('#handbookAgain').onclick=()=>{handbookStep=0;handbookAnswers=[];renderScenario()};
+  $('#handbookBack').onclick=()=>{handbookScenario=null;renderHandbook()};
+  try{
+    const d=await api('/api/handbook/complete',{method:'POST',body:JSON.stringify({scenarioId:s.id,answers:handbookAnswers})});
+    $('#handbookCompleteResult').textContent=d.message;
+  }catch{$('#handbookCompleteResult').textContent='Dummy completion could not be recorded; no real case details were sent.'}
+}
 function renderAll(){
   if(!data)return;
   const role=roles[data.role]||roles.listener;
@@ -156,7 +224,7 @@ function renderAll(){
   $('#homeCards').innerHTML=[
     card('Start here','Your role preview',role.text),
     card('Office','Office hours','Monday, Wednesday and Thursday, 9am–3pm. Call 020 8427 5720; leave a message outside those hours.'),
-    card('Always visible','Safeguarding','Policies and escalation route are one tap away in this portal.','<p><a href="#policies">Safeguarding →</a></p>'),
+    card('Always visible','Safeguarding','Policies and escalation route are one tap away in this portal.','<p><a href="#policies">Safeguarding →</a> · <a href="#worried">I’m worried simulator →</a></p>'),
     card('Next session',data.sessions[0]?.title||'No sessions',data.sessions[0]?fmtDate(data.sessions[0].starts_at)+' · '+data.sessions[0].venue:'Sessions will appear here.')
   ].join('');
   $('#sessionCards').innerHTML=data.sessions.map(s=>card(s.kind+' · '+fmtDate(s.starts_at),s.title,`${s.detail} Venue: ${s.venue}. Lead: ${s.lead}. ${s.places}.`)).join('')||'<p>No sessions for this role yet.</p>';

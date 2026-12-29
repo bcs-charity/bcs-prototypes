@@ -5,6 +5,8 @@
    selector, not a real permission: every allowlisted account may preview
    every role until Dave confirms real roles. No real personal, client or
    safeguarding-case data belongs here. */
+import { handbookForRole, validateHandbookCompletion } from "./handbook.js";
+
 const GOOGLE_CLIENT_ID = "117004760545-hpcplqb02eguic24j1v86sohhlvag5j5.apps.googleusercontent.com";
 const ALLOWED_EMAILS = new Set(["jlscott.uk@gmail.com", "davescott121@gmail.com", "davescott@bereavementcareandsupport.co.uk", "jonscott@bereavementcareandsupport.co.uk"]);
 const ALLOWED_ORIGINS = new Set(["https://bcs-charity.github.io", "https://new.bereavementcareandsupport.co.uk", "https://bereavementcareandsupport.co.uk"]);
@@ -215,6 +217,19 @@ export default {
         }
       } catch (e) { return json(req, { ok: false, error: "community store unavailable" }, 503); }
       return json(req, { ok: false, error: "unknown community action" }, 400);
+    }
+
+    if (path === "/api/handbook" && req.method === "GET") {
+      await audit(env, email, "handbook.view", "role=" + role);
+      return json(req, handbookForRole(role));
+    }
+
+    if (path === "/api/handbook/complete" && req.method === "POST") {
+      let body; try { body = await req.json(); } catch { return json(req, { ok: false, error: "invalid json" }, 400); }
+      const result = validateHandbookCompletion(body);
+      if (!result.ok) return json(req, result, 400);
+      await audit(env, email, "handbook.complete", `${result.scenarioId}: best ${result.best}/${result.steps}, caution ${result.caution}, unsafe ${result.unsafe}`);
+      return json(req, { ...result, dummyData: true, message: "Dummy scenario completion recorded in the audit log. No real case details were sent." });
     }
 
     if (path === "/api/resources" && req.method === "GET") {

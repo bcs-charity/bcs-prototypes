@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build:libs": "esbuild frontend/portal-libs-entry.js --bundle --minify --format=iife --outfile=frontend/assets/portal-libs.js",
-    "test": "node test/portal.test.mjs"
+    "test": "node test/handbook.test.mjs && node test/portal.test.mjs"
   },
   "keywords": [],
   "author": "",

@@ -132,3 +132,15 @@ static, native accessible controls cover the need. Bundle is
 lazy-loaded only after sign-in so the gate stays light. Build:
 `npx esbuild frontend/portal-libs-entry.js --bundle --minify
 --format=iife --outfile=frontend/assets/portal-libs.js`.
+
+## Worried / handbook simulator — dummy training only
+
+Authenticated `GET /api/handbook?role=...` serves fictional scenarios and
+handbook chapters from `src/handbook.js`; `POST /api/handbook/complete`
+validates scenario answers and audit-logs only scenario ID and best/caution/
+unsafe counts. No free text or real case details are accepted. Content was
+researched against Charity Commission, Working Together, Care Act, NCVO,
+NSPCC, Samaritans, Cruse and Child Bereavement UK prior art. Dave/trustees
+must confirm designated lead/deputy, Harrow/Hillingdon routes, records,
+lone-working, language fallback and suicide/self-harm protocol before real
+volunteer use.
