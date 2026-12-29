@@ -59,7 +59,7 @@ export function LanguagesExperience() {
   }, [code]);
 
   return (
-    <section className="native-languages" aria-label="Information in other languages">
+    <section className="native-languages" aria-label="Information in other languages">{CODES.map((c) => <span key={c} id={c} lang={c} hidden />)}
       <div key={code} ref={hostRef} className="native-languages-host" lang={code} dir={code === 'ur' || code === 'ar' ? 'rtl' : 'ltr'} />
       <noscript>
         <p>Information in other languages needs JavaScript on this prototype. Please call 020 8427 5720.</p>

@@ -35,6 +35,18 @@ export function blockHtml(html: string) {
   return /^\s*<(section|div)\b/i.test(html) ? html : `<section class="band"><div class="wrap">${html}</div></section>`;
 }
 
+
+/** Hide decorative emoji from screen readers; visible text is unchanged.
+ * Only text outside tags is touched, so attributes (alt/aria-label) stay intact,
+ * and emoji already wrapped in aria-hidden spans are not double-wrapped. */
+export function hideDecorativeEmoji(html: string): string {
+  return html.split(/(<[^>]+>)/g).map((part, i, parts) => {
+    if (part.startsWith('<')) return part;
+    if (/aria-hidden="true"/.test(parts[i - 1] || '')) return part;
+    return part.replace(/(🔊|📞|🏠|❤️|☎)/g, '<span aria-hidden="true">$1</span>');
+  }).join('');
+}
+
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
 /**
@@ -180,12 +192,12 @@ function Block({ block, page, onSelectBlock, selected }: { block: ContentBlock; 
     <div className={className} aria-current={selected ? 'true' : undefined} data-block-id={block.id}
       onClickCapture={onSelectBlock ? select : undefined} onSubmitCapture={onSelectBlock ? select : undefined}
       title={onSelectBlock ? `Tap to edit: ${name}` : undefined}>
-      {affordance}<div dangerouslySetInnerHTML={{ __html: blockHtml(block.html) }} />
+      {affordance}<div dangerouslySetInnerHTML={{ __html: hideDecorativeEmoji(blockHtml(block.html)) }} />
     </div>
   );
   const rendered: React.ReactNode[] = [];
   for (let i = 0; i < parts.length; i += 3) {
-    if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: balanceHtmlFragment(parts[i]) }} />);
+    if (parts[i]) rendered.push(<div key={`html-${i}`} dangerouslySetInnerHTML={{ __html: hideDecorativeEmoji(balanceHtmlFragment(parts[i])) }} />);
     const formIndex = Number(parts[i + 2]);
     if (page.forms[formIndex]) rendered.push(<SimulatedForm key={`form-${i}`} form={page.forms[formIndex]} homepage={page.slug==='index'} />);
   }
@@ -225,7 +237,7 @@ export function PageView({ sourcePage, previewPage, onSelectBlock, selectedBlock
     <main key={previewPage ? `${previewPage.slug}:${previewPage.title}:${previewPage.h1}:${JSON.stringify(previewPage.blocks.map((b) => [b.id,b.html]))}` : page.slug} id="main" ref={mainRef} className={`page page-${page.kind}`}>
       {page.kind === 'languages' && !previewPage ? (
         <Suspense fallback={(
-          <section className="band native-languages-fallback">
+          <section className="band native-languages-fallback"><span id="en" lang="en" hidden></span><span id="ro" lang="ro" hidden></span><span id="gu" lang="gu" hidden></span><span id="pa" lang="pa" hidden></span><span id="ta" lang="ta" hidden></span><span id="ur" lang="ur" hidden></span><span id="pl" lang="pl" hidden></span><span id="ar" lang="ar" hidden></span>
             <p className="eyebrow">Information in other languages</p>
             <h1>Languages</h1>
             <p>Our support is in English only and we do not provide translators.</p>

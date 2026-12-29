@@ -90,7 +90,7 @@ button,.button,.btn,.pbtn,.bcbtn,.bc-gethelp-btn,.wide-btn,
   border-color:rgba(16,61,37,.13);border-radius:24px;
   box-shadow:0 28px 70px rgba(16,61,37,.16);
 }
-.mega-group h2{letter-spacing:.11em}
+.mega-group h2,.mega-group-label{letter-spacing:.11em}
 .mega-group a{border-radius:12px}
 .mega-group a:hover{background:#f1f6ec}
 .menu-button{border-radius:999px;box-shadow:var(--shadow-sm)}
@@ -840,10 +840,12 @@ body:has(.inline-edit-button) .site-footer{padding-bottom:6.5rem}
 
 /* Safe additive accessibility polish — no layout/identity change */
 .skip-link{position:absolute;left:1rem;top:-4rem;z-index:1000;background:#fff;color:#173f31;padding:.7rem 1rem;border:3px solid #b7791f;border-radius:0 0 12px 12px;font-weight:800}
-.skip-link:focus{top:0}
+.skip-link:focus{top:0;background:#fff;color:#173f31}
 :focus-visible{outline:3px solid #b7791f;outline-offset:3px}
 .popular-searches button{min-height:44px}
 .native-form-what-next{background:#f4f8f5;border:1px solid #cbbd9d;border-radius:12px;padding:.8rem 1rem}
 .native-form-reference{font-size:1.15em;letter-spacing:.02em;background:#fdf6e3;padding:.1em .35em;border-radius:6px}
 .search-zero{background:#fdf6e3;border:1px solid #e5d8bd;border-radius:14px;padding:1rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+@media(prefers-reduced-motion:reduce){.bc-stats-track{animation:none!important}}

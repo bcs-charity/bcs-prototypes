@@ -124,7 +124,7 @@
         }
         h += p('children.language_children') + p('shared.personal_translation') +
           p('shared.consent_confidentiality');
-        h += contactBtns('<a class="btn green" href="mailto:admin@bereavementcareandsupport.co.uk?subject=Referral">' +
+        h += contactBtns('<a class="btn green" href="children-and-young-people.html#referral-form">' +
           esc(tr('children.end_refer')) + '</a>');
         return h;
       }

@@ -222,12 +222,12 @@ export function orderHomepageBlocks(page: PageContent): ContentBlock[] {
     return 18;
   };
   const withTrust = page.blocks.some(b=>(b.html||'').includes('bc-trust-line')) ? page.blocks : [{id:'index-trust-line',type:'richText' as const,html:'<p class="bc-trust-line">Free · Confidential · Harrow and Hillingdon · Since 1981</p>',locked:false,reviewStatus:'approved' as const},...page.blocks];
-  const withStats = withTrust.some(b=>(b.html||'').includes('bc-stats-banner')) ? withTrust : [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...withTrust];
+  const withStats = withTrust.some(b=>(b.html||'').includes('bc-stats-banner')) ? withTrust : [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" role="region" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span aria-hidden="true">Founded 1981 · Over 45 years of caring and support</span><span aria-hidden="true">About 150 volunteers · A dedicated team who care</span><span aria-hidden="true">Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...withTrust];
   return withStats
     .filter((block,idx,arr) => !/Or browse support routes|Start where you are|journey-grid|stats-row/i.test(block.html || '') && arr.findIndex(b=>(b.html||'').replace(/\s+/g,' ').trim()===(block.html||'').replace(/\s+/g,' ').trim())===idx)
     .map((block, index) => ({ block, index, rank: rank(block) }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
-    .map(({ block }) => block);
+    .map(({ block }) => ({ ...block, html: enhanceStatsBanner(block.html || '') }));
 }
 
 const BLOCK_TYPES = new Set<BlockType>([
@@ -253,7 +253,17 @@ export function rewriteBookPicture(html:string,slug:string){if(slug!=='bereaveme
 export function rewriteApiLink(html:string){return html.split('https://drive.google.com/file/d/10ZfTyV1RirKJlCOR_U409MAgE2sFSF3h/view?usp=share_link').join('https://bit.ly/bereavement-care')} 
 export function rewriteTrainingPicture(html:string,slug:string){if(slug!=='training')return html;return html.split('https://new.bereavementcareandsupport.co.uk/assets/img/live-childrenservice1.jpg').join('https://img1.wsimg.com/isteam/ip/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/children-service-indian-boy.jpg')} 
 export function rewriteFormLogo(html:string){return html.replace(/(<iframe[^>]*docs\.google\.com\/forms[^>]*>)/g,'<div class="bc-form-logo"><img src="https://new.bereavementcareandsupport.co.uk/assets/img/bcs-logo.png" alt="Bereavement Care and Support" onerror="this.style.display=\'none\'"></div>$1')} 
-export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')return html;return html.replace(/<p class="eyebrow">Free[^<]*Confidential[^<]*No time limit<\/p>/,'')}
+
+export function enhanceStatsBanner(html:string):string{
+  if(!html.includes('bc-stats-banner')) return html;
+  let out=html.replace('<div class="bc-stats-banner" aria-label="Bereavement Care facts">','<div class="bc-stats-banner" role="region" aria-label="Bereavement Care facts">');
+  for(const label of ['Founded 1981 · Over 45 years of caring and support','About 150 volunteers · A dedicated team who care','Free support · No fees or charges']){
+    const plain=`<span>${label}</span>`; const first=out.indexOf(plain); const second=out.indexOf(plain,first+plain.length);
+    if(second!==-1) out=out.slice(0,second)+`<span aria-hidden="true">${label}</span>`+out.slice(second+plain.length);
+  }
+  return out;
+}
+export function rewriteStatsBanner(html:string,slug:string){if(slug!=='index')return html;return enhanceStatsBanner(html).replace(/<p class="eyebrow">Free[^<]*Confidential[^<]*No time limit<\/p>/,'')}
 export function normalizePublishedPage(doc: PageContent, slug: string): PageContent | null {
   if (!doc || doc.slug !== slug || !Array.isArray(doc.blocks)) return null;
   const seen = new Set<string>();
@@ -271,7 +281,7 @@ export function normalizePublishedPage(doc: PageContent, slug: string): PageCont
     };
   });
   const insertTrustLine = slug==='index' && !blocks.some(b=>(b.html||'').includes('bc-trust-line')) ? [{id:'index-trust-line',type:'richText' as const,html:'<p class="bc-trust-line">Free · Confidential · Harrow and Hillingdon · Since 1981</p>',locked:false,reviewStatus:'approved' as const},...blocks] : blocks;
-  const insertStatsBanner = slug==='index' && !insertTrustLine.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...insertTrustLine] : insertTrustLine;
+  const insertStatsBanner = slug==='index' && !insertTrustLine.some(b=>(b.html||'').includes('bc-stats-banner')) ? [{id:'index-stats-banner',type:'richText' as const,html:'<div class="bc-stats-banner" role="region" aria-label="Bereavement Care facts"><div class="bc-stats-track"><span>Founded 1981 · Over 45 years of caring and support</span><span>About 150 volunteers · A dedicated team who care</span><span>Free support · No fees or charges</span><span aria-hidden="true">Founded 1981 · Over 45 years of caring and support</span><span aria-hidden="true">About 150 volunteers · A dedicated team who care</span><span aria-hidden="true">Free support · No fees or charges</span></div></div>',locked:false,reviewStatus:'approved' as const},...insertTrustLine] : insertTrustLine;
   return {
     ...doc,
     blocks: slug==='resources' && !insertStatsBanner.some(b=>(b.html||'').includes('Download our leaflet')) ? [...orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }), {id:'resources-leaflet',type:'richText' as const,html:'<section class="band"><div class="wrap"><h2>Download our leaflet</h2><p>Share Bereavement Care information with someone who may need support.</p><p><a class="button" href="https://img1.wsimg.com/blobby/go/923b7eaf-a7c5-4a3a-bb40-48a042601ab8/downloads/4ada3657-f5d6-4522-b9eb-450a8be0c615/BC%20leaflet.pdf?ver=1797157333945" target="_blank" rel="noopener noreferrer">Download our leaflet</a></p></div></section>',locked:false,reviewStatus:'approved' as const}] : orderHomepageBlocks({ ...doc, blocks: insertStatsBanner }),

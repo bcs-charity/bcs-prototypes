@@ -1,6 +1,6 @@
 :root {
   --ink:#1c2b21; --ink-soft:#43564a; --paper:#fdfaf3; --cream:#f6efe0; --sage:#e7efdf;
-  --sage-deep:#cbdcc5; --green:#123f27; --green-mid:#1e6b3a; --green-bright:#00a86b;
+  --sage-deep:#cbdcc5; --green:#123f27; --green-mid:#1e6b3a; --green-bright:#007a4d;
   --gold:#7c5410; --gold-soft:#f3e3bd; --line:#d7dfd0; --card:#fff; --error:#a61c14;
   --radius:20px; --radius-sm:14px; --shadow:0 18px 45px rgba(18,63,39,.11);
   --shadow-sm:0 3px 16px rgba(18,63,39,.09); --max:1240px; --measure:72ch;
@@ -50,7 +50,7 @@ p,li{max-width:var(--measure)}
 .primary-nav .donate-link:hover{background:var(--green-mid);color:#fff}
 .mega-menu{position:absolute;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:1.4rem;width:min(760px,92vw);padding:1.4rem;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
 .mega-menu[hidden]{display:none}
-.mega-group h2{font-family:Inter,sans-serif;font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin:0 0 .55rem}
+.mega-group h2,.mega-group-label{font-family:Inter,sans-serif;font-size:.82rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin:0 0 .55rem}
 .mega-group ul{list-style:none;margin:0;padding:0}
 .mega-group a{display:flex;width:100%;min-height:46px;white-space:normal}
 .mobile-menu-head,.mobile-menu-foot,.mobile-actions{display:none}
@@ -371,7 +371,7 @@ p,li{text-wrap:pretty}
 .menu-chevron{display:inline-block;transition:transform .18s ease}
 .menu-chevron.is-open{transform:rotate(180deg)}
 .mega-menu{width:min(940px,calc(100vw - 3rem));grid-template-columns:repeat(3,minmax(240px,1fr));gap:2rem;padding:1.6rem}
-.mega-group h2{font-size:.9rem;color:var(--green);border-bottom:2px solid var(--sage-deep);padding-bottom:.55rem}
+.mega-group h2,.mega-group-label{font-size:.9rem;color:var(--green);border-bottom:2px solid var(--sage-deep);padding-bottom:.55rem}
 .mega-group a{min-height:48px;padding:.55rem .7rem;line-height:1.35}
 .content-block>section,.content-block>.band,.content-block>.psec{padding:clamp(2.4rem,4.5vw,4.25rem) max(1.5rem,calc((100vw - var(--max))/2))}
 .page-hero,.prod-hero{gap:clamp(2.5rem,5vw,5.5rem)}
@@ -501,7 +501,7 @@ p,li{text-wrap:pretty}
 @media(max-width:1120px){
   .primary-nav{max-width:100vw;overflow-x:hidden;scroll-padding-top:6rem}
   .mobile-menu-head{z-index:10;box-shadow:0 8px 24px rgba(13,53,32,.22)}
-  .mega-group h2{scroll-margin-top:6rem}
+  .mega-group h2,.mega-group-label{scroll-margin-top:6rem}
   .utility-inner a.utility-compare,.utility-inner a.utility-cms{display:none}
   .primary-nav>ul,.primary-nav>ul>li,.mega-group,.mega-group ul{min-width:0;max-width:100%}
   .mega-menu{position:static;width:100%;max-width:100%;grid-template-columns:minmax(0,1fr);gap:1rem;padding:1rem;margin:.25rem 0 .9rem;overflow:hidden}
