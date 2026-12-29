@@ -148,7 +148,7 @@ volunteer use.
 ## QR poster generator (29 Dec 2026)
 
 Authenticated dummy poster generator in the portal: flyer-wave
-cream/green/gold design, cleaned logo, golden heart-hands image,
+cream/green/gold design, cleaned logo, licence-clean translucent amber glass heart-hands image,
 venue/group/language/destination choices, A4/A5 print. QR codes are
 generated locally in the browser with qrcode-generator (MIT,
 lazy-loaded after sign-in); no external QR service. Translated lines

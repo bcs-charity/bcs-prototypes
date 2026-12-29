@@ -127,7 +127,7 @@ function renderPoster(){
       </header>
       <h3 class="poster-title">You do not have to<br>carry this alone.</h3>
       <p class="poster-strapline" id="posterStrapline">Free, confidential bereavement support in Harrow and Hillingdon</p>
-      <div class="poster-hero"><img src="../improved-react/assets/img/original-hands-heart-800.webp" alt="Hands holding a small heart against a golden sunset">
+      <div class="poster-hero"><img src="../improved-react/hands-heart-glass-800.webp" alt="A hand holding a translucent amber heart up to the sunset over the sea, above an open receiving hand">
         <svg class="poster-hero-wave" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 C120 0 240 60 360 32 C470 6 540 38 600 20 L600 60 L0 60 Z" fill="#fffaf0"/></svg>
       </div>
       <div class="poster-venue-card"><strong id="posterVenue">General noticeboard</strong><span id="posterVenueDetail"></span></div>

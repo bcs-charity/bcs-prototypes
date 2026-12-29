@@ -1,10 +1,10 @@
-/* BCS prototype PWA offline shell. Cache 20261229-20.
+/* BCS prototype PWA offline shell. Cache 20261229-21.
    Same-origin GET only: form submissions, portal API, Google sign-in and
    cross-origin requests bypass the worker. No form answers or portal
    content are cached. Pages keep noindex. */
-const CACHE='bcs-prototype-20261229-20';
+const CACHE='bcs-prototype-20261229-21';
 const CORE=["index.html", "offline.html", "get-help.html", "children-and-young-people.html", "groups.html", "languages.html", "listen.html", "pathways.html", "contact-us-1.html", "support-us.html", "search.html", "your-choices.html", "faqs.html", "resources.html", "volunteers.html", "my-plan.html", "practical-checklist.html"];
-const ASSETS=["assets/style.css?v=20261229-20", "assets/showcase.css?v=20261229-12", "assets/app.js?v=20261229-12", "assets/showcase.js?v=20261229-12", "assets/language-switch.js?v=20261229-12", "assets/language-data.js", "assets/forms.css?v=20261229-12", "assets/forms.js?v=20261229-12", "assets/plan.css?v=20261229-12", "assets/plan.js?v=20261229-12", "assets/search-index.json", "assets/sun-icon.png", "assets/favicon.png", "assets/icon-192.png", "manifest.webmanifest"];
+const ASSETS=["assets/style.css?v=20261229-21", "assets/showcase.css?v=20261229-12", "assets/app.js?v=20261229-12", "assets/showcase.js?v=20261229-12", "assets/language-switch.js?v=20261229-12", "assets/language-data.js", "assets/forms.css?v=20261229-12", "assets/forms.js?v=20261229-12", "assets/plan.css?v=20261229-12", "assets/plan.js?v=20261229-12", "assets/search-index.json", "assets/sun-icon.png", "assets/favicon.png", "assets/icon-192.png", "manifest.webmanifest"];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled([...CORE,...ASSETS].map(u=>c.add(u)))));
 });

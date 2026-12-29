@@ -99,3 +99,5 @@ with asset versions.
 
 
 Portal navigation is one-panel routing: each destination opens an overview menu, then exactly one subsection panel with breadcrumb/back and active subnav; no stacked-section scrolling.
+
+Licence guard: homepage hero and volunteer QR poster must use the generated translucent amber glass heart asset (`../improved-react/hands-heart-glass*.webp`), not the solid-heart `original-hands-heart-*` builder/live-style image whose licence outside 123 Reg is unproved.
