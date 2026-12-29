@@ -1,0 +1,34 @@
+{
+  "name": "bcs-volunteer-portal",
+  "version": "1.0.0",
+  "description": "Real authenticated portal, dummy data only. Jon authorised dummy data that looks real on 29 Dec 2026. No real personal, client or safeguarding-case data belongs here.",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build:libs": "esbuild frontend/portal-libs-entry.js --bundle --minify --format=iife --outfile=frontend/assets/portal-libs.js",
+    "test": "node test/portal.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/list": "^6.1.22",
+    "@radix-ui/colors": "^3.0.0",
+    "@tanstack/table-core": "^8.21.3",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@uppy/core": "^6.5.0",
+    "@uppy/dashboard": "^6.0.5",
+    "@uppy/xhr-upload": "^6.0.2",
+    "lucide-static": "^1.96.0",
+    "motion": "^15.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

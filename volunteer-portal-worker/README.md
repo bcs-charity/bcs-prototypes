@@ -98,3 +98,37 @@ vanilla static HTML/JS served from GitHub Pages; accessible native
 controls (buttons, selects, aria-pressed toggles, labels) cover the
 same needs without a React dependency. Revisit if the portal moves
 to a React app.
+
+
+## Actual dummy Workspace integrations (29 Dec 2026)
+
+Created via connected Google connectors acting as Jon, inside the
+charity-owned “Jon website” Drive folder, shared writer to Dave's
+charity account. Owner is Jon (connector account) until Dave moves/
+recreates under charity ownership — recorded honestly, dummy only.
+
+- Drive folder: https://drive.google.com/drive/folders/1pAoKSuyTEtz8GUvsFOoQeZfodoTh3bQO
+- Docs welcome pack: https://docs.google.com/document/d/1ATbUwKiPep7_KfTXH0B58u_jW-2Pv9_6aLv8nGui2NM/edit?usp=drivesdk
+- Sheets rota/resources: https://docs.google.com/spreadsheets/d/1RnRCJsj1nSlL2U4W2xSjdzRh3Q7tWoYv-w8rJwfpyEs/edit?usp=drivesdk
+- Forms availability (responder): https://docs.google.com/forms/d/e/1FAIpQLSe8rN3HJRLcOHkiuM81nHV8RS-HHQgxQ7WbmrI3jucbiF6g8g/viewform
+- Calendar: dummy secondary calendar shared writer to Dave; event https://www.google.com/calendar/event?eid=NzByNTJ0ZmkwZGszZXFwaWo5djZzbnE2azggNmU5MmIyOWU3YTliMzMwNjE0MDg0ODcxOGViMTk2OGVkNWI4MDVhOGQwY2ZhYzU5OGZkZTcxZDMxNmI1OTFjNEBn
+- Meet: https://meet.google.com/nrd-ehep-fxy
+- Gmail: dummy weekly-digest draft created in Jon Gmail, not sent.
+- Groups/Chat: still placeholders — no connector route to create
+  charity Groups/Chat spaces; Dave creates those in Workspace admin.
+- Apps Script bridge: `apps-script/Code.gs` ready to deploy in the
+  charity Workspace account (digest draft, calendar event, sheet
+  append, drive list; boundary checks; dummy only). Deployment needs
+  Dave/Jon in the charity account browser — not yet deployed.
+
+## npm polish bundle
+
+`frontend/portal-libs-entry.js` bundles FullCalendar (calendar),
+TipTap (board editor), TanStack Table v8 (team table), Uppy
+(authenticated dummy upload to Worker/R2 `/api/upload`, 2 MB cap),
+Motion (hero animation) and Lucide icons, with Radix colour tokens
+in CSS. Radix React primitives were not adopted: frontend is vanilla
+static, native accessible controls cover the need. Bundle is
+lazy-loaded only after sign-in so the gate stays light. Build:
+`npx esbuild frontend/portal-libs-entry.js --bundle --minify
+--format=iife --outfile=frontend/assets/portal-libs.js`.

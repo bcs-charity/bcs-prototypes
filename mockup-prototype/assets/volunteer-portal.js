@@ -31,8 +31,20 @@ async function load(){
   renderAll();
   if(role==='admin')loadAudit();
 }
+let libsPromise=null;
+function loadLibs(){
+  if(window.BCSPortalLibs)return Promise.resolve();
+  if(libsPromise)return libsPromise;
+  libsPromise=new Promise(resolve=>{
+    const css=document.createElement('link');css.rel='stylesheet';css.href='assets/portal-libs.css';document.head.append(css);
+    const sc=document.createElement('script');sc.src='assets/portal-libs.js';
+    sc.onload=()=>resolve();sc.onerror=()=>resolve();document.body.append(sc);
+  });
+  return libsPromise;
+}
 async function open(t){
   await verify(t);
+  await loadLibs();
   gate.hidden=true;portal.hidden=false;$('#signedInEmail').textContent=email;
   await load();
 }
@@ -180,7 +192,7 @@ function renderAll(){
   $('#digestFeed').innerHTML=notes.map(n=>`<article class="feed-item">${avatar(n.kind)}<div><p class="feed-meta">${esc(n.kind)} · ${when(n.created_at)}</p><h3>${esc(n.title)}</h3><p>${esc(n.detail)}</p></div></article>`).join('')||'<p>Your digest is empty.</p>';
 
   const ws=data.workspace||[];
-  $('#workspaceCards').innerHTML=ws.map(w=>`<article class="vol-card workspace-card"><span class="ws-icon">${icon(w.icon)}</span><span class="badge">Google ${esc(w.product)}</span><h3>${esc(w.title)}</h3><p>${esc(w.detail)}</p><p class="feed-meta">${esc(w.status)}</p><p><a href="${esc(w.href)}" target="_blank" rel="noopener" data-workspace="${esc(w.product)}">Open placeholder <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a></p></article>`).join('')||'<p>No Workspace placeholders for this role.</p>';
+  $('#workspaceCards').innerHTML=ws.map(w=>`<article class="vol-card workspace-card"><span class="ws-icon">${icon(w.icon)}</span><span class="badge">Google ${esc(w.product)}</span><h3>${esc(w.title)}</h3><p>${esc(w.detail)}</p><p class="feed-meta">${esc(w.status)}</p><p><a href="${esc(w.href)}" target="_blank" rel="noopener" data-workspace="${esc(w.product)}">Open dummy integration <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a></p></article>`).join('')||'<p>No Workspace placeholders for this role.</p>';
   document.querySelectorAll('[data-workspace]').forEach(a=>a.addEventListener('click',()=>{
     api('/api/community',{method:'POST',body:JSON.stringify({type:'workspace',product:a.dataset.workspace})})
       .then(d=>{const el=$('#workspaceResult');if(el)el.textContent=d.message}).catch(()=>{});

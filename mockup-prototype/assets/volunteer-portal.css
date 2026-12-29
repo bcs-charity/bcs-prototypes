@@ -89,3 +89,15 @@
 .feed .feed-item:nth-child(3){animation-delay:.1s}
 @media(max-width:700px){.cal-cell{min-height:48px;padding:5px}.cal-cell small{display:none}.cal-cell.has strong{color:#0b6b4f}}
 @media(prefers-reduced-motion:reduce){.vol-section,.feed-item,.vol-card{animation:none}}
+
+/* Radix colour tokens + library surfaces */
+:root{--green-9:#30a46c;--green-11:#218358;--amber-9:#ffc53d;--amber-11:#ab6400;--slate-11:#60646c}
+.editor-shell{border:2px solid #d8c690;border-radius:14px;background:#fff;min-height:96px}
+.tiptap-editor{padding:12px 14px;min-height:72px;outline:none;line-height:1.55}
+.tiptap-editor:focus-visible{box-shadow:0 0 0 3px var(--amber-9);border-radius:14px}
+#monthCalendar .fc{font-family:inherit}
+#monthCalendar .fc-toolbar-title{color:#174c3a;font-size:1.25rem}
+#monthCalendar .fc-button{background:#174c3a;border-color:#174c3a;border-radius:999px;text-transform:capitalize}
+#monthCalendar .fc-event{background:var(--green-9);border-color:var(--green-11);border-radius:8px}
+#uploadBox .uppy-Dashboard{border-radius:18px}
+@media(max-width:700px){#monthCalendar .fc-toolbar{flex-direction:column;gap:8px}}
