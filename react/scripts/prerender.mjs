@@ -32,6 +32,7 @@ for (const page of content.pages) {
       .replace(`<meta name="description" content="${escape(page.description)}" />`,
         `<meta name="description" content="${escape(seo.description)}" />\n    <link rel="canonical" href="${seo.canonical}" />\n${og}\n${tw}\n    <script type="application/ld+json">${JSON.stringify(seoPack.STRUCTURED_DATA)}</script>`);
   }
+  if (page.slug === 'index') html = html.replace('</head>', '    <link rel="preload" as="image" href="hands-heart-glass-800.webp" imagesrcset="hands-heart-glass-480.webp 480w, hands-heart-glass-800.webp 800w, hands-heart-glass.webp 1248w" imagesizes="(max-width: 700px) 100vw, (max-width: 1200px) 50vw, 800px" fetchpriority="high" />\n  </head>');
   fs.writeFileSync(path.join(outDir, page.file), html);
 }
 if (MIGRATION_SEO) {
@@ -60,8 +61,7 @@ const REDIRECTS = {
   'feedback.html':'bereavement-feedback-1.html','get-help.html':'what-to-expect-1.html','groups.html':'drop-in-support-groups.html',
   'help.html':'how-we-can-help-you.html','home.html':'index.html','how-we-can-help-you-1.html':'how-we-can-help-you.html',
   'how-we-can-help.html':'how-we-can-help-you.html','membership-form.html':'membership.html','our-donors-1.html':'our-donors.html',
-  'our-employees.html':'our-employees-1.html','please-support-us.html':'you-can-donate-here-1.html','podcast.html':'resources.html',
-  'podcasts.html':'resources.html','policies,-gdpr-&-api.html':'policies-gdpr-and-api.html','policies.html':'policies-gdpr-and-api.html',
+  'our-employees.html':'our-employees-1.html','please-support-us.html':'you-can-donate-here-1.html','podcast.html':'podcasts.html','policies,-gdpr-&-api.html':'policies-gdpr-and-api.html','policies.html':'policies-gdpr-and-api.html',
   'previous-conferences.html':'previous-conferences-1.html','previous-events.html':'previous-events-1.html',
   'search-results.html':'search.html','stages-of-grief.html':'the-stages-of-grief-1.html','testimonials.html':'testimonials-1.html',
   'the-stages-of-grief.html':'the-stages-of-grief-1.html','training-registration.html':'training.html',

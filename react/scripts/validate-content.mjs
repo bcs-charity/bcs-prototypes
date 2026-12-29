@@ -12,8 +12,8 @@ const GOOGLE_FORM_ROUTES = {
   training: 'https://docs.google.com/forms/d/e/1FAIpQLSdBJADBSvgtBQJWFuoF_sldTNVswKsIXUW1xd15NqI-Uxd1Jw/viewform',
 };
 const check = (condition, message) => { if (!condition) failures.push(message); };
-check(content.pages.length === 48, `expected 48 pages, got ${content.pages.length}`);
-check(new Set(content.pages.map((p) => p.slug)).size === 48, 'duplicate page slug');
+check(content.pages.length === 49, `expected 49 pages, got ${content.pages.length}`);
+check(new Set(content.pages.map((p) => p.slug)).size === 49, 'duplicate page slug');
 for (const page of content.pages) {
   check(page.blocks.length > 0, `${page.slug}: no blocks`);
   check(!page.blocks.some((b) => /<script|on\w+=/i.test(b.html)), `${page.slug}: unsafe script/handler in content`);
