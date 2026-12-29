@@ -39,6 +39,18 @@ const json = (req, body, status = 200) => new Response(JSON.stringify(body), {
 });
 const roleOf = url => { const r = url.searchParams.get("role") || "listener"; return ROLES.has(r) ? r : "listener"; };
 const forRole = (rows, role) => role === "admin" ? rows : rows.filter(r => String(r.roles || "").split(",").includes(role));
+const clean = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+/* Safeguarding boundary for community posts: connection, learning and
+   logistics only. Reject obvious identifiers/contact details so the
+   board can never become a client-discussion space. */
+function boundaryProblem(text) {
+  const t = String(text || "");
+  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(t)) return "Please do not post email addresses. Use the office route for contact details.";
+  if (/(\+?44|0)\s?\d[\d\s-]{8,}\d/.test(t)) return "Please do not post phone numbers. Use the office route for contact details.";
+  if (/\b\d{3}\s?\d{3}\s?\d{4}\b/.test(t)) return "That looks like an NHS number. Never post client identifiers here.";
+  if (/\b(client|patient|case)\s+(name|details|notes|address)\b/i.test(t)) return "No client discussion here. Use supervision or the safeguarding route.";
+  return "";
+}
 async function audit(env, email, action, detail = "") {
   try { await env.DB.prepare("INSERT INTO audit_log (email, action, detail, created_at) VALUES (?, ?, ?, ?)")
     .bind(email, action, String(detail).slice(0, 300), new Date().toISOString()).run(); } catch { /* audit must not break portal */ }
@@ -64,19 +76,119 @@ export default {
     if (path === "/api/me" && req.method === "GET") return json(req, { ok: true, email, roles: [...ROLES], dummyData: true });
 
     if (path === "/api/portal" && req.method === "GET") {
-      const [sessions, courses, resources, policies, updates, contacts] = await Promise.all([
-        env.DB.prepare("SELECT * FROM sessions ORDER BY starts_at").all(),
-        env.DB.prepare("SELECT * FROM courses ORDER BY title").all(),
-        env.DB.prepare("SELECT * FROM resources ORDER BY title").all(),
-        env.DB.prepare("SELECT * FROM policies ORDER BY title").all(),
-        env.DB.prepare("SELECT * FROM updates ORDER BY posted_at DESC").all(),
-        env.DB.prepare("SELECT * FROM contacts ORDER BY title").all(),
+      const q = sql => env.DB.prepare(sql).all().then(r => r.results).catch(() => []);
+      const [sessions, courses, resources, policies, updates, contacts, team, announcements,
+        threads, posts, circles, shoutouts, polls, options, myVotes, swaps, comments, docs, notifications] = await Promise.all([
+        q("SELECT * FROM sessions ORDER BY starts_at"),
+        q("SELECT * FROM courses ORDER BY title"),
+        q("SELECT * FROM resources ORDER BY title"),
+        q("SELECT * FROM policies ORDER BY title"),
+        q("SELECT * FROM updates ORDER BY posted_at DESC"),
+        q("SELECT * FROM contacts ORDER BY title"),
+        q("SELECT * FROM team_members ORDER BY name"),
+        q("SELECT * FROM announcements ORDER BY pinned DESC, created_at DESC"),
+        q("SELECT * FROM threads ORDER BY created_at DESC"),
+        q("SELECT * FROM thread_posts ORDER BY created_at"),
+        q("SELECT * FROM circles ORDER BY title"),
+        q("SELECT * FROM shoutouts ORDER BY created_at DESC"),
+        q("SELECT * FROM polls ORDER BY closes_at"),
+        q("SELECT * FROM poll_options ORDER BY id"),
+        env.DB.prepare("SELECT poll_id, option_id FROM poll_votes WHERE email = ?").bind(email).all().then(r => r.results).catch(() => []),
+        q("SELECT * FROM swaps ORDER BY created_at DESC"),
+        q("SELECT * FROM resource_comments ORDER BY created_at DESC"),
+        q("SELECT * FROM collab_docs ORDER BY title"),
+        q("SELECT * FROM notifications ORDER BY created_at DESC"),
       ]);
       await audit(env, email, "portal.view", "role=" + role);
+      const myVote = Object.fromEntries(myVotes.map(v => [v.poll_id, v.option_id]));
       return json(req, { ok: true, email, role, dummyData: true,
-        sessions: forRole(sessions.results, role), courses: forRole(courses.results, role),
-        resources: forRole(resources.results, role), policies: policies.results,
-        updates: forRole(updates.results, role), contacts: forRole(contacts.results, role) });
+        sessions: forRole(sessions, role), courses: forRole(courses, role),
+        resources: forRole(resources, role), policies,
+        updates: forRole(updates, role), contacts: forRole(contacts, role),
+        team: forRole(team, role), announcements: forRole(announcements, role),
+        threads: forRole(threads, role).map(t => ({ ...t, posts: posts.filter(x => x.thread_id === t.id) })),
+        circles: forRole(circles, role), shoutouts,
+        polls: forRole(polls, role).map(pl => ({ ...pl, options: options.filter(o => o.poll_id === pl.id), myVote: myVote[pl.id] || null })),
+        swaps, comments, docs: forRole(docs, role), notifications: forRole(notifications, role) });
+    }
+
+    if (path === "/api/community" && req.method === "POST") {
+      let body; try { body = await req.json(); } catch { return json(req, { ok: false, error: "invalid json" }, 400); }
+      const author = clean(pay.name || "Jon/Dave preview", 60) + " (preview)";
+      const title = clean(body.title, 120), text = clean(body.body, 800);
+      const problem = boundaryProblem(title + " " + text);
+      if (problem) return json(req, { ok: false, error: problem }, 422);
+      const now = new Date().toISOString();
+      const allRoles = "listener,children,groups,office,trainer,admin";
+      try {
+        if (body.type === "announcement") {
+          if (!title || !text) return json(req, { ok: false, error: "Add a title and message." }, 400);
+          const r = await env.DB.prepare("INSERT INTO announcements (author,title,body,kind,roles,pinned,created_at) VALUES (?,?,?,?,?,0,?)")
+            .bind(author, title, text, clean(body.kind, 30) || "Board", allRoles, now).run();
+          await audit(env, email, "community.announcement", title);
+          return json(req, { ok: true, id: r.meta.last_row_id, message: "Posted to the dummy team board." });
+        }
+        if (body.type === "thread") {
+          if (!title || !text) return json(req, { ok: false, error: "Add a title and opening message." }, 400);
+          const id = "t" + Date.now().toString(36);
+          await env.DB.prepare("INSERT INTO threads (id,title,topic,author,body,roles,created_at) VALUES (?,?,?,?,?,?,?)")
+            .bind(id, title, clean(body.topic, 40) || "Team discussion", author, text, allRoles, now).run();
+          await audit(env, email, "community.thread", title);
+          return json(req, { ok: true, id, message: "Discussion started (dummy data)." });
+        }
+        if (body.type === "reply") {
+          if (!text || !/^[a-z0-9]+$/i.test(String(body.thread_id || ""))) return json(req, { ok: false, error: "Write a reply first." }, 400);
+          const r = await env.DB.prepare("INSERT INTO thread_posts (thread_id,author,body,created_at) VALUES (?,?,?,?)")
+            .bind(body.thread_id, author, text, now).run();
+          await audit(env, email, "community.reply", String(body.thread_id));
+          return json(req, { ok: true, id: r.meta.last_row_id, message: "Reply posted (dummy data)." });
+        }
+        if (body.type === "shoutout") {
+          const recipient = clean(body.recipient, 80);
+          if (!recipient || !text) return json(req, { ok: false, error: "Say who you are thanking and why." }, 400);
+          const bad = boundaryProblem(recipient); if (bad) return json(req, { ok: false, error: bad }, 422);
+          const r = await env.DB.prepare("INSERT INTO shoutouts (author,recipient,body,created_at) VALUES (?,?,?,?)")
+            .bind(author, recipient, text, now).run();
+          await audit(env, email, "community.shoutout", recipient);
+          return json(req, { ok: true, id: r.meta.last_row_id, message: "Shoutout posted (dummy data)." });
+        }
+        if (body.type === "heart") {
+          const id = Number(body.id); if (!id) return json(req, { ok: false, error: "missing shoutout" }, 400);
+          await env.DB.prepare("UPDATE shoutouts SET hearts = hearts + 1 WHERE id = ?").bind(id).run();
+          await audit(env, email, "community.heart", String(id));
+          return json(req, { ok: true, message: "Thanks sent." });
+        }
+        if (body.type === "swap") {
+          if (!title || !text) return json(req, { ok: false, error: "Add a title and details." }, 400);
+          const kind = ["Cover request", "Offer", "Swap"].includes(body.kind) ? body.kind : "Offer";
+          const r = await env.DB.prepare("INSERT INTO swaps (author,kind,title,detail,when_label,created_at) VALUES (?,?,?,?,?,?)")
+            .bind(author, kind, title, text, clean(body.when_label, 80) || "To agree", now).run();
+          await audit(env, email, "community.swap", kind + ": " + title);
+          return json(req, { ok: true, id: r.meta.last_row_id, message: "Posted to calendar swaps (dummy data). No real rota changed." });
+        }
+        if (body.type === "comment") {
+          if (!text || !/^[a-z0-9-]+$/i.test(String(body.resource_id || ""))) return json(req, { ok: false, error: "Write a comment first." }, 400);
+          const r = await env.DB.prepare("INSERT INTO resource_comments (resource_id,author,body,created_at) VALUES (?,?,?,?)")
+            .bind(body.resource_id, author, text, now).run();
+          await audit(env, email, "community.resource_comment", String(body.resource_id));
+          return json(req, { ok: true, id: r.meta.last_row_id, message: "Comment posted (dummy data)." });
+        }
+        if (body.type === "vote") {
+          const pollId = clean(body.poll_id, 40), optionId = clean(body.option_id, 40);
+          const opt = await env.DB.prepare("SELECT id FROM poll_options WHERE id = ? AND poll_id = ?").bind(optionId, pollId).first();
+          if (!opt) return json(req, { ok: false, error: "Choose an option." }, 400);
+          const prev = await env.DB.prepare("SELECT option_id FROM poll_votes WHERE poll_id = ? AND email = ?").bind(pollId, email).first();
+          if (prev && prev.option_id !== optionId)
+            await env.DB.prepare("UPDATE poll_options SET votes = MAX(votes - 1, 0) WHERE id = ?").bind(prev.option_id).run();
+          if (!prev || prev.option_id !== optionId)
+            await env.DB.prepare("UPDATE poll_options SET votes = votes + 1 WHERE id = ?").bind(optionId).run();
+          await env.DB.prepare("INSERT INTO poll_votes (poll_id,option_id,email,created_at) VALUES (?,?,?,?) ON CONFLICT(poll_id,email) DO UPDATE SET option_id = excluded.option_id")
+            .bind(pollId, optionId, email, now).run();
+          await audit(env, email, "community.vote", pollId);
+          return json(req, { ok: true, message: "Vote counted (dummy poll)." });
+        }
+      } catch (e) { return json(req, { ok: false, error: "community store unavailable" }, 503); }
+      return json(req, { ok: false, error: "unknown community action" }, 400);
     }
 
     if (path === "/api/resources" && req.method === "GET") {

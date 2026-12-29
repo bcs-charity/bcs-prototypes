@@ -31,8 +31,25 @@ selector, not a real permission — real roles are Dave's to confirm.
 
 API: `GET /api/health`, `GET /api/me`, `GET /api/portal?role=`,
 `GET /api/resources?role=&tag=&q=`, `POST /api/availability`,
-`GET /api/audit`, `GET /api/files/<key>.txt`. Views, downloads and
-availability submissions are audit-logged in D1.
+`POST /api/community` (announcement/thread/reply/shoutout/heart/swap/
+resource comment/poll vote), `GET /api/audit`, `GET /api/files/<key>.txt`.
+Views, downloads, availability and community actions are audit-logged.
+
+## Team connection layer (29 Dec 2026)
+
+Modern team-space UI with dummy data only: team directory, message
+board/announcements, discussion threads with replies, buddy/mentor and
+supervision circles, calendar with cover/offers/swaps, shared resources
+with team comments, shoutouts/thanks with hearts, team polls, shared
+document collaboration placeholders, and a notifications-digest preview.
+All seeded rows are `is_dummy=1` (`community.sql`, appended to
+`schema.sql`).
+
+Safeguarding boundary is explicit in UI and enforced server-side for
+community posts: connection, learning and logistics only; no client
+discussion, and posts containing email addresses, phone numbers or
+NHS-number-like identifiers are rejected. Concerns belong in
+supervision and the safeguarding route; immediate danger is 999.
 
 ## Costs
 

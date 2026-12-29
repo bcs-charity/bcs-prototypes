@@ -17,9 +17,20 @@ async function mock(p){
       courses:[{meta:'Spring cohort',title:'Initial Bereavement Training',detail:'Course.'}],resources,
       policies:[{version:'Public',title:'Safeguarding policies',detail:'Policies.',href:'safeguarding-policies.html'}],
       updates:[{posted_at:'2026-12-29',title:'Portal proof ready',detail:'Dummy.'}],
-      contacts:[{route:'020 8427 5720',title:'Office',detail:'The Lodge.'}]});
+      contacts:[{route:'020 8427 5720',title:'Office',detail:'The Lodge.'}],
+      team:[{name:'Maya Patel (dummy)',role_label:'Listener',area:'Harrow',interests:'Anniversaries, tea',buddy:'Buddy: Ruth (dummy)',availability:'Mon',bio:'Dummy profile.',colour:'#0b6b4f'}],
+      announcements:[{kind:'Notice',title:'Welcome to the team space',body:'Connection only.',author:'Office (dummy)',pinned:1,created_at:'2026-12-29T09:00:00Z'}],
+      threads:[{id:'t1',title:'What helped on your first visit?',topic:'Listening',body:'Themes only.',author:'Ruth (dummy)',created_at:'2026-12-27T11:00:00Z',posts:[{author:'Maya (dummy)',body:'Silence is allowed.'}]}],
+      circles:[{kind:'Buddy / mentor',title:'New listener buddies',detail:'Paired first month.',members:'Ruth, Maya (dummy)',next_meet:'February'}],
+      shoutouts:[{id:1,recipient:'George (dummy)',body:'Thank you.',author:'Elaine (dummy)',hearts:6,created_at:'2026-12-28T17:00:00Z'}],
+      polls:[{id:'poll1',question:'Best time for team social?',detail:'Dummy poll.',closes_at:'2027-01-15',myVote:null,options:[{id:'po1',label:'Weekday lunch',votes:7},{id:'po2',label:'Saturday walk',votes:11}]}],
+      swaps:[{kind:'Cover request',title:'Supervision cover',detail:'Dummy.',when_label:'13 Jan',status:'open',author:'Maya (dummy)'}],
+      comments:[{resource_id:'r3',author:'Ruth (dummy)',body:'Gold for new listeners.'}],
+      docs:[{status:'Draft placeholder',title:'Welcome pack',detail:'Shared draft.',owner:'Jo (dummy)'}],
+      notifications:[{kind:'Board',title:'3 new board posts',detail:'Dummy digest.',created_at:'2026-12-29T09:00:00Z'}]});
     if(u.pathname==='/api/resources'){const q=u.searchParams.get('q')||'';const list=resources.filter(x=>(x.title+x.tags).toLowerCase().includes(q.toLowerCase()));
       return json({ok:true,count:list.length,resources:list});}
+    if(u.pathname==='/api/community')return json({ok:true,id:9,message:'Posted to the dummy team board.'});
     if(u.pathname==='/api/availability')return json({ok:true,id:7,message:'Dummy availability saved in the prototype portal. No real rota has been changed.'});
     if(u.pathname==='/api/audit')return json({ok:true,audit:[{created_at:'2026-12-29T12:00:00Z',email:'jlscott.uk@gmail.com',action:'portal.view',detail:'role=admin'}],
       availability:[{created_at:'2026-12-29T12:01:00Z',email:'jlscott.uk@gmail.com',interest:'Listening visits',days:'Monday'}]});
@@ -53,8 +64,22 @@ async function mock(p){
   await p.selectOption('#roleSelect','admin');await p.waitForTimeout(600);
   console.log('admin audit visible',await p.evaluate(()=>!document.querySelector('#audit').hidden),
     (await p.locator('#auditCards').innerText()).slice(0,160).replace(/\n/g,' | '));
+  await p.fill('#boardForm input[name=title]','Buddy needed');
+  await p.fill('#boardForm textarea[name=body]','Dummy board post from test.');
+  await p.click('#boardForm button[type=submit]');await p.waitForTimeout(500);
+  console.log('board post',await p.locator('#boardForm .form-result').innerText());
+  await p.click('.poll-option[data-option=po2]');await p.waitForTimeout(500);
+  console.log('community counts',await p.evaluate(()=>({team:document.querySelectorAll('#teamCards .person').length,
+    board:document.querySelectorAll('#boardFeed .feed-item').length,threads:document.querySelectorAll('#threadFeed .thread').length,
+    circles:document.querySelectorAll('#circleCards .vol-card').length,shouts:document.querySelectorAll('#shoutoutFeed .feed-item').length,
+    polls:document.querySelectorAll('#pollCards .poll').length,swaps:document.querySelectorAll('#swapFeed .feed-item').length,
+    docs:document.querySelectorAll('#docCards .vol-card').length,digest:document.querySelectorAll('#digestFeed .feed-item').length,
+    overflow:document.documentElement.scrollWidth-innerWidth})));
   console.log('api calls',calls);
+  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);
   await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/portal-mobile.png'});
+  await p.evaluate(()=>document.querySelector('#board').scrollIntoView());await p.waitForTimeout(300);
+  await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/community-mobile.png'});
   console.log('errors',errs);await c.close();
 }
 await browser.close();

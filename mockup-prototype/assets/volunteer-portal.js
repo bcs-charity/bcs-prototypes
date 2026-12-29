@@ -60,12 +60,38 @@ const fmtDate=s=>{const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('e
 const fileBtn=r=>r.file_key?`<p><button type="button" class="btn outline" data-file="${esc(r.file_key)}">Download document</button></p>`:'';
 const linkBtn=r=>r.href?`<p><a href="${esc(r.href)}">Open →</a></p>`:'';
 
+
+const initials=n=>String(n||'?').replace(/\(dummy\)/g,'').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const avatar=(name,colour)=>`<span class="avatar" style="--av:${esc(colour||'#0b6b4f')}" aria-hidden="true">${esc(initials(name))}</span>`;
+const when=s=>{const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+async function community(payload,resultEl){
+  if(resultEl)resultEl.textContent='Posting…';
+  try{const d=await api('/api/community',{method:'POST',body:JSON.stringify(payload)});
+    if(resultEl)resultEl.textContent=d.message||'Posted.';
+    await load();return true;
+  }catch(e){if(resultEl)resultEl.textContent='That could not be posted. Check the team-space boundary (no contact details or client material) and try again.';return false}
+}
+function bindComposer(id,build){
+  const f=$(id);if(!f||f.dataset.bound)return;f.dataset.bound='1';
+  f.addEventListener('submit',async e=>{e.preventDefault();
+    const ok=await community(build(new FormData(f)),f.querySelector('.form-result'));
+    if(ok)f.reset();});
+}
+
 function renderResources(list){
-  $('#resourceCards').innerHTML=list.length?list.map(r=>card(String(r.tags).replaceAll(',',' · '),r.title,r.detail,linkBtn(r)+fileBtn(r))).join('')
+  const comments=data?.comments||[];
+  $('#resourceCards').innerHTML=list.length?list.map(r=>{
+    const cs=comments.filter(c=>c.resource_id===r.id);
+    const extra=linkBtn(r)+fileBtn(r)
+      +(cs.length?`<div class="comments"><strong>Team comments</strong>${cs.map(c=>`<p>${avatar(c.author)}<span><b>${esc(c.author)}</b> ${esc(c.body)}</span></p>`).join('')}</div>`:'')
+      +`<form class="comment-form" data-resource="${esc(r.id)}"><label class="sr-only" for="comment-${esc(r.id)}">Comment on ${esc(r.title)}</label><input id="comment-${esc(r.id)}" name="body" maxlength="800" placeholder="Add a team comment…" required><button type="submit">Comment</button></form>`;
+    return card(String(r.tags).replaceAll(',',' · '),r.title,r.detail,extra)}).join('')
     :'<p>No resources match. Try safeguarding, children or listening.</p>';
   $('#resourceCount').textContent=list.length+' resource'+(list.length===1?'':'s')+' shown.';
   document.querySelectorAll('#tagButtons button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tag===activeTag)));
   bindFiles();
+  document.querySelectorAll('.comment-form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();
+    await community({type:'comment',resource_id:f.dataset.resource,body:new FormData(f).get('body')},null);});
 }
 async function searchResources(){
   const q=$('#resourceSearch').value.trim();
@@ -126,6 +152,29 @@ function renderAll(){
   ].join('');
   $('#updateCards').innerHTML=data.updates.map(u=>card(u.posted_at,u.title,u.detail)).join('');
   $('#contactCards').innerHTML=data.contacts.map(c=>card(c.route,c.title,c.detail)).join('');
+
+  const team=data.team||[],ann=data.announcements||[],threads=data.threads||[],circles=data.circles||[],
+    shouts=data.shoutouts||[],polls=data.polls||[],swaps=data.swaps||[],docs=data.docs||[],notes=data.notifications||[];
+  $('#heroStats').innerHTML=[[team.length,'team profiles'],[ann.length,'board posts'],[circles.length,'circles'],[swaps.filter(x=>x.status==='open').length,'open swaps'],[polls.length,'live polls']]
+    .map(([n,l])=>`<span class="stat"><strong>${n}</strong>${esc(l)}</span>`).join('');
+  $('#teamCards').innerHTML=team.map(m=>`<article class="vol-card person">${avatar(m.name,m.colour)}<h3>${esc(m.name)}</h3><p class="person-role">${esc(m.role_label)} · ${esc(m.area)}</p><p>${esc(m.bio)}</p><p class="chips">${String(m.interests).split(',').map(i=>`<span>${esc(i.trim())}</span>`).join('')}</p><p><strong>${esc(m.buddy)}</strong><br>Usually: ${esc(m.availability)}</p></article>`).join('')||'<p>No team profiles for this role yet.</p>';
+  $('#boardFeed').innerHTML=ann.map(a=>`<article class="feed-item ${a.pinned?'pinned':''}">${avatar(a.author)}<div><p class="feed-meta">${esc(a.kind)} · ${when(a.created_at)}${a.pinned?' · 📌 Pinned':''}</p><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><p class="feed-author">${esc(a.author)}</p></div></article>`).join('')||'<p>Nothing on the board yet.</p>';
+  $('#threadFeed').innerHTML=threads.map(t=>`<article class="feed-item thread"><div class="thread-main"><p class="feed-meta">${esc(t.topic)} · ${when(t.created_at)} · ${(t.posts||[]).length} replies</p><h3>${esc(t.title)}</h3><p>${esc(t.body)}</p><p class="feed-author">${avatar(t.author)} ${esc(t.author)}</p>
+    ${(t.posts||[]).map(x=>`<div class="reply">${avatar(x.author)}<p><b>${esc(x.author)}</b> ${esc(x.body)}</p></div>`).join('')}
+    <form class="reply-form" data-thread="${esc(t.id)}"><label class="sr-only" for="reply-${esc(t.id)}">Reply to ${esc(t.title)}</label><input id="reply-${esc(t.id)}" name="body" maxlength="800" placeholder="Reply with themes/learning only…" required><button type="submit">Reply</button></form></div></article>`).join('')||'<p>No discussions yet.</p>';
+  document.querySelectorAll('.reply-form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();
+    await community({type:'reply',thread_id:f.dataset.thread,body:new FormData(f).get('body')},null);});
+  $('#circleCards').innerHTML=circles.map(c=>card(c.kind,c.title,c.detail,`<p><strong>Who:</strong> ${esc(c.members)}</p><p><strong>Next:</strong> ${esc(c.next_meet)}</p>`)).join('')||'<p>No circles for this role yet.</p>';
+  $('#swapFeed').innerHTML=swaps.map(x=>`<article class="feed-item">${avatar(x.author)}<div><p class="feed-meta">${esc(x.kind)} · ${esc(x.when_label)} · ${esc(x.status)}</p><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p><p class="feed-author">${esc(x.author)}</p></div></article>`).join('')||'<p>No open swaps.</p>';
+  $('#shoutoutFeed').innerHTML=shouts.map(x=>`<article class="feed-item shout">${avatar(x.author)}<div><p class="feed-meta">💛 Thank you · ${when(x.created_at)}</p><h3>${esc(x.recipient)}</h3><p>${esc(x.body)}</p><p class="feed-author">${esc(x.author)} <button type="button" class="heart" data-heart="${x.id}" aria-label="Send thanks to ${esc(x.recipient)}">💛 ${x.hearts}</button></p></div></article>`).join('')||'<p>No shoutouts yet.</p>';
+  document.querySelectorAll('[data-heart]').forEach(b=>b.onclick=()=>community({type:'heart',id:Number(b.dataset.heart)},null));
+  $('#pollCards').innerHTML=polls.map(pl=>{const total=pl.options.reduce((a,o)=>a+o.votes,0)||1;
+    return `<article class="vol-card poll"><span class="badge">Poll · closes ${esc(pl.closes_at)}</span><h3>${esc(pl.question)}</h3><p>${esc(pl.detail)}</p>
+    ${pl.options.map(o=>`<button type="button" class="poll-option ${pl.myVote===o.id?'chosen':''}" data-poll="${esc(pl.id)}" data-option="${esc(o.id)}" aria-pressed="${pl.myVote===o.id}"><span>${esc(o.label)}${pl.myVote===o.id?' ✓':''}</span><span>${o.votes} · ${Math.round(o.votes/total*100)}%</span><i style="width:${Math.round(o.votes/total*100)}%"></i></button>`).join('')}
+    <p class="feed-meta">${total} dummy votes</p></article>`}).join('')||'<p>No polls for this role.</p>';
+  document.querySelectorAll('.poll-option').forEach(b=>b.onclick=()=>community({type:'vote',poll_id:b.dataset.poll,option_id:b.dataset.option},null));
+  $('#docCards').innerHTML=docs.map(d=>card(d.status,d.title,d.detail,`<p><strong>Owner:</strong> ${esc(d.owner)}</p><p><span class="badge">Workspace link placeholder</span></p>`)).join('')||'<p>No shared documents for this role.</p>';
+  $('#digestFeed').innerHTML=notes.map(n=>`<article class="feed-item">${avatar(n.kind)}<div><p class="feed-meta">${esc(n.kind)} · ${when(n.created_at)}</p><h3>${esc(n.title)}</h3><p>${esc(n.detail)}</p></div></article>`).join('')||'<p>Your digest is empty.</p>';
   const auditSection=$('#audit');if(auditSection)auditSection.hidden=data.role!=='admin';
   bindFiles();
 }
@@ -145,5 +194,10 @@ $('#availabilityForm').addEventListener('submit',async e=>{
     if($('#roleSelect').value==='admin')loadAudit();
   }catch{out.textContent='That could not be saved. Please sign in again and retry.'}
 });
+
+bindComposer('#boardForm',f=>({type:'announcement',title:f.get('title'),body:f.get('body'),kind:'Board'}));
+bindComposer('#threadForm',f=>({type:'thread',title:f.get('title'),body:f.get('body'),topic:'Team discussion'}));
+bindComposer('#shoutoutForm',f=>({type:'shoutout',recipient:f.get('recipient'),body:f.get('body')}));
+bindComposer('#swapForm',f=>({type:'swap',kind:f.get('kind'),title:f.get('title'),body:f.get('body'),when_label:f.get('when_label')}));
 tryStored();initGoogle();
 })();
