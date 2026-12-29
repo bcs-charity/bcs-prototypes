@@ -259,8 +259,8 @@
       $$('[data-guided-edit]',body).forEach(b=>b.addEventListener('click',()=>{step=steps.findIndex(s=>s.key===b.dataset.guidedEdit);render()}));
       $('[data-guided-save]',body)?.addEventListener('click',()=>{
         const r=resultData();const primary=r.actions[0];
-        try{localStorage.setItem('bcs-guided-next-step',JSON.stringify({state,title:r.title,label:primary[0],href:primary[1],savedAt:new Date().toISOString()}))}catch(e){}
-        const note=$('[data-guided-save-note]',body);if(note)note.textContent='Saved on this device only. It will appear under the homepage hero so you can resume, change or clear it.';
+        try{localStorage.setItem('bcs-guided-next-step',JSON.stringify({state,title:r.title,label:primary[0],href:primary[1],savedAt:new Date().toISOString()}));const planSteps=r.actions.map((a,i)=>({id:'guided-'+i,text:a[0],href:a[1],done:false}));if(state.timing==='recent'||state.timing==='sudden')planSteps.push({id:'guided-checklist',text:'Open the practical checklist for first-days tasks',href:'practical-checklist.html',done:false});localStorage.setItem('bcs-my-plan',JSON.stringify({title:r.title,steps:planSteps,savedAt:new Date().toISOString()}))}catch(e){}
+        const note=$('[data-guided-save-note]',body);if(note)note.textContent='Saved on this device only, as My plan. It will appear under the homepage hero so you can resume, tick steps off, print, share, change or clear it.';
         renderResume();
       });
     }
@@ -268,7 +268,7 @@
       const box=$('[data-guided-resume]');if(!box)return;
       let saved=null;try{saved=JSON.parse(localStorage.getItem('bcs-guided-next-step')||'null')}catch(e){}
       if(!saved){box.innerHTML='';return}
-      box.innerHTML=`<div class="guided-resume"><span><strong>Saved next step:</strong> ${esc(saved.title)}</span><a href="${esc(saved.href)}">${esc(saved.label)} →</a><button type="button" data-guided-open>Change</button><button type="button" data-guided-clear>Clear</button></div>`;
+      box.innerHTML=`<div class="guided-resume"><span><strong>Saved next step:</strong> ${esc(saved.title)}</span><a href="my-plan.html">Open My plan →</a><a href="${esc(saved.href)}">${esc(saved.label)} →</a><button type="button" data-guided-open>Change</button><button type="button" data-guided-clear>Clear</button></div>`;
       $('[data-guided-open]',box)?.addEventListener('click',e=>open(e.currentTarget));
       $('[data-guided-clear]',box)?.addEventListener('click',()=>{try{localStorage.removeItem('bcs-guided-next-step')}catch(e){}renderResume()});
     }
