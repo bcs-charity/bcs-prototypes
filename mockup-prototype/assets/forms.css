@@ -1,0 +1,39 @@
+/* Modern prototype forms — warm Dave palette, mobile-first, large targets */
+.pf-form{position:relative;background:linear-gradient(180deg,#fffdf6,#fff8ea);border:1.5px solid #e7d9b8;border-radius:24px;padding:1.25rem;margin:1.5rem 0;box-shadow:0 10px 30px rgba(90,70,20,.08);max-width:44rem}
+.pf-head h3{margin:.2rem 0 .8rem;font-size:1.45rem;color:#17452f}
+.pf-langs{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.pf-form .pf-lang{min-height:44px;padding:.55rem .9rem;border-radius:999px;border:1.5px solid #cbbd9d;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.pf-form .pf-lang.on{background:#17452f;color:#fff;border-color:#17452f}
+.pf-lang:focus-visible,.pf-next:focus-visible,.pf-back:focus-visible,.pf-submit:focus-visible,.pf-choice:focus-within{outline:3px solid #b7791f;outline-offset:2px}
+.pf-boundary{background:#eef6ee;border-inline-start:5px solid #2e7d4f;border-radius:12px;padding:.85rem 1rem;font-weight:650}
+.pf-draft{color:#6b5a2a;font-size:.92rem}
+.pf-progress{height:10px;background:#eadfc2;border-radius:999px;overflow:hidden;margin:1rem 0 .3rem}
+.pf-progress span{display:block;height:100%;background:linear-gradient(90deg,#2e7d4f,#d9a441);border-radius:999px;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.pf-progress span{transition:none}}
+.pf-step-count{margin:.2rem 0 0;color:#6b5a2a;font-weight:700;font-size:.9rem}
+.pf-field{border:0;padding:0;margin:1.15rem 0}
+.pf-field>label,.pf-field>legend{display:block;font-weight:800;font-size:1.05rem;margin-bottom:.45rem;color:#26332a;padding:0}
+.pf-req{font-weight:650;color:#7a5b12;font-size:.9em}
+.pf-help{margin:.15rem 0 .5rem;color:#5c665e}
+.pf-field input[type=text],.pf-field input[type=email],.pf-field input[type=tel],.pf-field textarea,.pf-field select{width:100%;box-sizing:border-box;min-height:52px;padding:.85rem 1rem;border:1.5px solid #c9b98f;border-radius:14px;font:inherit;font-size:1rem;background:#fff}
+.pf-field textarea{min-height:8rem;resize:vertical}
+.pf-field input:focus,.pf-field textarea:focus,.pf-field select:focus{outline:3px solid #b7791f;outline-offset:1px;border-color:#17452f}
+.pf-field [aria-invalid=true]{border-color:#b3261e!important}
+.pf-choices{display:grid;gap:.55rem}
+@media(min-width:640px){.pf-choices{grid-template-columns:1fr 1fr}}
+.pf-choice{display:flex;gap:.7rem;align-items:flex-start;min-height:52px;padding:.8rem 1rem;background:#fff;border:1.5px solid #d8c9a3;border-radius:14px;cursor:pointer;font-weight:650}
+.pf-choice input{width:24px;height:24px;flex:0 0 auto;margin-top:.1rem;accent-color:#17452f}
+.pf-choice:has(input:checked){border-color:#17452f;background:#eef6ee}
+.pf-error{color:#b3261e;font-weight:750;margin:.45rem 0 0}
+.pf-summary{background:#fdeceb;border:1.5px solid #b3261e;border-radius:14px;padding:1rem;margin:1rem 0}
+.pf-summary a{color:#7a1610}
+.pf-notice{background:#fff;border:1px solid #e7d9b8;border-radius:12px;padding:.85rem 1rem}
+.pf-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.25rem}
+.pf-form .pf-next,.pf-form .pf-submit{min-height:56px;padding:.9rem 1.8rem;border:0;border-radius:999px;background:#17452f;color:#fff;font:inherit;font-weight:850;font-size:1.05rem;cursor:pointer}
+.pf-form .pf-back{min-height:56px;padding:.9rem 1.4rem;border-radius:999px;border:1.5px solid #17452f;background:#fff;color:#17452f;font:inherit;font-weight:800;cursor:pointer}
+.pf-submit:disabled{opacity:.6}
+.pf-status{font-weight:700;margin-top:1rem}
+.pf-success{background:#eef6ee;border:1.5px solid #2e7d4f;border-radius:18px;padding:1.25rem}
+.pf-ref{font-size:1.15rem}
+[dir=rtl] .pf-field input,[dir=rtl] .pf-field textarea,[dir=rtl] .pf-field select{text-align:right}
+[dir=rtl] .pf-field input[dir=ltr]{text-align:left}
