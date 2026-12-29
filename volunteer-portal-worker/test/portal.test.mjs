@@ -27,7 +27,8 @@ async function mock(p){
       swaps:[{kind:'Cover request',title:'Supervision cover',detail:'Dummy.',when_label:'13 Jan',status:'open',author:'Maya (dummy)'}],
       comments:[{resource_id:'r3',author:'Ruth (dummy)',body:'Gold for new listeners.'}],
       docs:[{status:'Draft placeholder',title:'Welcome pack',detail:'Shared draft.',owner:'Jo (dummy)'}],
-      notifications:[{kind:'Board',title:'3 new board posts',detail:'Dummy digest.',created_at:'2026-12-29T09:00:00Z'}]});
+      notifications:[{kind:'Board',title:'3 new board posts',detail:'Dummy digest.',created_at:'2026-12-29T09:00:00Z'}],
+      workspace:[{product:'Drive',title:'Team shared drive',detail:'Placeholder.',href:'https://workspace.google.com/products/drive/',status:'Placeholder — Dave to connect',icon:'hard-drive'},{product:'Calendar',title:'Team calendar',detail:'Placeholder.',href:'https://workspace.google.com/products/calendar/',status:'Placeholder — Dave to connect',icon:'calendar-days'}]});
     if(u.pathname==='/api/resources'){const q=u.searchParams.get('q')||'';const list=resources.filter(x=>(x.title+x.tags).toLowerCase().includes(q.toLowerCase()));
       return json({ok:true,count:list.length,resources:list});}
     if(u.pathname==='/api/community')return json({ok:true,id:9,message:'Posted to the dummy team board.'});
@@ -74,10 +75,14 @@ async function mock(p){
     circles:document.querySelectorAll('#circleCards .vol-card').length,shouts:document.querySelectorAll('#shoutoutFeed .feed-item').length,
     polls:document.querySelectorAll('#pollCards .poll').length,swaps:document.querySelectorAll('#swapFeed .feed-item').length,
     docs:document.querySelectorAll('#docCards .vol-card').length,digest:document.querySelectorAll('#digestFeed .feed-item').length,
+    workspace:document.querySelectorAll('#workspaceCards .workspace-card').length,calendar:document.querySelectorAll('#monthCalendar .cal-cell.has').length,
     overflow:document.documentElement.scrollWidth-innerWidth})));
   console.log('api calls',calls);
   await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);
   await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/portal-mobile.png'});
+  await p.click('#teamTableBtn');console.log('team table visible',await p.evaluate(()=>!document.querySelector('#teamTable').hidden));await p.click('#teamCardsBtn');
+  await p.evaluate(()=>document.querySelector('#workspace').scrollIntoView());await p.waitForTimeout(300);
+  await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/workspace-mobile.png'});
   await p.evaluate(()=>document.querySelector('#board').scrollIntoView());await p.waitForTimeout(300);
   await p.screenshot({path:'/home/hatch/workspace/bcs-volunteer-portal-real/screenshots/community-mobile.png'});
   console.log('errors',errs);await c.close();

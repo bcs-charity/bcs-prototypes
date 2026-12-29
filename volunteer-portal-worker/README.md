@@ -75,3 +75,26 @@ deleted after charity proof, like the CMS placeholder.
 Real Jon and Dave Google sign-in in their own browsers (headless tests
 mock the API; no real credential was used). Dave to shape pathways,
 supervision rhythm, designated-lead route and real content.
+
+
+## Google Workspace placeholders + UI polish (29 Dec 2026)
+
+Dave administers the charity Google Workspace and Jon has full access
+for experiment/development, with no sensitive data. The portal now has
+a Google Workspace section with dummy placeholder cards for Drive,
+Docs, Sheets, Calendar, Meet, Groups, Chat, Forms and Gmail digest
+(`workspace.sql`, appended to `schema.sql`). Links point at public
+Google Workspace product pages until Dave confirms real shared
+drive/calendar/group/form destinations; opening a placeholder is
+audit-logged. No third-party data SaaS is introduced.
+
+UI polish without a framework rewrite: Lucide icons (ISC) inlined
+from the `lucide-static` npm package (no CDN), gentle rise motion
+with `prefers-reduced-motion` respected, a month-calendar preview
+from dummy sessions, a board editor toolbar (bold/italic/list/
+heading), and a team directory cards/table toggle. Radix-style
+primitives were not adopted because the frontend is intentionally
+vanilla static HTML/JS served from GitHub Pages; accessible native
+controls (buttons, selects, aria-pressed toggles, labels) cover the
+same needs without a React dependency. Revisit if the portal moves
+to a React app.

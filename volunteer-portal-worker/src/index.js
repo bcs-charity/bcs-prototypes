@@ -78,7 +78,7 @@ export default {
     if (path === "/api/portal" && req.method === "GET") {
       const q = sql => env.DB.prepare(sql).all().then(r => r.results).catch(() => []);
       const [sessions, courses, resources, policies, updates, contacts, team, announcements,
-        threads, posts, circles, shoutouts, polls, options, myVotes, swaps, comments, docs, notifications] = await Promise.all([
+        threads, posts, circles, shoutouts, polls, options, myVotes, swaps, comments, docs, notifications, workspace] = await Promise.all([
         q("SELECT * FROM sessions ORDER BY starts_at"),
         q("SELECT * FROM courses ORDER BY title"),
         q("SELECT * FROM resources ORDER BY title"),
@@ -98,6 +98,7 @@ export default {
         q("SELECT * FROM resource_comments ORDER BY created_at DESC"),
         q("SELECT * FROM collab_docs ORDER BY title"),
         q("SELECT * FROM notifications ORDER BY created_at DESC"),
+        q("SELECT * FROM workspace_links ORDER BY id"),
       ]);
       await audit(env, email, "portal.view", "role=" + role);
       const myVote = Object.fromEntries(myVotes.map(v => [v.poll_id, v.option_id]));
@@ -109,7 +110,7 @@ export default {
         threads: forRole(threads, role).map(t => ({ ...t, posts: posts.filter(x => x.thread_id === t.id) })),
         circles: forRole(circles, role), shoutouts,
         polls: forRole(polls, role).map(pl => ({ ...pl, options: options.filter(o => o.poll_id === pl.id), myVote: myVote[pl.id] || null })),
-        swaps, comments, docs: forRole(docs, role), notifications: forRole(notifications, role) });
+        swaps, comments, docs: forRole(docs, role), notifications: forRole(notifications, role), workspace: forRole(workspace, role) });
     }
 
     if (path === "/api/community" && req.method === "POST") {
@@ -172,6 +173,12 @@ export default {
             .bind(body.resource_id, author, text, now).run();
           await audit(env, email, "community.resource_comment", String(body.resource_id));
           return json(req, { ok: true, id: r.meta.last_row_id, message: "Comment posted (dummy data)." });
+        }
+        if (body.type === "workspace") {
+          const product = clean(body.product, 40);
+          if (!product) return json(req, { ok: false, error: "missing product" }, 400);
+          await audit(env, email, "workspace.placeholder_open", product);
+          return json(req, { ok: true, message: "Placeholder only — Dave connects the charity Workspace destination later. No sensitive data." });
         }
         if (body.type === "vote") {
           const pollId = clean(body.poll_id, 40), optionId = clean(body.option_id, 40);
